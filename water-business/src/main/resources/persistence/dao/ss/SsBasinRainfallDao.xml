@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.ss.dao.SsBasinRainfallDao">
+
+    <!-- 优先 intv=1，无值再累加 intv=0.05，禁止混加 -->
+    <select id="listStationRainByDuration" resultType="com.bixww.ss.dto.SsBasinStationRainDto">
+        SELECT
+            w.stcd AS stcd,
+            COALESCE(w.weight_value, 0) AS weightValue,
+            COALESCE(
+                SUM(CASE WHEN pr.intv = 1 THEN pr.drp END),
+                SUM(CASE WHEN pr.intv = 0.05 THEN pr.drp END),
+                0
+            ) AS stationRain
+        FROM ss_basin_rain_station_weight w
+        LEFT JOIN st_pptn_r pr
+            ON pr.stcd = w.stcd
+           AND pr.tm &gt; (#{endTime} - (#{durationHour} * INTERVAL '1 hour'))
+           AND pr.tm &lt;= #{endTime}
+           AND pr.intv IN (1, 0.05)
+        WHERE w.basin_id = #{basinId}
+        GROUP BY w.stcd, w.weight_value
+        ORDER BY w.stcd
+    </select>
+
+</mapper>

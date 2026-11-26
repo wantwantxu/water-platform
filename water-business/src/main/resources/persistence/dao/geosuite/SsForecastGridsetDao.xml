@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.geosuite.dao.SsForecastGridsetDao">
+    <insert id="insertBatch">
+        INSERT INTO Eis_SNDT_RainForecast (tm, lat, lon, "data", "period")
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.tm}, #{item.lat}, #{item.lon}, #{item.data}, #{item.period})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByTime" >
+        DELETE FROM Eis_SNDT_RainForecast
+        WHERE tm = #{queryParam.tm}
+    </delete>
+
+
+    <select id="getListByTimeList" resultType="com.bixww.geosuite.model.SsForecastGridset">
+        SELECT  lon,lat ,data,tm, period FROM Eis_SNDT_RainForecast WHERE
+        tm IN
+        <foreach item="time" collection="queryParam.timeList" open="(" separator="," close=")">
+            #{time}
+        </foreach>
+        <if test="null != queryParam.minLat and '' != queryParam.minLat and null != queryParam.maxLat and '' != queryParam.maxLat">
+            and lat BETWEEN #{queryParam.minLat} AND #{queryParam.maxLat}
+        </if>
+        <if test="null != queryParam.minLon and '' != queryParam.minLon and null != queryParam.maxLon and '' != queryParam.maxLon">
+            and lon BETWEEN #{queryParam.minLon} AND #{queryParam.maxLon}
+        </if>
+        ORDER BY lat ASC, lon ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.forecast.api.dao.SsFcstPRDao">
+    <insert id="insertBatch">
+        INSERT INTO ss_fcst_p_r (pa, p, r, objects_id)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.pa}, #{item.p}, #{item.r}, #{item.objectsId})
+        </foreach>
+    </insert>
+
+    <select id="findByObjectsIdOrderByPaAscPAsc" resultType="com.bixww.forecast.api.model.SsFcstPR">
+        SELECT
+            id,
+            objects_id AS objectsId,
+            pa,
+            p,
+            r
+        FROM ss_fcst_p_r
+        WHERE objects_id = #{objectsId}
+        ORDER BY pa ASC, p ASC
+    </select>
+</mapper>

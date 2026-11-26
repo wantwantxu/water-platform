@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.video.ss.dao.SsVideoDao">
+    <select id="listWithStation" resultType="com.bixww.video.ss.dto.SsVideoDto">
+        SELECT v.index_code,v.name,v.region_name,vi.stcd,vi.stnm,v.comments,v.resource_type,v.play_address
+        from SS_VIDEO v left join SS_VIDEO_STCD vi on v.INDEX_CODE = vi.INDEX_CODE
+        where 1=1
+        <if test="null != queryParam.stcd and '' != queryParam.stcd">
+            and vi.stcd = #{queryParam.stcd}
+        </if>
+        <if test="null != queryParam.stnm and '' != queryParam.stnm">
+            and vi.stnm like concat('%',#{queryParam.stnm},'%')
+        </if>
+        <if test="null != queryParam.name and '' != queryParam.name">
+            and v.name like concat('%',#{queryParam.name},'%')
+        </if>
+        <if test="null != queryParam.regionName and '' != queryParam.regionName">
+            and v.region_name = #{queryParam.regionName}
+        </if>
+        <if test="null != queryParam.comments and '' != queryParam.comments">
+            and v.comments = #{queryParam.comments}
+        </if>
+        <if test="null != queryParam.resourceType and '' != queryParam.resourceType">
+            and v.resource_type = #{queryParam.resourceType}
+        </if>
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO ss_video (
+        index_code,
+        name,
+        resource_type,
+        region_index_code,
+        region_name,
+        parent_index_code,
+        comments
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.indexCode},
+            #{item.name},
+            #{item.resourceType},
+            #{item.regionIndexCode},
+            #{item.regionName},
+            #{item.parentIndexCode},
+            #{item.comments}
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="getUrlByStcd" resultType="java.lang.String">
+        SELECT v.index_code
+        from SS_VIDEO v,
+             SS_VIDEO_STCD vi
+        WHERE v.INDEX_CODE = vi.INDEX_CODE
+          and vi.stcd = #{stcd}
+    </select>
+
+    <delete id="deleteByIndexCode" >
+        delete from SS_VIDEO where INDEX_CODE = #{indexCode}
+    </delete>
+
+    <update id="updateByIndexCode" >
+        update from SS_VIDEO s set s.name = #{queryParam.name},
+                                 s.resourceType = #{queryParam.resourceType},
+                                 s.regionIndexCode = #{queryParam.regionIndexCode},
+                                 s.regionName = #{queryParam.regionName},
+                                 s.parentIndexCode = #{queryParam.parentIndexCode}
+                            where s.indexCode = #{indexCode}
+    </update>
+
+</mapper>

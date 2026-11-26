@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StStbprpBDao">
+    <select id="listByKeyword" resultType="com.bixww.sl.model.StStbprpB">
+        SELECT *
+        FROM st_stbprp_b
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (stcd LIKE CONCAT('%', #{keyword}, '%')
+            OR stnm LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <select id="list" parameterType="com.bixww.sl.query.StationQuery" resultType="com.bixww.sl.model.StStbprpB">
+        SELECT *
+        FROM st_stbprp_b
+        WHERE 1=1
+        <if test="stcd != null and stcd != ''">
+            AND stcd = #{stcd}
+        </if>
+        <if test="stnmLike != null and stnmLike != ''">
+            AND (stnm LIKE CONCAT('%', #{stnmLike}, '%')
+            OR stcd LIKE CONCAT('%', #{stnmLike}, '%'))
+        </if>
+        <if test="admauthLike != null and admauthLike != ''">
+            AND (admauth LIKE CONCAT('%', #{admauthLike}, '%')
+            OR atcunit LIKE CONCAT('%', #{admauthLike}, '%'))
+        </if>
+        <!-- st_stbprp_b 无 addvnm，通过行政区字典 st_addvcd_d 或站址模糊匹配 -->
+        <if test="addvnmLike != null and addvnmLike != ''">
+            AND (
+                EXISTS (
+                    SELECT 1 FROM st_addvcd_d d
+                    WHERE TRIM(d.addvcd) = TRIM(st_stbprp_b.addvcd)
+                      AND d.addvnm LIKE CONCAT('%', #{addvnmLike}, '%')
+                )
+                OR stlc LIKE CONCAT('%', #{addvnmLike}, '%')
+            )
+        </if>
+        <!-- 河流/水系/流域名称任一匹配 -->
+        <if test="bsnmLike != null and bsnmLike != ''">
+            AND (bsnm LIKE CONCAT('%', #{bsnmLike}, '%')
+            OR rvnm LIKE CONCAT('%', #{bsnmLike}, '%')
+            OR hnnm LIKE CONCAT('%', #{bsnmLike}, '%'))
+        </if>
+        <if test="addvnmList != null and addvnmList.size() > 0">
+            AND EXISTS (
+                SELECT 1 FROM st_addvcd_d d
+                WHERE TRIM(d.addvcd) = TRIM(st_stbprp_b.addvcd)
+                  AND d.addvnm IN
+                  <foreach collection="addvnmList" item="item" open="(" separator="," close=")">
+                      #{item}
+                  </foreach>
+            )
+        </if>
+        <if test="rvnmList != null and rvnmList.size() > 0">
+            AND rvnm IN
+            <foreach collection="rvnmList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="hnnmList != null and hnnmList.size() > 0">
+            AND hnnm IN
+            <foreach collection="hnnmList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="sttp != null and sttp != ''">
+            AND sttp = #{sttp}
+        </if>
+        <if test="sttpList != null and sttpList.size() > 0">
+            AND sttp IN
+            <foreach collection="sttpList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+
+    <insert id="insert" parameterType="com.bixww.sl.model.StStbprpB">
+        INSERT INTO st_stbprp_b
+        (stcd, stnm, rvnm, hnnm, bsnm, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
+         sttp, frgrd, esstym, bgfrym, atcunit, admauth, locality, stbk, stazt, dstrvm,
+         drna, phcd, usfl, comments, moditime)
+        VALUES (#{stcd}, #{stnm}, #{rvnm}, #{hnnm}, #{bsnm}, #{lgtd}, #{lttd}, #{stlc}, #{addvcd}, #{dtmnm},
+                #{dtmel}, #{dtpr}, #{sttp}, #{frgrd}, #{esstym}, #{bgfrym}, #{atcunit}, #{admauth}, #{locality},
+                #{stbk}, #{stazt}, #{dstrvm}, #{drna}, #{phcd}, #{usfl}, #{comments}, #{moditime})
+    </insert>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO st_stbprp_b
+        (stcd, stnm, rvnm, hnnm, bsnm, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
+        sttp, frgrd, esstym, bgfrym, atcunit, admauth, locality, stbk, stazt, dstrvm,
+        drna, phcd, usfl, comments, moditime)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.stcd}, #{item.stnm}, #{item.rvnm}, #{item.hnnm}, #{item.bsnm}, #{item.lgtd}, #{item.lttd},
+            #{item.stlc}, #{item.addvcd}, #{item.dtmnm}, #{item.dtmel}, #{item.dtpr}, #{item.sttp}, #{item.frgrd},
+            #{item.esstym}, #{item.bgfrym}, #{item.atcunit}, #{item.admauth}, #{item.locality}, #{item.stbk},
+            #{item.stazt}, #{item.dstrvm}, #{item.drna}, #{item.phcd}, #{item.usfl}, #{item.comments}, #{item.moditime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByStcd" parameterType="String">
+        DELETE
+        FROM st_stbprp_b
+        WHERE stcd = #{stcd}
+    </delete>
+
+    <update id="update" parameterType="com.bixww.sl.model.StStbprpB">
+        UPDATE st_stbprp_b
+        SET stnm     = #{stnm},
+            rvnm     = #{rvnm},
+            hnnm     = #{hnnm},
+            bsnm     = #{bsnm},
+            lgtd     = #{lgtd},
+            lttd     = #{lttd},
+            stlc     = #{stlc},
+            addvcd   = #{addvcd},
+            dtmnm    = #{dtmnm},
+            dtmel    = #{dtmel},
+            dtpr     = #{dtpr},
+            sttp     = #{sttp},
+            frgrd    = #{frgrd},
+            esstym   = #{esstym},
+            bgfrym   = #{bgfrym},
+            atcunit  = #{atcunit},
+            admauth  = #{admauth},
+            locality = #{locality},
+            stbk     = #{stbk},
+            stazt    = #{stazt},
+            dstrvm   = #{dstrvm},
+            drna     = #{drna},
+            phcd     = #{phcd},
+            usfl     = #{usfl},
+            comments = #{comments},
+            moditime = #{moditime}
+        WHERE stcd = #{stcd}
+    </update>
+
+    <select id="selectByStcd" resultType="com.bixww.sl.model.StStbprpB" parameterType="String">
+        SELECT *
+        FROM st_stbprp_b
+        WHERE stcd = #{stcd}
+    </select>
+
+    <select id="listAll" resultType="com.bixww.sl.model.StStbprpB">
+        SELECT *
+        FROM st_stbprp_b
+    </select>
+
+    <select id="selectByCondition" resultType="com.bixww.sl.model.StStbprpB"
+            parameterType="com.bixww.sl.model.StStbprpB">
+        SELECT * FROM st_stbprp_b
+        <where>
+            <if test="stcd != null">AND stcd = #{stcd}</if>
+            <if test="stnm != null">AND stnm = #{stnm}</if>
+            <if test="rvnm != null">AND rvnm = #{rvnm}</if>
+            <if test="hnnm != null">AND hnnm = #{hnnm}</if>
+            <if test="bsnm != null">AND bsnm = #{bsnm}</if>
+            <if test="usfl != null">AND usfl = #{usfl}</if>
+        </where>
+    </select>
+</mapper>
+

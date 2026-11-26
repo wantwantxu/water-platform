@@ -1,0 +1,194 @@
+# 通用配置：所有环境共享，环境差异统一放在 application-<环境>.yml
+server:
+  port: 15010
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+spring:
+  config:
+    import:
+      - classpath:notify-configs.yml
+      - classpath:notify-templates.yml
+      - classpath:notify-message.yml
+  application:
+    name: water-business
+  main:
+    allow-bean-definition-overriding: true
+  profiles:
+    # 默认激活开发环境，环境差异配置统一维护在 application-dev.yml
+    active: dev
+  cloud:
+    discovery:
+      enabled: false
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+  quartz:
+    auto-startup: ${platform.jobs.quartz.enabled:false}
+  cache:
+    type: ehcache
+    ehcache:
+      config: classpath:ehcache.xml
+  freemarker:
+    # 模板统一放在分类后的 web/templates 目录
+    prefix: classpath:/web/templates/
+mybatis-plus:
+  # pgSql使用
+  config-location: classpath:mybatis-config.xml
+  # sqlServer使用
+  # configuration:
+  #   log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 控制台打印SQL
+  mapper-locations:
+    - classpath*:persistence/dao/**/*.xml
+    - classpath*:persistence/mapper/**/*.xml
+  type-aliases-package: com.bixww.syq.model
+  type-handlers-package: com.bixww.xcommon.handler.LocalDateTimeTypeHandler
+
+# 项目自有配置；第三方框架或组件的配置仍保留在顶层
+platform:
+  # 当前部署地区标识，须与 platform.notify.templates 的键名一致
+  config:
+    id: demo
+
+  # 项目通用分隔符，默认使用分号
+  split:
+    char: ";"
+
+  # 热点缓存参数；启用后需保证 Redis 可用
+  hot-cache:
+    # 是否启用热点缓存保护
+    enabled: true
+    # 缓存键前缀
+    key-prefix: hot
+    # 基础缓存有效期，单位：秒
+    base-ttl-seconds: 180
+    # 空值缓存有效期，单位：秒
+    null-ttl-seconds: 45
+    # 有效期随机抖动范围，单位：秒
+    ttl-jitter-seconds: 90
+    # 缓存重建互斥锁有效期，单位：秒
+    lock-ttl-seconds: 8
+    # 等待缓存重建锁的最长时间，单位：毫秒
+    wait-lock-millis: 240
+    # 获取锁失败后的重试间隔，单位：毫秒
+    retry-interval-millis: 40
+
+  # 项目初始化配置
+  initialization:
+    # 是否在启动时初始化接口安全元数据；false 表示不主动初始化
+    security-metadata: false
+
+  # 定时任务配置
+  jobs:
+    # 定时任务总开关；关闭后各业务定时任务均不生效
+    enabled: false
+    # QuartZ 定时任务开关，受定时任务总开关控制
+    quartz:
+      enabled: false
+    # NC 数据处理任务开关；启用后还需开启 platform.nc.enabled
+    nc:
+      enabled: false
+    # 水文日统计任务开关
+    daily-stats:
+      enabled: false
+    # 洪水预报任务开关
+    flood-forecast:
+      enabled: false
+    # 通知升级任务开关
+    notify-escalation:
+      enabled: false
+    # 值班告警任务开关
+    duty-warning:
+      enabled: false
+
+  # 视频平台配置
+  video:
+    # 海康视频平台配置
+    hik:
+      # 是否启用海康 Artemis 客户端；启用时需提供 host、key、secret
+      enabled: false
+
+  # 认证与授权配置
+  auth:
+    # ABAC 数据范围权限开关；启用后需要数据库权限策略和 Redis 支持
+    abac:
+      # 是否启用数据范围权限控制
+      enabled: true
+    # Basic JWT 模式下无需鉴权的请求路径
+    ignored:
+      # 匿名访问路径列表，支持 Ant 风格通配符
+      urls:
+        - /actuator/**
+        - /error
+        - /v3/api-docs
+    # OAuth2 资源服务器额外放行的请求路径；内部接口由 @Inner 自动收集
+    oauth2:
+      # 资源服务器匿名访问路径配置
+      ignore:
+        # 除默认放行路径外额外增加的匿名访问路径
+        urls: []
+    # 鉴权模式：oauth2 使用资源服务器令牌内省，basic 使用项目 JWT
+    mode: oauth2
+    # OAuth2 授权服务器配置，默认关闭，避免影响现有资源服务器安全链
+    authorization-server:
+      # 是否启用授权码、密码及令牌管理端点
+      enabled: false
+      # 短信登录尚未接入验证码校验，保持关闭
+      sms:
+        enabled: false
+
+  # JWT 鉴权配置
+  jwt:
+    # JWT 所在的 HTTP 请求头
+    tokenHeader: Authorization
+    # JWT 加解密密钥，生产环境应通过环境变量或密钥管理服务注入
+    secret: ${JWT_SECRET:demo-jwt-secret-change-me}
+    # JWT 有效期，单位：秒；604800 表示 7 天
+    expiration: 604800
+    # JWT 请求头中令牌类型的前缀
+    tokenHead: Bearer
+
+  # 旧版令牌配置，保留给现有鉴权模块使用
+  token:
+    # 令牌所在的 HTTP 请求头
+    header: Authorization
+    # 令牌加解密密钥，生产环境应通过环境变量或密钥管理服务注入
+    secret: ${TOKEN_SECRET:demo-token-secret-change-me}
+    # 令牌有效期，单位：分钟
+    expireTime: 30
+
+  # 消息服务配置
+  msg:
+    # 短信发送服务地址
+    sms: http://127.0.0.1:15040/sms/sendSMS
+    # 新版短信发送 API 地址
+    smsApiUrl: http://127.0.0.1:15040/api/v1/send
+    # 电话外呼服务地址
+    call: http://127.0.0.1:15040/message/call/phone
+
+  # 文件存储配置
+  file:
+    # 文件根目录，可通过 PLATFORM_FILE_PATH 环境变量覆盖；相对路径基于进程工作目录
+    path: ${PLATFORM_FILE_PATH:./data}
+    # 模板文件配置
+    templates:
+      # 风险预警模板文件名
+      risk: risk.ftl
+    # 文件下载配置
+    download:
+      # 文件下载目录，需确保服务进程具有读写权限
+      path: ${PLATFORM_DOWNLOAD_PATH:./data/download}
+
+  # 文件上传配置
+  upload:
+    # 本地上传文件保存目录，需确保服务进程具有读写权限
+    profile: ${PLATFORM_UPLOAD_PATH:./data/upload}

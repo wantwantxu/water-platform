@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sys.dao.SysMenuDao">
+    <select id="list" resultType="com.bixww.sys.dto.SysMenuDto">
+        SELECT m.*, s.name as sys_name
+        FROM ss_sys_users_roles ar
+        LEFT JOIN ss_sys_role r ON ar.role_id = r.id
+        LEFT JOIN ss_sys_roles_menus rrr ON r.id = rrr.role_id
+        LEFT JOIN ss_sys_menu m ON m.id = rrr.menu_id
+        LEFT JOIN ss_sys_system s ON m.sys_id = s.id
+        WHERE ar.user_id = #{adminId} and (m.is_show != 0 or m.is_show is null)
+        AND m.id IS NOT NULL
+        <!-- 无 sysId 版本供 datahub 等内部系统使用：只返回未挂到指定系统的菜单（sys_id='0'/空），
+             避免其他门户系统（如 hydrolink）的菜单混入 -->
+        AND (m.sys_id = '0' OR m.sys_id IS NULL)
+        ORDER BY m.sort asc
+    </select>
+
+    <select id="listBySysId" resultType="com.bixww.sys.dto.SysMenuDto">
+        SELECT m.*, s.name as sys_name
+        FROM ss_sys_users_roles ar
+        LEFT JOIN ss_sys_role r ON ar.role_id = r.id
+        LEFT JOIN ss_sys_roles_menus rrr ON r.id = rrr.role_id
+        LEFT JOIN ss_sys_menu m ON m.id = rrr.menu_id
+        LEFT JOIN ss_sys_system s ON m.sys_id = s.id
+        WHERE ar.user_id = #{adminId} and (m.is_show != 0 or m.is_show is null)
+        AND m.id IS NOT NULL
+        <if test="sysId != null and sysId != ''">
+            AND m.sys_id = #{sysId}
+        </if>
+        ORDER BY m.sort asc
+    </select>
+
+    <select id="listByRoleSystems" resultType="com.bixww.sys.dto.SysMenuDto">
+        SELECT m.*, s.name as sys_name
+        FROM ss_sys_users_roles ar
+        LEFT JOIN ss_sys_role r ON ar.role_id = r.id
+        LEFT JOIN ss_sys_roles_systems rs ON r.id = rs.role_id
+        LEFT JOIN ss_sys_system s ON rs.system_id = s.id
+        LEFT JOIN ss_sys_menu m ON m.sys_id = s.id
+        LEFT JOIN ss_sys_roles_menus rrr ON r.id = rrr.role_id AND m.id = rrr.menu_id
+        WHERE ar.user_id = #{adminId} and (m.is_show != 0 or m.is_show is null)
+        AND m.id IS NOT NULL AND rrr.menu_id IS NOT NULL
+        ORDER BY s.sort asc, m.sort asc
+    </select>
+
+    <insert id="insertList">
+        insert into ss_sys_menu
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test='null != id'>
+                id,
+            </if>
+            <if test='null != name'>
+                name,
+            </if>
+            <if test='null != pid'>
+                pid,
+            </if>
+            <if test='null != sort'>
+                sort,
+            </if>
+            <if test='null != icon'>
+                icon,
+            </if>
+            <if test='null != path'>
+                path,
+            </if>
+            <if test='null != isShow'>
+                is_show,
+            </if>
+            <if test='null != createDate'>
+                create_date,
+            </if>
+            <if test='null != type'>
+                type
+            </if>
+            <if test='null != component'>
+                component
+            </if>
+        </trim>
+        <foreach collection="list" item="item" separator="," index="index">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test='null != id'>
+                    #{id},
+                </if>
+                <if test='null != name'>
+                    #{name},
+                </if>
+                <if test='null != pid'>
+                    #{pid},
+                </if>
+                <if test='null != sort'>
+                    #{sort},
+                </if>
+                <if test='null != icon'>
+                    #{icon},
+                </if>
+                <if test='null != path'>
+                    #{path},
+                </if>
+                <if test='null != isShow'>
+                    #{isShow},
+                </if>
+                <if test='null != createDate'>
+                    #{createDate},
+                </if>
+                <if test='null != type'>
+                    #{type}
+                </if>
+                <if test='null != component'>
+                    #{component}
+                </if>
+            </trim>
+        </foreach>
+    </insert>
+</mapper>
+

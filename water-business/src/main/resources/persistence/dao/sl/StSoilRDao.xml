@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StSoilRDao">
+    <select id="listNew" resultType="com.bixww.sl.dto.StSoilRDto">
+        select c.stcd,n.tm,n.slm10,n.slm20,n.slm30,n.slm40,n.slm60,n.slm80,ltrim(rtrim(c.stnm)) as stnm,c.sttp,c.lgtd,c.lttd from st_stbprp_b c left
+        join(
+        select a.stcd,a.slm10,a.slm20,a.slm30,a.slm40,a.slm60,a.slm80,a.tm from st_soil_r a,(
+        select stcd,max(tm) as tm from st_soil_r where tm &gt;= #{queryParam.startDate} and tm &lt;= #{queryParam.endDate} group by stcd) as b
+        where a.stcd = b.stcd and a.tm = b.tm and a.tm &gt;= #{queryParam.startDate} and a.tm &lt;= #{queryParam.endDate}
+        )n on c.stcd = n.stcd
+        where c.sttp = 'SS'
+        <if test="queryParam.stnm != null and queryParam.stnm !=''">
+            and c.stnm like concat ('%',#{queryParam.stnm},'%')
+        </if>
+        <choose>
+            <when test="queryParam.stcdList != null and queryParam.stcdList.size > 0">
+                    and c.stcd in
+                    <foreach item="item" index="index" collection="queryParam.stcdList" open="(" separator=","
+                             close=")">
+                        #{item}
+                    </foreach>
+            </when>
+        </choose>
+        <choose>
+            <when test="queryParam.orderBy != null and queryParam.orderBy != ''">
+                order by ${queryParam.orderBy}
+                <if test="queryParam.orderType != null and queryParam.orderType != ''">
+                    ${queryParam.orderType}
+                </if>
+            </when>
+            <otherwise>
+                order by n.tm desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="list" resultType="com.bixww.sl.dto.StSoilRDto">
+        SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
+        st_stbprp_b stbprp on soil.stcd = stbprp.stcd
+        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        <choose>
+            <when test="queryParam.stnm != null and queryParam.stnm !=''">
+                and stbprp.stnm like concat('%',#{queryParam.stnm},'%')
+            </when>
+            <when test="queryParam.stcd != null">
+                and stbprp.stcd = #{queryParam.stcd}
+            </when>
+            <otherwise>
+                <if test="queryParam.stcdList != null and queryParam.stcdList.size > 0">
+                    and stbprp.stcd in
+                    <foreach item="item" index="index" collection="queryParam.stcdList" open="(" separator=","
+                             close=")">
+                        #{item}
+                    </foreach>
+                </if>
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="queryParam.orderBy != null">
+                order by ${queryParam.orderBy}
+                <choose>
+                    <when test="queryParam.orderType != null">
+                        ${queryParam.orderType}
+                    </when>
+                    <otherwise>
+                        asc
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                order by soil.tm asc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="count" resultType="java.lang.Integer">
+        select count(1)  from st_soil_r sr  left join st_stbprp_b sb on sr.stcd = sb.stcd where
+         sr.tm between #{queryParam.startDate} and #{queryParam.endDate} and sb.sttp = 'SS'
+    </select>
+
+
+
+    <select id="getStSoilRMinValue" resultType="com.bixww.sl.dto.StSoilRDto">
+        SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
+        st_stbprp_b stbprp on soil.stcd = stbprp.stcd
+        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        <if test="queryParam.stcd != null and queryParam.stcd != ''">
+            and stbprp.stcd = #{queryParam.stcd}
+        </if>
+        order by soil.tm asc
+    </select>
+
+
+    <select id="getStSoilRMaxValue" resultType="com.bixww.sl.dto.StSoilRDto">
+        SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
+        st_stbprp_b stbprp on soil.stcd = stbprp.stcd
+        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        <if test="queryParam.stcd != null and queryParam.stcd != ''">
+            and stbprp.stcd = #{queryParam.stcd}
+        </if>
+        order by soil.tm desc
+    </select>
+</mapper>

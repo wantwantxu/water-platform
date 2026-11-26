@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.stats.dao.SsStatsWaterDayDao">
+    <select id="listYearlyData" resultType="com.bixww.stats.model.SsStatsWaterDay">
+        SELECT stcd, tm,
+        avg_z AS avgZ,
+        max_z AS maxZ,
+        min_z AS minZ,
+        avg_q AS avgQ
+        FROM ss_stats_water_day
+        WHERE stcd = #{stcd}
+        AND tm >= #{startTime}
+        AND tm &lt;= #{endTime}
+        ORDER BY tm ASC
+    </select>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace 对齐本包接口 com.bixww.duty.dao.SsTelemetryMessageDao；
+     原误写为 send 模块的 com.bixww.send.dao.SsTelemetryMessageDao，
+     与 syq jar 内同名 XML 冲突导致 MyBatis 启动重复注册 -->
+<mapper namespace="com.bixww.duty.dao.SsTelemetryMessageDao">
+    <!-- 获取指定测站最近一条报文 -->
+    <select id="getLatestMessage" resultType="String">
+        SELECT *
+        FROM ss_telemetry_message
+        WHERE stcd = #{stcd}
+          AND message_time >= #{startTime}
+        ORDER BY message_time DESC
+            LIMIT 1
+    </select>
+</mapper>

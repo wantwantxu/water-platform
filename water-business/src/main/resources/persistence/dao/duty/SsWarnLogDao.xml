@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.duty.dao.SsWarnLogDao">
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO ss_warn_log (
+        stcd, stnm, tm, rt_value, trigger_value, threshold_value, unit,
+        warn_level, warn_type, addvcd, addvnm, trigger_time,
+        send_status, resolve_time, handle_status, duration, send_target_type
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.stcd}, #{item.stnm}, #{item.tm}, #{item.rtValue}, #{item.triggerValue}, #{item.thresholdValue}, #{item.unit},
+            #{item.warnLevel}, #{item.warnType},#{item.addvcd}, #{item.addvnm}, #{item.triggerTime},
+            #{item.sendStatus}, #{item.resolveTime}, #{item.handleStatus}, #{item.duration}, #{item.sendTargetType}
+            )
+        </foreach>
+    </insert>
+
+    <resultMap id="WarnLogAndStationInfoDTOMap" type="com.bixww.duty.dto.WarnLogAndStationInfoDTO">
+        <id property="id" column="id"/>
+        <result property="stcd" column="stcd"/>
+        <result property="stnm" column="stnm"/>
+        <result property="tm" column="tm"/>
+        <result property="rtValue" column="rt_value"/>
+        <result property="triggerValue" column="trigger_value"/>
+        <result property="thresholdValue" column="threshold_value"/>
+        <result property="unit" column="unit"/>
+        <result property="warnLevel" column="warn_level"/>
+        <result property="warnType" column="warn_type"/>
+        <result property="triggerTime" column="trigger_time"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="resolveTime" column="resolve_time"/>
+        <result property="handleStatus" column="handle_status"/>
+        <result property="sendTargetType" column="send_target_type"/>
+        <result property="notifyFailReason" column="notify_fail_reason"/>
+        <result property="rvnm" column="rvnm"/>
+        <result property="hnnm" column="hnnm"/>
+        <result property="bsnm" column="bsnm"/>
+        <result property="lgtd" column="lgtd"/>
+        <result property="lttd" column="lttd"/>
+        <result property="stlc" column="stlc"/>
+        <result property="addvcd" column="addvcd"/>
+    </resultMap>
+
+    <resultMap id="StationWithWarnTypesMap" type="com.bixww.duty.dto.StationWithWarnTypesDTO">
+        <id property="stcd" column="stcd"/>
+        <result property="stnm" column="stnm"/>
+        <result property="rvnm" column="rvnm"/>
+        <result property="hnnm" column="hnnm"/>
+        <result property="bsnm" column="bsnm"/>
+        <result property="lgtd" column="lgtd"/>
+        <result property="lttd" column="lttd"/>
+        <result property="stlc" column="stlc"/>
+        <result property="addvcd" column="addvcd"/>
+
+        <collection property="warnTypes" ofType="com.bixww.duty.dto.WarnTypeInfoDTO">
+            <result property="warnType" column="warn_type"/>
+            <result property="count" column="warn_type_count"/>
+        </collection>
+    </resultMap>
+
+    <select id="listCountByWarnType" resultType="map">
+        SELECT
+        l.warn_type AS warnType,
+        COUNT(*) AS warnCount
+        FROM
+        ss_warn_log l
+        LEFT JOIN st_stbprp_b s ON l.stcd = s.stcd
+        <where>
+            <if test="startDate != null and startDate != ''">
+                AND l.tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND l.tm &lt;= #{endDate}
+            </if>
+            <if test="stcd != null and stcd != ''">
+                AND l.stcd = #{stcd}
+            </if>
+            <if test="stnm != null and stnm != ''">
+                AND s.stnm LIKE CONCAT('%', #{stnm}, '%')
+            </if>
+        </where>
+        GROUP BY
+        l.warn_type
+        ORDER BY
+        warnCount DESC
+    </select>
+
+    <select id="listWarnCountByTypeAndStation" resultType="map">
+        SELECT
+        agg.warn_type AS warnType,
+        agg.stcd AS stcd,
+        s.stnm AS stnm,
+        agg.warn_count AS warnCount
+        FROM (
+            SELECT
+            l.warn_type,
+            l.stcd,
+            COUNT(*) AS warn_count
+            FROM ss_warn_log l
+            <where>
+                <if test="startDate != null and startDate != ''">
+                    AND l.tm &gt;= CAST(#{startDate} AS timestamp)
+                </if>
+                <if test="endDate != null and endDate != ''">
+                    AND l.tm &lt;= CAST(#{endDate} AS timestamp)
+                </if>
+                <if test="stcd != null and stcd != ''">
+                    AND l.stcd = #{stcd}
+                </if>
+            </where>
+            GROUP BY l.warn_type, l.stcd
+        ) agg
+        LEFT JOIN st_stbprp_b s ON agg.stcd = s.stcd
+        <where>
+            <if test="stnm != null and stnm != ''">
+                AND s.stnm LIKE CONCAT('%', #{stnm}, '%')
+            </if>
+        </where>
+        ORDER BY
+        warnType, warnCount DESC
+    </select>
+
+
+    <select id="listWithStationInfo" resultMap="WarnLogAndStationInfoDTOMap">
+        SELECT
+        l.id,
+        l.tm,
+        l.stcd,
+        l.rt_value,
+        l.trigger_value,
+        l.threshold_value,
+        l.unit,
+        l.warn_level,
+        l.warn_type,
+        l.trigger_time,
+        l.send_status,
+        l.resolve_time,
+        l.handle_status,
+        l.send_target_type,
+        l.notify_fail_reason,
+        s.stnm,
+        s.rvnm,
+        s.hnnm,
+        s.bsnm,
+        s.lgtd,
+        s.lttd,
+        s.stlc,
+        s.addvcd
+        FROM ss_warn_log l
+        LEFT JOIN st_stbprp_b s ON l.stcd = s.stcd
+        <where>
+            <if test="query.stcd != null and query.stcd != ''">
+                AND s.stcd = #{query.stcd}
+            </if>
+            <if test="query.stnm != null and query.stnm != ''">
+                AND s.stnm LIKE CONCAT('%', #{query.stnm}, '%')
+            </if>
+            <if test="query.startDate != null and query.startDate != ''">
+                AND l.tm &gt;= #{query.startDate}
+            </if>
+            <if test="query.endDate != null and query.endDate != ''">
+                AND l.tm &lt;= #{query.endDate}
+            </if>
+            <if test="query.warnTypeList != null and query.warnTypeList.size() > 0">
+                AND l.warn_type IN
+                <foreach collection="query.warnTypeList" item="warnType" open="(" separator="," close=")">
+                    #{warnType}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY l.tm desc
+    </select>
+
+    <select id="listStationsWithWarnTypes" resultMap="StationWithWarnTypesMap">
+        SELECT
+        s.stcd,
+        s.stnm,
+        s.rvnm,
+        s.hnnm,
+        s.bsnm,
+        s.lgtd,
+        s.lttd,
+        s.stlc,
+        s.addvcd,
+        l.warn_type,
+        COUNT(l.warn_type) AS warn_type_count
+        FROM
+        st_stbprp_b s
+        LEFT JOIN
+        ss_warn_log l ON s.stcd = l.stcd
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND s.stcd = #{stcd}
+            </if>
+            <if test="stnm != null and stnm != ''">
+                AND s.stnm LIKE CONCAT('%', #{stnm}, '%')
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND l.tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND l.tm &lt;= #{endDate}
+            </if>
+        </where>
+        GROUP BY
+        s.stcd, s.stnm, s.rvnm, s.hnnm, s.bsnm, s.lgtd, s.lttd, s.stlc, s.addvcd, l.warn_type
+        ORDER BY
+        s.stcd, warn_type_count DESC
+    </select>
+</mapper>

@@ -1,0 +1,82 @@
+# 项目自有的自定义通知内容模板，与 notify-templates.yml 中的第三方模板 ID 合并使用
+platform:
+  notify:
+    templates:
+      # 模板占位符：stnm 测站名称、stcd 测站编码、value 监测值、threshold 阈值、tm 时间、rtValue 实时值
+      # 示例地区 A
+      demo:
+        # 自定义通知渠道内容，键名为通知业务编码
+        oa:
+          # 水位、流量及降雨超限预警
+          WATER_OVER_THRESHOLD: "${stnm}（${stcd}）水位超限，监测值${value}，阈值${threshold}m，时间${tm}"
+          FLOW_OVER_THRESHOLD: "${stnm}（${stcd}）流量超限，监测值${value}，阈值${threshold}m3/s，时间${tm}"
+          RAIN_OVERTHRESHOLD_1H: "${stnm}（${stcd}）1小时降雨超限，降雨量${value}mm，阈值${threshold}mm，时间${tm}"
+          RAIN_OVERTHRESHOLD_3H: "${stnm}（${stcd}）3小时降雨超限，降雨量${value}mm，阈值${threshold}mm，时间${tm}"
+          RAIN_OVERTHRESHOLD_6H: "${stnm}（${stcd}）6小时降雨超限，降雨量${value}mm，阈值${threshold}mm，时间${tm}"
+          RAIN_EXCEPTION: "${stnm}（${stcd}）降雨异常，请核查，时间${tm}"
+
+          # 水位、流量四色预警
+          WATER_BLUE: "${stnm}（${stcd}）水位达到蓝色预警，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_YELLOW: "${stnm}（${stcd}）水位达到黄色预警，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_ORANGE: "${stnm}（${stcd}）水位达到橙色预警，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_RED: "${stnm}（${stcd}）水位达到红色预警，当前值${value}，阈值${threshold}m，时间${tm}"
+          FLOW_BLUE: "${stnm}（${stcd}）流量达到蓝色预警，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_YELLOW: "${stnm}（${stcd}）流量达到黄色预警，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_ORANGE: "${stnm}（${stcd}）流量达到橙色预警，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_RED: "${stnm}（${stcd}）流量达到红色预警，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+
+          # 水位、流量涨幅预警
+          WATER_RISE_1H: "${stnm}（${stcd}）水位1小时涨幅异常，涨幅${value}，阈值${threshold}m，时间${tm}"
+          WATER_RISE_3H: "${stnm}（${stcd}）水位3小时涨幅异常，涨幅${value}，阈值${threshold}m，时间${tm}"
+          WATER_RISE_12H: "${stnm}（${stcd}）水位12小时涨幅异常，涨幅${value}，阈值${threshold}m，时间${tm}"
+          FLOW_RISE_1H: "${stnm}（${stcd}）流量1小时涨幅异常，涨幅${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_RISE_3H: "${stnm}（${stcd}）流量3小时涨幅异常，涨幅${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_RISE_12H: "${stnm}（${stcd}）流量12小时涨幅异常，涨幅${value}，阈值${threshold}m3/s，时间${tm}"
+
+          # 数据缺报及心跳异常预警
+          PERIODIC_MISSING: "${stnm}（${stcd}）周期性数据缺报，最后时间${tm}"
+          CONTINUOUS_MISSING: "${stnm}（${stcd}）连续数据缺报，最后时间${tm}"
+          HEARTBEAT_MISSING: "${stnm}（${stcd}）心跳信号缺失，请检查设备，最后时间${tm}"
+
+          # 流域水情预警
+          BASIN_WATER: "流域预警：${stnm}（${stcd}）水位异常，当前值${value}，阈值${threshold}m，时间${tm}"
+          BASIN_FLOW: "流域预警：${stnm}（${stcd}）流量异常，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          BASIN_RAIN: "流域预警：${stnm}（${stcd}）降雨异常，当前值${value}，阈值${threshold}mm，时间${tm}"
+
+          # 设备低电压预警
+          LOW_VOLTAGE: "${stnm}（${stcd}）设备电压过低，当前电压${value}V，阈值${threshold}V，时间${tm}"
+
+          # 水位、流量阈值分级预警
+          WATER_DRY: "${stnm}（${stcd}）水位过低，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_START_RISE: "${stnm}（${stcd}）水位开始上涨，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_VISIBLE_RISE: "${stnm}（${stcd}）水位明显上涨，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_OVER_WARNING: "${stnm}（${stcd}）水位超过警戒线，当前值${value}，阈值${threshold}m，时间${tm}"
+          WATER_OVER_GUARANTEE: "${stnm}（${stcd}）水位超过保证水位，当前值${value}，阈值${threshold}m，时间${tm}"
+          FLOW_DRY: "${stnm}（${stcd}）流量过低，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_START_RISE: "${stnm}（${stcd}）流量开始上涨，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_VISIBLE_RISE: "${stnm}（${stcd}）流量明显上涨，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_OVER_WARNING: "${stnm}（${stcd}）流量超过警戒线，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          FLOW_OVER_GUARANTEE: "${stnm}（${stcd}）流量超过保证流量，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+
+          # 水电站水位、流量及变幅预警
+          POWERSTATION_WATER_OVER: "${stnm}（${stcd}）电站水位超限，当前值${value}，阈值${threshold}m，时间${tm}"
+          POWERSTATION_FLOW_OVER: "${stnm}（${stcd}）电站流量超限，当前值${value}，阈值${threshold}m3/s，时间${tm}"
+          POWERSTATION_FLOW_UP: "电站流量涨幅预警：${stnm}当前流量${rtValue}m3/s，30分钟涨幅达${value}m3/s。"
+          POWERSTATION_FLOW_DOWN: "电站流量降幅预警：${stnm}当前流量${rtValue}m3/s，30分钟降幅达${value}m3/s。"
+          POWERSTATION_WATER_CHANGE: "${stnm}（${stcd}）电站水位突变，当前值${value}，阈值${threshold}m，时间${tm}"
+      # 示例地区 B
+      demo2:
+        # 自定义通知渠道内容，键名为通知业务编码
+        oa:
+          # 水位、流量及降雨超限预警
+          WATER_OVER_THRESHOLD: "水位超警：${stnm}当前水位${rtValue}米，超过设定阈值（${threshold}米），请加强关注，注意警戒。"
+          FLOW_OVER_THRESHOLD: "流量超警：${stnm}当前流量${rtValue}m3/s，超过设定阈值（${threshold}m3/s），请加强关注，注意警戒。"
+          RAIN_OVERTHRESHOLD_1H: "1小时累计雨量超警：${stnm}一小时累计雨量${rtValue}mm，超过设定阈值（${threshold}mm），请加强关注。"
+          RAIN_OVERTHRESHOLD_3H: "3小时累计雨量超警：${stnm}三小时累计雨量${rtValue}mm，超过设定阈值（${threshold}mm），请加强关注。"
+          RAIN_OVERTHRESHOLD_6H: "6小时累计雨量超警：${stnm}六小时累计雨量${rtValue}mm，超过设定阈值（${threshold}mm），请加强关注。"
+          # 闸门开度超限预警
+          GATE_OPEN_OVER_THRESHOLD: "闸门开度超警：${stnm}当前开度${rtValue}m，超过设定阈值（${threshold}m），请加强关注，注意警戒。"
+          # 设备电压超限预警
+          VOLTAGE_OVER_THRESHOLD: "电压超警：${stnm}当前电压${rtValue}V，超过设定阈值（${threshold}V），请加强关注。"
+          # 设备电流超限预警
+          CURRENT_OVER_THRESHOLD: "电流超警：${stnm}当前电流${rtValue}A，超过设定阈值（${threshold}A），请加强关注。"

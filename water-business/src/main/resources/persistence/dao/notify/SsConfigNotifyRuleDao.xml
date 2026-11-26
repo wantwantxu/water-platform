@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.notify.notifyRule.dao.SsConfigNotifyRuleDao">
+    <!-- 主查询：返回 List<ConfigWarnDTO> -->
+    <select id="listRelRoute" resultMap="configWarnResultMap">
+        SELECT
+        r.id,
+        r.rule_name,
+        r.rule_code,
+        r.description,
+        r.start_time,
+        r.end_time,
+        r.status,
+        r.repeat_window_minutes,
+        r.max_notify_count,
+        rel.id as rule_route_id,
+        rel.notify_method,
+        rel.personnel_tag_id,
+        rel.target_type,
+        rel.level,
+        rel.escalation_minutes,
+        t.name as personnel_tag_name
+        FROM
+        ss_config_notify_rule r
+        LEFT JOIN
+        ss_rel_notifyRule_route rel ON r.id = rel.notify_rule_id
+        LEFT JOIN
+        ss_tag t ON rel.personnel_tag_id = t.id
+        <where>
+            <if test="ruleIds != null and ruleIds.size() > 0">
+                r.id IN
+                <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
+                    #{ruleId}
+                </foreach>
+            </if>
+            <if test="targetType != null and targetType != ''">
+                AND (
+                    LOWER(rel.target_type) = LOWER(#{targetType})
+                    OR LOWER(rel.target_type) = 'all'
+                    OR rel.target_type IS NULL
+                    OR rel.target_type = ''
+                )
+            </if>
+        </where>
+    </select>
+
+    <!-- 定义 ResultMap，映射集合字段 -->
+    <resultMap id="configWarnResultMap" type="com.bixww.notify.notifyRule.dto.ConfigNotifyRuleAndRouteDTO">
+        <!-- 主表字段映射 -->
+        <id property="id" column="id"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="description" column="description"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="status" column="status"/>
+        <result property="repeatWindowMinutes" column="repeat_window_minutes"/>
+        <result property="maxNotifyCount" column="max_notify_count"/>
+
+        <!-- 集合映射：通知方式列表 -->
+        <collection property="relNotifyRuleRoutes" ofType="com.bixww.notify.notifyRule.dto.ConfigNotifyRuleRouteDTO">
+            <result property="id" column="rule_route_id" />
+            <result property="notifyMethod" column="notify_method"/>
+            <result property="personnelTagId" column="personnel_tag_id" />
+            <result property="personnelTagName" column="personnel_tag_name" />
+            <result property="level" column="level" />
+            <result property="targetType" column="target_type" />
+            <result property="escalationMinutes" column="escalation_minutes" />
+        </collection>
+    </resultMap>
+
+</mapper>

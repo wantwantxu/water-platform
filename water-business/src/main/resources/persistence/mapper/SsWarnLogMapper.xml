@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.duty.mapper.SsWarnLogMapper">
+
+    <!-- 插入告警记录，若 stcd + warn_type + tm 已存在则跳过 -->
+    <!-- 需要数据库唯一约束：ALTER TABLE ss_warn_log ADD CONSTRAINT uk_warn_log_stcd_type_tm UNIQUE (stcd, warn_type, tm) -->
+    <insert id="insertIgnore" parameterType="com.bixww.duty.model.SsWarnLog" useGeneratedKeys="true" keyProperty="warnLog.id">
+        INSERT INTO ss_warn_log (
+            stcd, stnm, tm, rt_value, trigger_value, threshold_value, unit,
+            warn_level, warn_type, addvcd, addvnm, trigger_time,
+            send_status, resolve_time, handle_status, duration, handle_time, send_target_type
+        ) VALUES (
+            #{warnLog.stcd}, #{warnLog.stnm}, #{warnLog.tm}, #{warnLog.rtValue},
+            #{warnLog.triggerValue}, #{warnLog.thresholdValue}, #{warnLog.unit},
+            #{warnLog.warnLevel}, #{warnLog.warnType}, #{warnLog.addvcd}, #{warnLog.addvnm},
+            #{warnLog.triggerTime}, #{warnLog.sendStatus}, #{warnLog.resolveTime},
+            #{warnLog.handleStatus}, #{warnLog.duration}, #{warnLog.handleTime}, #{warnLog.sendTargetType}
+        )
+        ON CONFLICT (stcd, warn_type, tm) DO NOTHING
+    </insert>
+
+</mapper>

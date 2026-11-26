@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.WaterDao">
+
+    <select id="listLatest" resultType="com.bixww.sl.dto.MixedWaterLevelDto">
+        SELECT
+        s.stcd, s.stnm, s.sttp, s.rvnm, s.lgtd, s.lttd, s.phcd,
+        data.tm, data.z, data.q, data.sourceType
+        FROM st_stbprp_b s
+        INNER JOIN (
+        -- 核心：只查每个站点的最新一条数据，并统一字段名
+        -- 河道部分
+        SELECT stcd, tm, z, q, 'river' as sourceType
+        FROM st_river_r r
+        WHERE (stcd, tm) IN (
+        SELECT stcd, MAX(tm) FROM st_river_r
+        <where>
+            <if test="query.startTime != null"> AND tm &gt;= #{query.startTime} </if>
+            <if test="query.endTime != null"> AND tm &lt;= #{query.endTime} </if>
+        </where>
+        GROUP BY stcd
+        )
+        UNION ALL
+        -- 水库部分
+        SELECT stcd, tm, rz as z, inq as q, 'reservoir' as sourceType
+        FROM st_rsvr_r r
+        WHERE (stcd, tm) IN (
+        SELECT stcd, MAX(tm) FROM st_rsvr_r
+        <where>
+            <if test="query.startTime != null"> AND tm &gt;= #{query.startTime} </if>
+            <if test="query.endTime != null"> AND tm &lt;= #{query.endTime} </if>
+        </where>
+        GROUP BY stcd
+        )
+        ) data ON s.stcd = data.stcd
+        <where>
+            <if test="query.stcd != null and query.stcd != ''"> AND s.stcd = #{query.stcd} </if>
+            <if test="query.stnmLike != null and query.stnmLike != ''"> AND s.stnmLike LIKE CONCAT('%', #{query.stnmLike}, '%') </if>
+            <if test="query.sttp != null and query.sttp != ''"> AND s.sttp = #{query.sttp} </if>
+            <if test="query.sttpList != null and query.sttpList.size() > 0">
+                AND s.sttp IN
+                <foreach collection="query.sttpList" item="tp" open="(" separator="," close=")">
+                    #{tp}
+                </foreach>
+            </if>
+            <if test="query.comments != null and query.comments != ''"> AND s.comments = #{query.comments} </if>
+        </where>
+        ORDER BY data.tm DESC
+    </select>
+</mapper>

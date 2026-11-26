@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.notify.notifyRule.dao.SsRelPersonnelTagDao">
+    <select id="list" resultType="com.bixww.notify.notifyRule.dto.RelPersonnelAndTagDTO">
+        SELECT
+        s.id,
+        s.full_name,
+        s.tel,
+        s.addvcd,
+        s.addvnm,
+        s.comments,
+        s.job,
+        s.status,
+        s.wechat_id,
+        s.wechatwork_id,
+        t.id AS tagId,
+        t.name AS tagName
+        FROM ss_personnel_info s
+        LEFT JOIN ss_rel_personnel_tag r ON s.id = r.personnel_id
+        LEFT JOIN ss_tag t ON r.tag_id = t.id
+        WHERE s.id IN (
+        SELECT DISTINCT r2.personnel_id
+        FROM ss_rel_personnel_tag r2
+        WHERE 1=1
+        <if test="query.tagIds != null and query.tagIds.size() > 0">
+            AND r2.tag_id IN
+        <foreach collection="query.tagIds" item="tagId" open="(" separator="," close=")">
+            #{tagId}
+        </foreach>
+        </if>
+        )
+        ORDER BY s.id
+    </select>
+
+    <!-- 按标签分组查询人员（树型扁平行），Service 层聚合成树 -->
+    <select id="listGroupByTag" resultType="java.util.Map">
+        SELECT
+        t.id AS "tagId",
+        t.name AS "tagName",
+        t.comments AS "comments",
+        t.system_flag AS "systemFlag",
+        p.id AS "personnelId",
+        p.full_name AS "fullName",
+        p.tel AS "tel",
+        p.wechat_id AS "wechatId"
+        FROM ss_tag t
+        LEFT JOIN ss_rel_personnel_tag r ON t.id = r.tag_id
+        LEFT JOIN ss_personnel_info p ON r.personnel_id = p.id
+        ORDER BY t.id, p.id
+    </select>
+</mapper>

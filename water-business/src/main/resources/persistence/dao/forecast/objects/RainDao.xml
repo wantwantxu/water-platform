@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.forecast.objects.dao.RainDao">
+    <!-- 面雨量：先按站用 intv=1 优先、否则 0.05 汇总，再按权重加权，避免小时报与5分钟报混加 -->
+
+    <!-- 小时累计面雨量 -->
+    <select id="selectArealRain" resultType="java.lang.Double">
+        SELECT
+            SUM(sr.station_drp * s.weight) / NULLIF(SUM(s.weight), 0) AS arealDrp
+        FROM (
+            SELECT
+                r.stcd,
+                date_trunc('hour', r.tm) AS hour_tm,
+                COALESCE(
+                    SUM(CASE WHEN r.intv = 1 THEN r.drp END),
+                    SUM(CASE WHEN r.intv = 0.05 THEN r.drp END)
+                ) AS station_drp
+            FROM st_pptn_r r
+            JOIN ss_fcst_plan_rel_station s
+                ON r.stcd = s.stcd
+            WHERE s.plan_id = #{query.planId}
+              AND s.model_id = #{query.modelId}
+              AND r.tm BETWEEN #{query.startTime} AND #{query.endTime}
+              AND r.intv IN (1, 0.05)
+            GROUP BY r.stcd, date_trunc('hour', r.tm)
+        ) sr
+        JOIN ss_fcst_plan_rel_station s
+            ON sr.stcd = s.stcd
+           AND s.plan_id = #{query.planId}
+           AND s.model_id = #{query.modelId}
+        GROUP BY sr.hour_tm
+    </select>
+
+    <select id="selectHoursArealRain" resultType="com.bixww.forecast.objects.dto.ArealRainDto">
+        SELECT
+            bucket.tm AS tm,
+            SUM(bucket.station_drp * s.weight) / NULLIF(SUM(s.weight), 0) AS arealDrp
+        FROM (
+            SELECT
+                r.stcd,
+                COALESCE(
+                    SUM(CASE WHEN r.intv = 1 THEN r.drp END),
+                    SUM(CASE WHEN r.intv = 0.05 THEN r.drp END)
+                ) AS station_drp,
+                to_timestamp(
+                    floor(extract(epoch from r.tm) / (#{query.intervalHours} * 3600))
+                    * (#{query.intervalHours} * 3600)
+                ) AS tm
+            FROM st_pptn_r r
+            JOIN ss_fcst_plan_rel_station s
+                ON r.stcd = s.stcd
+               AND s.model_id = #{query.modelId}
+                <if test="query.planId != null">
+                    AND s.plan_id = #{query.planId}
+                </if>
+            WHERE r.tm BETWEEN #{query.startTime} AND #{query.endTime}
+              AND r.intv IN (1, 0.05)
+            GROUP BY r.stcd,
+                     to_timestamp(
+                         floor(extract(epoch from r.tm) / (#{query.intervalHours} * 3600))
+                         * (#{query.intervalHours} * 3600)
+                     )
+        ) AS bucket
+        JOIN ss_fcst_plan_rel_station s
+            ON bucket.stcd = s.stcd
+           AND s.model_id = #{query.modelId}
+            <if test="query.planId != null">
+                AND s.plan_id = #{query.planId}
+            </if>
+        GROUP BY bucket.tm
+        ORDER BY bucket.tm
+    </select>
+</mapper>

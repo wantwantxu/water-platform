@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.notify.notifyRule.mapper.SsDutyScheduleMapper">
+
+    <select id="list" resultType="com.bixww.notify.notifyRule.model.SsDutySchedule">
+        SELECT
+            id,
+            tm,
+            personnel_id,
+            personnel_name,
+            personnel_tel,
+            status,
+            actual_start,
+            actual_end,
+            is_manually_adjusted,
+            duty_role
+        FROM ss_duty_schedule
+        <where>
+            <if test="query != null and query.scheduleDate != null">
+                AND tm = #{query.scheduleDate}
+            </if>
+            <if test="query != null and query.personnelId != null">
+                AND personnel_id = #{query.personnelId}
+            </if>
+            <if test="query != null and query.dutyRole != null and query.dutyRole != ''">
+                AND duty_role = #{query.dutyRole}
+            </if>
+            <if test="query != null and query.personnelName != null and query.personnelName != ''">
+                AND personnel_name LIKE CONCAT('%', #{query.personnelName}, '%')
+            </if>
+            <if test="query != null and query.isManuallyAdjusted != null">
+                AND is_manually_adjusted = #{query.isManuallyAdjusted}
+            </if>
+            <if test="query != null and query.startDate != null">
+                AND tm <![CDATA[ >= ]]> #{query.startDate}
+            </if>
+            <if test="query != null and query.endDate != null">
+                AND tm <![CDATA[ <= ]]> #{query.endDate}
+            </if>
+        </where>
+        ORDER BY tm DESC, duty_role ASC, id DESC
+    </select>
+
+    <select id="listDutyPersonnel" resultType="com.bixww.notify.notifyRule.model.SsDutySchedule">
+        SELECT
+            id,
+            tm,
+            personnel_id,
+            personnel_name,
+            personnel_tel,
+            status,
+            actual_start,
+            actual_end,
+            is_manually_adjusted,
+            duty_role
+        FROM ss_duty_schedule
+        WHERE tm = #{date}
+        ORDER BY duty_role ASC, personnel_id ASC
+    </select>
+
+    <select id="selectDutyForExport" resultType="java.util.HashMap">
+        SELECT
+            to_char(tm, 'YYYY-MM-DD') AS duty_date,
+            duty_role,
+            string_agg(personnel_name, ',') AS personnel_names
+        FROM ss_duty_schedule
+        WHERE tm BETWEEN #{startDate} AND #{endDate}
+        GROUP BY tm, duty_role
+        ORDER BY tm ASC, duty_role ASC
+    </select>
+</mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.video.ss.dao.SsVideoHierarchyDao">
+    <select id="listHierarchyWithVideo" resultType="com.bixww.video.ss.dto.VideoTreeNodeDTO">
+        SELECT
+            h.id,
+            h.parent_id,
+            h.node_type,
+            h.code,
+            h.name,
+            h.depth,
+            h."path",
+            h.is_leaf,
+            h.sort_no
+        FROM ss_video_hierarchy h
+        ORDER BY h.parent_id, h.sort_no, h.id
+    </select>
+</mapper>

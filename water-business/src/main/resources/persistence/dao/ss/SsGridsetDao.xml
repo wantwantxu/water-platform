@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.ss.dao.SsGridsetDao">
+    <select id="listLon" resultType="java.lang.String">
+        select distinct(lon) as lon from bixww_gridset where tm = #{tm} and range = 1 order by lon
+    </select>
+
+    <select id="getNewTm" resultType="java.lang.String">
+        select top 1 tm from bixww_gridset order by tm desc
+    </select>
+
+    <select id="listSum" resultType="com.bixww.ss.model.SsGridset">
+        select lat,lon,sum(data) as data from bixww_gridset gridset
+        where gridset.tm = #{tm} and gridset.range &gt;= #{startHour} and gridset.range &lt;= #{endHour}
+        group by lat,lon
+
+        <!--select lat,lon,sum(data) as data from bixww_riverbasin_nc rbnc,bixww_nc gridset
+        where gridset.tm = #{tm} and gridset.range &gt;= #{startHour} and gridset.range &lt;= #{endHour} and rbnc.x = gridset.lat and
+        rbnc.y = gridset.lon
+        <if test="null != riverBasinId and riverBasinId != ''">
+            and rbnc.basin_code = #{riverBasinId}
+        </if>
+        group by lat,lon-->
+    </select>
+
+    <insert id="insertAll" parameterType="java.util.List">
+        insert into bixww_gridset (id, lon, lat, data, created, range, tm) values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.id}, #{item.lon},
+            #{item.lat},
+            #{item.data},
+            #{item.created},
+            #{item.range},
+            #{item.tm}
+            )
+        </foreach>
+    </insert>
+</mapper>

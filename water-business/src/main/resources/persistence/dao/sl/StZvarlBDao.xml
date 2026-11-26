@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StZvarlBDao">
+    <!-- 以曲线表为主的站点列表（含曲线数/点数统计） -->
+    <select id="stationList" resultType="java.util.HashMap">
+        SELECT r.stcd AS stcd,
+               MAX(s.stnm) AS stnm,
+               MAX(s.sttp) AS sttp,
+               COUNT(DISTINCT COALESCE(to_char(r.mstm, 'YYYY-MM-DD HH24:MI:SS'), '')) AS curve_count,
+               COUNT(*) AS point_count
+        FROM st_zvarl_b r
+                 LEFT JOIN st_stbprp_b s ON TRIM(s.stcd) = TRIM(r.stcd)
+        GROUP BY r.stcd
+        ORDER BY r.stcd
+    </select>
+</mapper>

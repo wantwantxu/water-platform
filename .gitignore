@@ -1,0 +1,46 @@
+# Build
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs & runtime
+logs/
+**/logs/
+*.log
+ehcache/
+**/ehcache/
+
+# Local / secret overrides
+.env
+.env.*
+!.env.example
+application-local.yml
+application-prod.yml
+**/application-*-local.yml
+**/application-prod.yml
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp / dumps
+*.tmp
+*.bak
+*.swp
+*.orig
+hs_err_pid*
+replay_pid*

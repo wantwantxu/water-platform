@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.SsEvaporationSDao">
+
+
+    <select id="getSsEvaporationMinValue" resultType="com.bixww.sl.dto.SsEvaporationDto">
+        SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,eva.tm,eva.eptp,eva.value FROM SS_EVAPORATION eva left join
+        st_stbprp_b stbprp on eva.stcd = stbprp.stcd
+        WHERE stbprp.stnm is not null
+          and eva.tm &gt;= #{queryParam.startDate} and eva.tm &lt;= #{queryParam.endDate}
+        <if test="queryParam.stcdList != null and queryParam.stcdList.size > 0">
+            and stbprp.stcd = #{queryParam.stcd}
+        </if>
+        and eva.value > 0
+        order by eva.tm asc
+        offset  0 rows fetch next 1 rows only
+    </select>
+
+
+    <select id="getSsEvaporationMaxValue" resultType="com.bixww.sl.dto.SsEvaporationDto">
+        SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,eva.tm,eva.eptp,eva.value FROM SS_EVAPORATION eva left join
+        st_stbprp_b stbprp on eva.stcd = stbprp.stcd
+        WHERE stbprp.stnm is not null
+        and eva.tm &gt;= #{queryParam.startDate} and eva.tm &lt;= #{queryParam.endDate}
+        <if test="queryParam.stcd != null and queryParam.stcd != ''">
+            and stbprp.stcd = #{queryParam.stcd}
+        </if>
+        and eva.value > 0
+        order by eva.tm desc
+        offset  0 rows fetch next 1 rows only
+    </select>
+</mapper>

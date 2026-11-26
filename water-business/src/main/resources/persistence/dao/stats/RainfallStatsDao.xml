@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.stats.dao.RainfallStatsDao">
+    <!-- 累计雨量口径：优先 intv=1（小时），无值再累加 intv=0.05（5分钟），禁止混加 -->
+
+    <select id="getDailyRainByTimeRange" resultType="com.bixww.stats.dto.StationDailyRainDto">
+        SELECT
+        st.stcd AS stcd,
+        st.stnm AS stnm,
+        -- 直接将 8 点的时间转为日期字符串，作为当天的日雨量日期
+        TO_CHAR(pr.tm, 'YYYY-MM-DD') AS rainDate,
+        COALESCE(pr.dyp, 0) AS dailyRain
+        FROM st_stbprp_b st
+        INNER JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        <where>
+            AND pr.tm &gt;= #{startTime}
+            AND pr.tm &lt;= #{endTime}
+            AND CAST(pr.tm AS time) = '08:00:00'
+            <if test="stcd != null and stcd != ''">
+                AND st.stcd = #{stcd}
+            </if>
+        </where>
+        ORDER BY st.stcd, pr.tm ASC
+    </select>
+
+    <!-- 查询某站逐小时累积降雨量 -->
+    <select id="listHourlyCumulativeByStation" resultType="com.bixww.stats.dto.HourDrpDto">
+        SELECT EXTRACT(HOUR FROM tm) AS h,
+               COALESCE(SUM(CASE WHEN intv = 1 THEN drp END), SUM(CASE WHEN intv = 0.05 THEN drp END), 0.0) AS drp
+        FROM st_pptn_r
+        WHERE stcd = #{stcd}
+          AND tm &gt;= #{startDate}
+          AND tm &lt;= #{endDate}
+          AND intv IN (1, 0.05)
+        GROUP BY EXTRACT(HOUR FROM tm)
+        ORDER BY h
+    </select>
+
+    <!-- 查询各站累计降雨量（带经纬度，完美用于前端地图渲染） -->
+    <select id="listCumulativeRainByStation" resultType="com.bixww.stats.dto.StationRainDto">
+        SELECT
+        st.stcd,
+        trim(st.stnm) AS stnm,
+        st.lgtd,
+        st.lttd,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 THEN pr.drp END),
+            SUM(CASE WHEN pr.intv IS NULL THEN pr.drp END),
+            0.0
+        ) AS rain
+        FROM st_stbprp_b st
+        LEFT JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        /*__STCD_PERMISSION__*/   <!-- 权限占位符 -->
+        WHERE pr.tm >= #{startDate} AND pr.tm &lt;= #{endDate}
+          AND (pr.intv IN (1, 0.05) OR pr.intv IS NULL)
+        <if test="sttpList != null and sttpList.size() > 0">
+            AND st.sttp IN
+            <foreach collection="sttpList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY st.stcd, st.stnm, st.lgtd, st.lttd
+        ORDER BY rain DESC
+    </select>
+
+    <!-- 查询各站 1/3/6/12/24 小时累计降雨 -->
+    <select id="listHourlySumByStationForIntervals" resultType="com.bixww.stats.dto.StationHourDrpDto">
+        SELECT
+        st.stcd,
+        trim(st.stnm) AS stnm,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '1 hour') THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '1 hour') THEN pr.drp END),
+            0.0
+        ) AS hdrp1,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '3 hour') THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '3 hour') THEN pr.drp END),
+            0.0
+        ) AS hdrp3,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '6 hour') THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '6 hour') THEN pr.drp END),
+            0.0
+        ) AS hdrp6,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '12 hour') THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '12 hour') THEN pr.drp END),
+            0.0
+        ) AS hdrp12,
+        COALESCE(
+            SUM(CASE WHEN pr.intv = 1 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '24 hour') THEN pr.drp END),
+            SUM(CASE WHEN pr.intv = 0.05 AND pr.tm &gt; (CURRENT_TIMESTAMP - INTERVAL '24 hour') THEN pr.drp END),
+            0.0
+        ) AS hdrp24
+        FROM st_stbprp_b st
+        LEFT JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        <where>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND st.stcd IN
+                <foreach collection="stcdList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND st.sttp IN
+                <foreach collection="sttpList" item="type" open="(" separator="," close=")">
+                    #{type}
+                </foreach>
+            </if>
+
+            <if test="startDate != null">
+                AND pr.tm &gt;= #{startDate}
+            </if>
+
+            <if test="endDate != null">
+                AND pr.tm &lt;= #{endDate}
+            </if>
+        </where>
+        GROUP BY st.stcd, st.stnm
+    </select>
+
+    <!-- 查询 TOP 降雨站点 -->
+    <select id="listTopRainStations" resultType="com.bixww.stats.dto.StationRainDto">
+        SELECT st.stcd, trim(st.stnm) AS stnm,
+        COALESCE(SUM(CASE WHEN intv = 1 THEN drp END), SUM(CASE WHEN intv = 0.05 THEN drp END), 0.0) AS rain
+        FROM st_stbprp_b st
+        LEFT JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        WHERE pr.tm &gt;= #{startDate} AND pr.tm &lt;= #{endDate}
+          AND pr.intv IN (1, 0.05)
+        GROUP BY st.stcd, st.stnm
+        ORDER BY rain DESC
+        <if test="row != null">
+            LIMIT #{row}
+        </if>
+    </select>
+
+    <!-- 查询超警戒站点数量 -->
+    <select id="countStationsExceedingThreshold" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT stcd)
+        FROM st_pptn_r
+        WHERE drp &gt; #{threshold}
+          AND tm &gt;= #{startDate}
+          AND tm &lt;= #{endDate}
+    </select>
+
+    <!-- 查询各站分时段降雨量 -->
+    <select id="listRainByStationAndIntervals" resultType="com.bixww.stats.dto.StationRainDto">
+        <!-- 可以返回 List&lt;List&lt;StationRainDto&gt;&gt;，可在 Service 层按时间段分组 -->
+        SELECT st.stcd, trim(st.stnm) AS stnm,
+        EXTRACT(HOUR FROM tm) AS h,
+        COALESCE(SUM(CASE WHEN intv = 1 THEN drp END), SUM(CASE WHEN intv = 0.05 THEN drp END), 0.0) AS drp
+        FROM st_stbprp_b st
+        LEFT JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        WHERE pr.tm &gt;= #{startDate} AND pr.tm &lt;= #{endDate}
+          AND pr.intv IN (1, 0.05)
+        GROUP BY st.stcd, st.stnm, EXTRACT(HOUR FROM tm)
+        ORDER BY st.stcd, h
+    </select>
+
+    <!-- 面雨量公共：单站时段累计（优先 intv=1，否则 0.05） -->
+    <sql id="stationRainCte">
+        WITH station_rain AS (
+            SELECT
+                s.stcd,
+                s.addvcd,
+                TRIM(s.rvnm) AS rvnm,
+                COALESCE(
+                    SUM(CASE WHEN pr.intv = 1 THEN pr.drp END),
+                    SUM(CASE WHEN pr.intv = 0.05 THEN pr.drp END),
+                    0.0
+                ) AS rain
+            FROM st_stbprp_b s
+            INNER JOIN st_pptn_r pr ON pr.stcd = s.stcd
+            WHERE pr.tm &gt;= #{startDate}
+              AND pr.tm &lt;= #{endDate}
+              AND pr.intv IN (1, 0.05)
+            GROUP BY s.stcd, s.addvcd, s.rvnm
+        )
+    </sql>
+
+    <!-- 行政区面雨量：区内有雨站算术平均 -->
+    <select id="listAreaRainByAddvcd" resultType="com.bixww.stats.dto.AreaRainfallDto">
+        <include refid="stationRainCte"/>
+        SELECT
+            sr.addvcd AS code,
+            COALESCE(MAX(TRIM(d.addvnm)), sr.addvcd) AS name,
+            ROUND(AVG(sr.rain)::numeric, 1) AS rain,
+            COUNT(*)::int AS stationCount
+        FROM station_rain sr
+        LEFT JOIN st_addvcd_d d ON d.addvcd = sr.addvcd
+        WHERE sr.addvcd IS NOT NULL AND TRIM(sr.addvcd) &lt;&gt; ''
+        GROUP BY sr.addvcd
+        ORDER BY rain DESC NULLS LAST
+    </select>
+
+    <!-- 河流面雨量：同河站算术平均 -->
+    <select id="listAreaRainByRvnm" resultType="com.bixww.stats.dto.AreaRainfallDto">
+        <include refid="stationRainCte"/>
+        SELECT
+            sr.rvnm AS code,
+            sr.rvnm AS name,
+            ROUND(AVG(sr.rain)::numeric, 1) AS rain,
+            COUNT(*)::int AS stationCount
+        FROM station_rain sr
+        WHERE sr.rvnm IS NOT NULL AND TRIM(sr.rvnm) &lt;&gt; ''
+        GROUP BY sr.rvnm
+        ORDER BY rain DESC NULLS LAST
+    </select>
+
+    <!-- 流域面雨量：权重站加权（与 calcAreaRainfall 同口径） -->
+    <select id="listAreaRainByBasin" resultType="com.bixww.stats.dto.AreaRainfallDto">
+        WITH station_rain AS (
+            SELECT
+                w.basin_id AS basinId,
+                w.stcd,
+                COALESCE(w.weight_value, 0) AS weightValue,
+                COALESCE(
+                    SUM(CASE WHEN pr.intv = 1 THEN pr.drp END),
+                    SUM(CASE WHEN pr.intv = 0.05 THEN pr.drp END),
+                    0.0
+                ) AS rain
+            FROM ss_basin_rain_station_weight w
+            LEFT JOIN st_pptn_r pr
+                ON pr.stcd = w.stcd
+               AND pr.tm &gt;= #{startDate}
+               AND pr.tm &lt;= #{endDate}
+               AND pr.intv IN (1, 0.05)
+            GROUP BY w.basin_id, w.stcd, w.weight_value
+        )
+        SELECT
+            b.id AS code,
+            b.basin_name AS name,
+            ROUND(COALESCE(SUM(sr.weightValue * sr.rain), 0)::numeric, 1) AS rain,
+            COUNT(sr.stcd)::int AS stationCount
+        FROM ss_basin b
+        INNER JOIN station_rain sr ON sr.basinId = b.id
+        GROUP BY b.id, b.basin_name
+        ORDER BY rain DESC NULLS LAST
+    </select>
+</mapper>

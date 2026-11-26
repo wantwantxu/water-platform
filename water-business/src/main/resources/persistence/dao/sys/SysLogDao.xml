@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sys.dao.SysLogDao">
+    <insert id="insertList">
+        insert into sys_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test ='null != id'>
+                id,
+            </if>
+            <if test ='null != menuId'>
+                menu_id,
+            </if>
+            <if test ='null != menuName'>
+                menu_name,
+            </if>
+            <if test ='null != type'>
+                type,
+            </if>
+            <if test ='null != userId'>
+                user_id,
+            </if>
+            <if test ='null != userName'>
+                user_name,
+            </if>
+            <if test ='null != tm'>
+                tm
+            </if>
+        </trim>
+        <foreach collection="list" item="item" separator="," index="index">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test ='null != id'>
+                    #{id},
+                </if>
+                <if test ='null != menuId'>
+                    #{menuId},
+                </if>
+                <if test ='null != menuName'>
+                    #{menuName},
+                </if>
+                <if test ='null != type'>
+                    #{type},
+                </if>
+                <if test ='null != userId'>
+                    #{userId},
+                </if>
+                <if test ='null != userName'>
+                    #{userName},
+                </if>
+                <if test ='null != tm'>
+                    #{tm}
+                </if>
+            </trim>
+        </foreach>
+    </insert>
+
+    <!-- oracle 批量插入
+    <insert id="insertList" parameterType="java.util.List">
+        INSERT INTO sys_log<trim prefix="(" suffix=")" suffixOverrides=",">uuid_,menu_id,menu_name,type,user_id,user_name,tm</trim>
+        <foreach collection="list" item="item" separator="UNION ALL">
+            SELECT <trim suffixOverrides=",">
+            <choose><when test="null != item.uuid_">#{uuid},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.menu_id">#{menuId},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.menu_name">#{menuName},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.type">#{type},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.user_id">#{userId},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.user_name">#{userName},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.tm">#{tm}</when><otherwise>null</otherwise></choose>
+            </trim> FROM DUAL
+        </foreach>
+    </insert>
+    -->
+</mapper>
+

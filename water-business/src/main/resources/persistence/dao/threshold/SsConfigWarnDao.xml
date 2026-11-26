@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.threshold.dao.SsConfigWarnDao">
+    <select id="listRelNotify" resultType="com.bixww.threshold.dto.ConfigWarnDTO">
+        SELECT
+        c.warn_name,
+        c.warn_type,
+        c.stcd,
+        c.stnm,
+        c.duration,
+        c.level,
+        c.threshold_min,
+        c.threshold_max,
+        c.status,
+        n.notifyrule_id AS notify_rule_id,
+        r.rule_name AS notify_rule_name
+        FROM
+        ss_config_warn c
+        LEFT JOIN
+        ss_rel_configwarn_notifyrule n ON c.id = n.configwarn_id
+        LEFT JOIN
+        ss_config_notify_rule r ON n.notifyrule_id = r.id
+        WHERE 1=1
+        <if test="warnTypeList != null and warnTypeList.size() > 0">
+            AND c.warn_type IN
+            <foreach collection="warnTypeList" item="type" open="(" separator="," close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="query != null and query.stcd != null and query.stcd != ''">
+            AND c.stcd LIKE CONCAT('%', #{query.stcd}, '%')
+        </if>
+        <if test="query != null and query.stnm != null and query.stnm != ''">
+            AND c.stnm LIKE CONCAT('%', #{query.stnm}, '%')
+        </if>
+        <if test="query != null and query.warnType != null and query.warnType != ''">
+            AND c.warn_type = #{query.warnType}
+        </if>
+        ORDER BY
+        c.stcd;
+    </select>
+
+</mapper>

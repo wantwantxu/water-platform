@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StRsvrRDao">
+    <select id="getLatestByStation"
+            resultType="com.bixww.sl.dto.LatestRsvrDto">
+        SELECT
+        s.stcd, s.stnm, s.sttp, s.rvnm, s.lgtd, s.lttd, s.phcd,
+        r.tm,
+        r.rz,r.inq AS q, r.w, r.otq
+        FROM st_stbprp_b s
+        INNER JOIN st_rsvr_r r ON s.stcd = r.stcd
+        INNER JOIN (
+        SELECT stcd, MAX(tm) as max_tm
+        FROM st_rsvr_r
+        <where>
+            <if test="startDate != null">
+                AND tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="it" open="(" separator="," close=")">
+                    #{it}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY stcd
+        ) last_t ON r.stcd = last_t.stcd AND r.tm = last_t.max_tm
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND s.stcd = #{stcd}
+            </if>
+            <if test="stnm != null and stnm != ''">
+                AND s.stnm LIKE CONCAT('%', #{stnm}, '%')
+            </if>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND s.sttp IN
+                <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                    #{tp}
+                </foreach>
+            </if>
+        </where>
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy} ${orderType}
+            </when>
+            <otherwise>
+                ORDER BY r.tm DESC
+            </otherwise>
+        </choose>
+    </select>
+
+
+    <select id="listHistoricalData" parameterType="com.bixww.sl.query.RsvrQueryParam" resultType="com.bixww.sl.dto.StRsvrRDto">
+        SELECT stcd, tm, rz, inq, w, blrz, otq, rwchrcd, rwptn, inqdr, msqmt
+        FROM st_rsvr_r
+        WHERE 1=1
+        <if test="sttpList != null and sttpList.size() > 0">
+            AND EXISTS (
+                SELECT 1
+                FROM st_stbprp_b s
+                WHERE s.stcd = st_rsvr_r.stcd
+                AND s.sttp IN
+                <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                    #{tp}
+                </foreach>
+            )
+        </if>
+        <if test="stcd != null and stcd != ''">
+            AND stcd = #{stcd}
+        </if>
+        <if test="stcdList != null and stcdList.size() > 0">
+            AND stcd IN
+            <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <!-- 站名模糊 -->
+        <if test="stnm != null and stnm != ''">
+            AND stnm LIKE CONCAT('%', #{stnm}, '%')
+        </if>
+        <!-- 时间范围 -->
+        <if test="startDate != null">
+            AND tm >= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND tm &lt;= #{endDate}
+        </if>
+        <!-- 排序：默认按时间升序，避免过程线乱序“填满” -->
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy} ${orderType != null ? orderType : 'ASC'}
+            </when>
+            <otherwise>
+                ORDER BY tm ASC
+            </otherwise>
+        </choose>
+    </select>
+
+
+    <!-- =========================
+         Module 1: Batch insert / upsert
+         - Use Postgres ON CONFLICT for upsert
+         - Recommend service layer to split large lists
+       ========================= -->
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO st_rsvr_r (stcd, tm, rz, inq, w, blrz, otq, rwchrcd, rwptn, inqdr, msqmt)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.stcd}, #{item.tm}, #{item.rz}, #{item.inq}, #{item.w},
+            #{item.blrz}, #{item.otq}, #{item.rwchrcd}, #{item.rwptn},
+            #{item.inqdr}, #{item.msqmt})
+        </foreach>
+    </insert>
+
+    <insert id="saveOrUpdateBatch" parameterType="list">
+        INSERT INTO st_rsvr_r (stcd, tm, rz, inq, w, blrz, otq, rwchrcd, rwptn, inqdr, msqmt)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.stcd}, #{item.tm}, #{item.rz}, #{item.inq}, #{item.w},
+            #{item.blrz}, #{item.otq}, #{item.rwchrcd}, #{item.rwptn},
+            #{item.inqdr}, #{item.msqmt})
+        </foreach>
+        ON CONFLICT (stcd, tm) DO UPDATE SET
+        rz = EXCLUDED.rz,
+        inq = EXCLUDED.inq,
+        w = EXCLUDED.w,
+        blrz = EXCLUDED.blrz,
+        otq = EXCLUDED.otq,
+        rwchrcd = EXCLUDED.rwchrcd,
+        rwptn = EXCLUDED.rwptn,
+        inqdr = EXCLUDED.inqdr,
+        msqmt = EXCLUDED.msqmt
+    </insert>
+
+    <select id="listStcdByDate" resultType="java.lang.String">
+        SELECT DISTINCT stcd
+        FROM st_rsvr_r
+        WHERE tm &gt;= #{stm}
+          AND tm &lt; #{etm}
+          AND stcd IS NOT NULL
+        ORDER BY stcd
+    </select>
+</mapper>

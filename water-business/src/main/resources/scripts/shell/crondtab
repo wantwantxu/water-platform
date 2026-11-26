@@ -1,0 +1,3 @@
+crontab -e
+
+*/5 * * * * /bin/bash -l /home/whss/datax_incremental_sync.sh >> /home/whss/datax_cron.log 2>&1

@@ -1,0 +1,66 @@
+sms:
+  # 标注从yml读取配置
+  config-type: yaml
+  blends:
+    # 自定义的标识，也就是configId这里可以是任意值（最好不要是中文）
+    demo:
+      #厂商标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
+      supplier: alibaba
+      #您的accessKey（演示占位，请替换为真实值或改为环境变量注入）
+      access-key-id: YOUR_ALIYUN_ACCESS_KEY_ID
+      #您的accessKeySecret
+      access-key-secret: YOUR_ALIYUN_ACCESS_KEY_SECRET
+      #您的短信签名
+      signature: 示例水文
+      #您的sdkAppId
+      sdk-app-id:
+      # 代理
+      proxy:
+        # 是否启用代理 默认关闭 需手动开启
+        enable: false
+        host: 127.0.0.1
+        port: 8080
+    # 自定义的标识，也就是configId这里可以是任意值（最好不要是中文）
+    demo2:
+      #厂商标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
+      supplier: alibaba
+      #您的accessKey
+      access-key-id: YOUR_ALIYUN_ACCESS_KEY_ID_2
+      #您的accessKeySecret
+      access-key-secret: YOUR_ALIYUN_ACCESS_KEY_SECRET_2
+      #您的短信签名
+      signature: 示例科技
+      #您的sdkAppId
+      sdk-app-id:
+      # 代理
+      proxy:
+        # 是否启用代理 默认关闭 需手动开启
+        enable: false
+        host: 127.0.0.1
+        port: 8080
+sms-oa:
+  config-type: yaml
+  oas:
+    oaDingTalkByYaml: # configId
+      isEnable: true # 表示该配置是否生效(默认生效,false表示不生效)
+      supplier: ding_ding # 厂商标识
+      tokenId: YOUR_DINGTALK_ACCESS_TOKEN # webhook 中的 access_token
+      sign: YOUR_DINGTALK_SIGN # 安全设置在验签模式下才的秘钥，非验签模式没有此值
+    oaWeTalkByYaml:
+      supplier: we_talk # 厂商标识
+      tokenId: YOUR_WETALK_WEBHOOK_KEY # webhook 中的 key
+  core-pool-size: 20 # 核型线程数量
+  queue-capacity: 20 # 队列容量
+  max-pool-size: 20 # 最大线程池数量
+wx:
+  mp:
+    templateId: YOUR_WECHAT_TEMPLATE_ID
+    useRedis: false
+    redisConfig:
+      host: 127.0.0.1
+      port: 6379
+    configs:
+      - appId: YOUR_WECHAT_APP_ID
+        secret: YOUR_WECHAT_APP_SECRET
+        token: YOUR_WECHAT_TOKEN
+        aesKey: YOUR_WECHAT_AES_KEY

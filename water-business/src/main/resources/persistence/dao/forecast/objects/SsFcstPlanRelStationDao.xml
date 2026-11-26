@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.forecast.objects.dao.SsFcstPlanRelStationDao">
+    <insert id="batchInsert">
+        INSERT INTO ss_fcst_plan_rel_station (
+        objects_id,
+        plan_id,
+        model_id,
+        stcd,
+        stnm,
+        sttp,
+        weight
+        ) VALUES
+        <foreach collection="list" item="station" separator=",">
+            (
+            #{objectsId},
+            #{planId},
+            #{modelId},
+            #{station.stcd},
+            #{station.stnm},
+            #{station.sttp},
+            #{station.weight}
+            )
+        </foreach>
+    </insert>
+
+    <select id="listRelStcd" resultType="com.bixww.forecast.objects.dto.FcstPlanRelStationDto">
+        SELECT
+            sfprs.stcd AS stcd,
+            sfprs.stnm AS stnm,
+            sfprs.sttp AS sttp,
+            sfprs.weight,
+            stb.lgtd,
+            stb.lttd
+        FROM
+            ss_fcst_plan_rel_station sfprs
+        LEFT JOIN
+            st_stbprp_b stb ON stb.stcd = sfprs.stcd
+        WHERE
+            sfprs.objects_id = #{objectsId}
+        AND
+            sfprs.model_id = #{modelId}
+        ORDER BY
+            stb.stcd ASC;
+    </select>
+
+    <!-- 优先 intv=1；若该时刻无小时报，再取 intv=0.05，避免混加 -->
+    <select id="listDrp" resultType="com.bixww.forecast.objects.dto.FcstObjectsRelStcdMeanDto">
+        SELECT
+            pptn.tm,
+            fprs.objects_id AS objects_id,
+            SUM(pptn.drp * fprs.weight) AS avgData
+        FROM ss_fcst_plan_rel_station fprs
+        JOIN (
+            SELECT
+                stcd,
+                tm,
+                COALESCE(
+                    SUM(CASE WHEN intv = 1 THEN drp END),
+                    SUM(CASE WHEN intv = 0.05 THEN drp END)
+                ) AS drp
+            FROM st_pptn_r
+            WHERE tm &gt;= #{stm}
+              AND tm &lt;= #{etm}
+              AND intv IN (1, 0.05)
+            GROUP BY stcd, tm
+        ) pptn ON fprs.stcd = pptn.stcd
+        WHERE fprs.objects_id = #{objectsId}
+          AND pptn.drp IS NOT NULL
+        GROUP BY pptn.tm, fprs.objects_id
+        ORDER BY pptn.tm
+    </select>
+</mapper>

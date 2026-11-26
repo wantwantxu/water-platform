@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StRsvrfcchBDao">
+    <select id="listType" resultType="com.bixww.sl.dto.StRsvrfcchBDto">
+        SELECT a.small,b.middle,c.big from (SELECT COUNT(rsvrtp)as small from ST_RSVRFCCH_B WHERE RSVRTP = 1 or RSVRTP = 2)a,
+(SELECT COUNT(rsvrtp)as middle from ST_RSVRFCCH_B WHERE RSVRTP = 3)b,(SELECT COUNT(rsvrtp)as big from ST_RSVRFCCH_B WHERE RSVRTP = 4 or RSVRTP = 5)c
+    </select>
+</mapper>

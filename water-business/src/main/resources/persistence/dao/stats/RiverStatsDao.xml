@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bixww.stats.dao.RiverStatsDao">
+    <!-- 最新水情公共片段 -->
+    <sql id="latestRiverData">
+        SELECT stcd, tm, z, q,
+        ROW_NUMBER() OVER (PARTITION BY stcd ORDER BY tm DESC) AS rn
+        FROM st_river_r
+        <where>
+            <if test="startDate != null and endDate != null">
+                tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+        </where>
+    </sql>
+    <!-- 水位超警戒 -->
+    <select id="listExceedWarning" resultType="com.bixww.sl.dto.RiverStationAlertDto">
+        SELECT s.stcd,
+        s.stnm,
+        s.rvnm,
+        r.tm,
+        r.z,
+        r.q,
+        rv.wrz,
+        rv.grz
+        FROM st_stbprp_b s
+        JOIN (
+        <include refid="latestRiverData"/>
+        ) r ON r.stcd = s.stcd AND r.rn = 1
+        JOIN st_rvfcch_b rv ON rv.stcd = s.stcd
+        <where>
+            r.z >= rv.wrz
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND s.stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <!-- 水位超保证 -->
+    <select id="listExceedGuarantee" resultType="com.bixww.sl.dto.RiverStationAlertDto">
+        SELECT s.stcd,
+        s.stnm,
+        s.rvnm,
+        r.tm,
+        r.z,
+        r.q,
+        rv.wrz,
+        rv.grz
+        FROM st_stbprp_b s
+        JOIN (
+        <include refid="latestRiverData"/>
+        ) r ON r.stcd = s.stcd AND r.rn = 1
+        JOIN st_rvfcch_b rv ON rv.stcd = s.stcd
+        <where>
+            r.z >= rv.grz
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND s.stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <!-- 最小/最大水位 -->
+    <select id="getMinZ" resultType="java.math.BigDecimal">
+        SELECT MIN(z)
+        FROM st_river_r
+        <where>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null and endDate != null">
+                AND tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+            AND z > 0
+        </where>
+    </select>
+
+    <select id="getMaxZ" resultType="java.math.BigDecimal">
+        SELECT MAX(z)
+        FROM st_river_r
+        <where>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null and endDate != null">
+                AND tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+            AND z > 0
+        </where>
+    </select>
+</mapper>

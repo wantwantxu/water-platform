@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.stats.dao.RsvrStatsDao">
+    <!-- =========================
+         - fsltdz / ckflz / dsflz
+       ========================= -->
+
+    <!-- exceed fsltdz -->
+    <select id="listOutOfFsltdz" resultType="com.bixww.sl.dto.StRsvrRDto" parameterType="map">
+        SELECT s.lgtd, s.lttd, s.stcd, s.stnm AS stnm, s.sttp, s.rvnm, t.fsltdz, t.rz
+        FROM st_stbprp_b s
+        JOIN (
+        SELECT r.stcd, MAX(r.rz) AS rz, MAX(f.fsltdz) AS fsltdz
+        FROM st_rsvr_r r
+        LEFT JOIN st_rsvrfsr_b f ON f.stcd = r.stcd
+        WHERE r.tm BETWEEN #{startDate} AND #{endDate}
+        GROUP BY r.stcd
+        HAVING MAX(f.fsltdz) > 0 AND MAX(r.rz) > MAX(f.fsltdz)
+        ) t ON t.stcd = s.stcd
+        <if test="sttpList != null and sttpList.size() &gt; 0">
+            WHERE s.sttp IN
+            <foreach collection="sttpList" item="it" open="(" separator="," close=")">
+                #{it}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- exceed ckflz -->
+    <select id="listOutOfCkflz" resultType="com.bixww.sl.dto.StRsvrRDto" parameterType="map">
+        SELECT s.lgtd, s.lttd, s.stcd, s.stnm AS stnm, s.sttp, s.rvnm, t.ckflz, t.dsflz, t.rz
+        FROM st_stbprp_b s
+        JOIN (
+        SELECT r.stcd, MAX(r.rz) AS rz, MAX(f.ckflz) AS ckflz, MAX(f.dsflz) AS dsflz
+        FROM st_rsvr_r r
+        LEFT JOIN st_rsvrfcch_b f ON f.stcd = r.stcd
+        WHERE r.tm BETWEEN #{startDate} AND #{endDate}
+        GROUP BY r.stcd
+        HAVING MAX(f.ckflz) > 0 AND MAX(r.rz) > MAX(f.ckflz)
+        ) t ON t.stcd = s.stcd
+        <if test="sttpList != null and sttpList.size() &gt; 0">
+            WHERE s.sttp IN
+            <foreach collection="sttpList" item="it" open="(" separator="," close=")">
+                #{it}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- exceed dsflz -->
+    <select id="listOutOfDsflz" resultType="com.bixww.sl.dto.StRsvrRDto" parameterType="map">
+        SELECT s.lgtd, s.lttd, s.stcd, s.stnm AS stnm, s.sttp, s.rvnm, t.ckflz, t.dsflz, t.rz
+        FROM st_stbprp_b s
+        JOIN (
+        SELECT r.stcd, MAX(r.rz) AS rz, MAX(f.ckflz) AS ckflz, MAX(f.dsflz) AS dsflz
+        FROM st_rsvr_r r
+        LEFT JOIN st_rsvrfcch_b f ON f.stcd = r.stcd
+        WHERE r.tm BETWEEN #{startDate} AND #{endDate}
+        GROUP BY r.stcd
+        HAVING MAX(f.dsflz) > 0 AND MAX(r.rz) > MAX(f.dsflz)
+        ) t ON t.stcd = s.stcd
+        <if test="sttpList != null and sttpList.size() &gt; 0">
+            WHERE s.sttp IN
+            <foreach collection="sttpList" item="it" open="(" separator="," close=")">
+                #{it}
+            </foreach>
+        </if>
+    </select>
+
+
+    <!-- =========================
+         Module 5: Aggregations
+       ========================= -->
+    <select id="getSumWOfLatest" resultType="java.lang.Double">
+        SELECT SUM(latest.w) AS sum_w
+        FROM (
+                 SELECT r.stcd, r.w,
+                        ROW_NUMBER() OVER (PARTITION BY r.stcd ORDER BY r.tm DESC) rn
+                 FROM st_rsvr_r r
+             ) latest
+        WHERE latest.rn = 1
+    </select>
+
+    <select id="getMinRz" resultType="java.math.BigDecimal">
+        SELECT MIN(rz)
+        FROM st_rsvr_r
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null and endDate != null">
+                AND tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+            AND rz IS NOT NULL
+        </where>
+    </select>
+
+    <select id="getMaxRz" resultType="java.math.BigDecimal">
+        SELECT MAX(rz)
+        FROM st_rsvr_r
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null and endDate != null">
+                AND tm BETWEEN #{startDate} AND #{endDate}
+            </if>
+            AND rz IS NOT NULL
+        </where>
+    </select>
+
+    <!-- =========================
+         Module 6: Complex queries (exceed ckflz or fsltdz)
+       ========================= -->
+    <select id="listStationsExceedCkOrFsltdz" resultType="com.bixww.sl.dto.StRsvrRMoreDto" parameterType="map">
+        SELECT s.stcd, s.sttp, s.stnm AS stnm, s.hnnm, s.rvnm, s.stlc,
+        latest.tm, latest.rz, latest.inq, latest.w, latest.otq,
+        c.rsvrtp, c.normz, c.ckflz, c.dsflz, f.fsltdz, f.fsltdw
+        FROM st_stbprp_b s
+        LEFT JOIN (
+        SELECT r.stcd, r.tm, r.rz, r.inq, r.w, r.otq
+        FROM (
+        SELECT r.*, ROW_NUMBER() OVER (PARTITION BY r.stcd ORDER BY r.tm DESC) rn
+        FROM st_rsvr_r r
+        WHERE r.tm BETWEEN #{startDate} AND #{endDate}
+        ) r
+        WHERE r.rn = 1
+        ) latest ON latest.stcd = s.stcd
+        LEFT JOIN st_rsvrfcch_b c ON c.stcd = s.stcd
+        LEFT JOIN st_rsvrfsr_b f ON f.stcd = s.stcd
+        WHERE (latest.rz IS NOT NULL AND
+        ((c.ckflz IS NOT NULL AND latest.rz > c.ckflz) OR (f.fsltdz IS NOT NULL AND latest.rz > f.fsltdz)))
+        <if test="sttpList != null and sttpList.size() &gt; 0">
+            AND s.sttp IN
+            <foreach collection="sttpList" item="it" open="(" separator="," close=")">
+                #{it}
+            </foreach>
+        </if>
+        ORDER BY latest.rz DESC NULLS LAST
+    </select>
+
+</mapper>

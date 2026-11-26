@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.video.ys.dao.VideoDeviceDao">
+    <select id="listByStcd" resultType="com.bixww.video.ys.dto.VideoDeviceDto">
+        select videoDevice.id,videoDevice.video_name,videoDevice.video_serial,
+        videoDevice.access_type,videoDevice.channel_no,videoDevice.play_address from BIXWW_VIDEO_DEVICE videoDevice
+        join BIXWW_VIDEO_DEVICE_STCD videoDeviceStcd
+        on videoDevice.ID = videoDeviceStcd.VIDEO_DEVICE_ID
+        where 1=1
+        <if test="null != stcd and '' != stcd">
+            and videoDeviceStcd.stcd = #{stcd}
+        </if>
+    </select>
+
+    <select id="listStcd" resultType="java.lang.String">
+        select stcd from BIXWW_VIDEO_DEVICE_STCD
+    </select>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+    <settings>
+        <!-- 使用驼峰命名法转换字段。 -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+        <!-- 控制台打印sql -->
+        <setting name="logImpl" value="STDOUT_LOGGING"/>
+    </settings>
+
+    <typeAliases>
+        <typeAlias alias="Integer" type="java.lang.Integer"/>
+        <typeAlias alias="Long" type="java.lang.Long"/>
+        <typeAlias alias="HashMap" type="java.util.HashMap"/>
+        <typeAlias alias="LinkedHashMap" type="java.util.LinkedHashMap"/>
+        <typeAlias alias="ArrayList" type="java.util.ArrayList"/>
+        <typeAlias alias="LinkedList" type="java.util.LinkedList"/>
+    </typeAliases>
+
+
+    <!-- string类型时间字符串转化为时间戳-->
+   <typeHandlers>
+       <typeHandler
+               handler="com.bixww.xcommon.handler.StringToTimestampTypeHandler"
+               javaType="java.lang.String"
+               jdbcType="TIMESTAMP" />
+       <!-- 字符串去空格处理器 -->
+       <typeHandler
+               handler="com.bixww.xcommon.handler.TrimStringTypeHandler"
+               javaType="java.lang.String"
+               jdbcType="VARCHAR" />
+       <!-- LocalDateTime 类型处理器，解决 Druid 不支持 getObject() 的问题 -->
+       <typeHandler
+               handler="com.bixww.xcommon.handler.LocalDateTimeTypeHandler"
+               javaType="java.time.LocalDateTime"
+               jdbcType="TIMESTAMP" />
+       <!-- LocalDate 同样不能走 getObject(column, LocalDate.class) -->
+       <typeHandler
+               handler="com.bixww.platform.mybatis.LocalDateTypeHandler"
+               javaType="java.time.LocalDate" />
+   </typeHandlers>
+</configuration>

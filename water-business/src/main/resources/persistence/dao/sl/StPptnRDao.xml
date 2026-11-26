@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.sl.dao.StPptnRDao">
+    <select id="listHistoricalData" resultType="com.bixww.sl.dto.StPptnRDto">
+        SELECT stcd, tm, drp, intv, pdr, dyp, wth
+        FROM st_pptn_r
+        WHERE 1=1
+        <if test="stcdList != null and stcdList.size() > 0">
+            AND stcd IN
+            <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="intv != null">
+            AND intv &gt;= #{intv}
+        </if>
+        <if test="startDate != null">
+            AND tm &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND tm &lt; #{endDate}
+        </if>
+        ORDER BY tm DESC
+    </select>
+
+    <select id="listDailyRainByDateRange" resultType="com.bixww.sl.dto.DailyRainPointDto">
+        SELECT
+        st.stcd AS stcd,
+        TRIM(st.stnm) AS stnm,
+        TO_CHAR(pr.tm, 'YYYY-MM-DD') AS rainDate,
+        COALESCE(pr.dyp, 0) AS dailyRain
+        FROM st_stbprp_b st
+        INNER JOIN st_pptn_r pr ON st.stcd = pr.stcd
+        <where>
+            AND pr.tm &gt;= #{startTime}
+            AND pr.tm &lt;= #{endTime}
+            AND CAST(pr.tm AS time) = '08:00:00'
+            <if test="stnm != null and stnm != ''">
+                AND TRIM(st.stnm) LIKE ('%' || #{stnm} || '%')
+            </if>
+        </where>
+        ORDER BY st.stcd, pr.tm ASC
+    </select>
+
+    <!-- 批量插入降水记录 -->
+    <insert id="insertBatch">
+        INSERT INTO st_pptn_r (stcd, tm, drp, intv, pdr, dyp, wth)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.stcd}, #{item.tm}, #{item.drp}, #{item.intv}, #{item.pdr}, #{item.dyp}, #{item.wth})
+        </foreach>
+    </insert>
+
+    <select id="listLatestInstantRain" resultType="com.bixww.stats.dto.StationRainDto">
+        SELECT a.stcd,
+               TRIM(b.stnm) AS stnm,
+               b.lgtd,
+               b.lttd,
+               a.drp AS rain
+        FROM st_pptn_r a
+        INNER JOIN (
+            SELECT stcd, MAX(tm) AS max_tm
+            FROM st_pptn_r
+            WHERE tm &gt;= #{startDate}
+            <if test="endDate != null">
+                AND tm &lt; #{endDate}
+            </if>
+            <if test="stcdList != null and stcdList.size() &gt; 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            GROUP BY stcd
+        ) x ON a.stcd = x.stcd AND a.tm = x.max_tm
+        LEFT JOIN st_stbprp_b b ON a.stcd = b.stcd
+        <if test="sttpList != null and sttpList.size() > 0">
+            WHERE b.sttp IN
+            <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                #{tp}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- hydrolink getRainSumList → getLatestRain：时段内各站累计雨量 + 站网坐标 -->
+    <select id="listLatestRainByStation" resultType="com.bixww.sl.dto.StPptnRDto">
+        SELECT
+            s.stcd,
+            TRIM(s.stnm) AS stnm,
+            s.lgtd,
+            s.lttd,
+            s.sttp,
+            TRIM(s.rvnm) AS rvnm,
+            MAX(p.tm) AS tm,
+            COALESCE(
+                SUM(CASE WHEN p.intv = 1 THEN p.drp END),
+                SUM(CASE WHEN p.intv = 0.05 THEN p.drp END),
+                SUM(p.drp),
+                0
+            ) AS drp
+        FROM st_stbprp_b s
+        INNER JOIN st_pptn_r p ON p.stcd = s.stcd
+        <where>
+            <if test="startDate != null">
+                AND p.tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND p.tm &lt;= #{endDate}
+            </if>
+            <if test="stcdList != null and stcdList.size() &gt; 0">
+                AND s.stcd IN
+                <foreach collection="stcdList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND s.sttp IN
+                <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                    #{tp}
+                </foreach>
+            </if>
+            AND s.lgtd IS NOT NULL
+            AND s.lttd IS NOT NULL
+        </where>
+        GROUP BY s.stcd, s.stnm, s.lgtd, s.lttd, s.sttp, s.rvnm
+        ORDER BY drp DESC NULLS LAST
+    </select>
+
+    <!-- 分页/时段查询降雨记录 -->
+    <select id="list" resultType="com.bixww.sl.dto.StPptnRDto">
+        SELECT stcd, tm, drp, intv, dyp
+        FROM st_pptn_r
+        <where>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM st_stbprp_b s
+                    WHERE s.stcd = st_pptn_r.stcd
+                    AND s.sttp IN
+                    <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                        #{tp}
+                    </foreach>
+                )
+            </if>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null">
+                AND tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND tm &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY tm ASC
+    </select>
+
+    <!-- 新增单条降雨记录 -->
+    <insert id="insertStPptnR">
+        INSERT INTO st_pptn_r (stcd, tm, drp, intv, pdr, dyp)
+        VALUES (#{stcd}, #{tm}, #{drp}, #{intv}, #{pdr}, #{dyp})
+    </insert>
+
+    <!-- 删除降雨记录 -->
+    <delete id="deleteByQuery">
+        DELETE FROM st_pptn_r
+        <where>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM st_stbprp_b s
+                    WHERE s.stcd = st_pptn_r.stcd
+                    AND s.sttp IN
+                    <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                        #{tp}
+                    </foreach>
+                )
+            </if>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null">
+                AND tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND tm &lt;= #{endDate}
+            </if>
+        </where>
+    </delete>
+
+    <!-- 更新降雨记录 -->
+    <update id="updateRainRecord">
+        UPDATE st_pptn_r
+        SET drp = #{drp}, intv = #{intv}, pdr = #{pdr}, dyp = #{dyp}, wth = #{wth}
+        WHERE stcd = #{stcd} AND tm = #{tm}
+    </update>
+
+    <!-- 查询记录数量 -->
+    <select id="countByQuery" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM st_pptn_r
+        <where>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM st_stbprp_b s
+                    WHERE s.stcd = st_pptn_r.stcd
+                    AND s.sttp IN
+                    <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                        #{tp}
+                    </foreach>
+                )
+            </if>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+            <if test="stcdList != null and stcdList.size() > 0">
+                AND stcd IN
+                <foreach collection="stcdList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="startDate != null">
+                AND tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND tm &lt;= #{endDate}
+            </if>
+        </where>
+    </select>
+
+    <select id="countStationsExceedingThreshold" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT p.stcd)
+        FROM st_pptn_r p
+        <where>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM st_stbprp_b s
+                    WHERE s.stcd = p.stcd
+                    AND s.sttp IN
+                    <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                        #{tp}
+                    </foreach>
+                )
+            </if>
+            <if test="threshold != null">
+                AND p.drp &gt; #{threshold}
+            </if>
+            <if test="startDate != null">
+                AND p.tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND p.tm &lt;= #{endDate}
+            </if>
+        </where>
+    </select>
+
+    <select id="listTopRainStations" resultType="com.bixww.sl.dto.StPptnRDto">
+        SELECT p.stcd, TRIM(s.stnm) AS stnm, p.tm, p.drp, p.dyp, s.sttp, s.rvnm, s.lgtd, s.lttd
+        FROM st_pptn_r p
+        JOIN st_stbprp_b s ON s.stcd = p.stcd
+        <where>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND s.sttp IN
+                <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                    #{tp}
+                </foreach>
+            </if>
+            <if test="threshold != null">
+                AND p.drp &gt; #{threshold}
+            </if>
+            <if test="startDate != null">
+                AND p.tm &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND p.tm &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY p.drp DESC NULLS LAST
+        <if test="row != null and row > 0">
+            LIMIT #{row}
+        </if>
+    </select>
+
+    <!-- 查询最近 N 小时累计雨量：优先 intv=1，无值再累加 intv=0.05，禁止混加 -->
+    <select id="getCumulativeRainByHours" resultType="com.bixww.sl.dto.CumulativeRainDto">
+        SELECT
+            s.stcd AS stcd,
+            s.stnm AS stnm,
+            h.hour_val AS hours,
+            COALESCE(
+                SUM(CASE WHEN p.intv = 1 THEN p.drp END),
+                SUM(CASE WHEN p.intv = 0.05 THEN p.drp END),
+                0
+            ) AS cumulative_rain
+        FROM (
+            SELECT UNNEST(ARRAY[
+                <foreach collection="hours" item="h" separator=",">#{h}</foreach>
+            ]::int[]) AS hour_val
+        ) h
+        CROSS JOIN (
+            SELECT stcd, TRIM(MAX(stnm)) AS stnm FROM st_stbprp_b
+            <where>
+                <if test="stcdList != null and stcdList.size() > 0">
+                    AND stcd IN
+                    <foreach collection="stcdList" item="stcd" open="(" separator="," close=")">
+                        #{stcd}
+                    </foreach>
+                </if>
+                <if test="sttpList != null and sttpList.size() > 0">
+                    AND sttp IN
+                    <foreach collection="sttpList" item="tp" open="(" separator="," close=")">
+                        #{tp}
+                    </foreach>
+                </if>
+            </where>
+            GROUP BY stcd
+        ) s
+        LEFT JOIN st_pptn_r p ON p.stcd = s.stcd
+            AND p.tm >= NOW() - (h.hour_val || ' hours')::interval
+            AND p.intv IN (1, 0.05)
+        GROUP BY s.stcd, s.stnm, h.hour_val
+        ORDER BY s.stcd, h.hour_val
+    </select>
+</mapper>

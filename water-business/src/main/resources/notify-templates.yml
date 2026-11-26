@@ -1,0 +1,147 @@
+# 项目自有通知模板配置
+platform:
+  notify:
+    # 默认通知地区标识，用于选择对应地区的通知模板
+    region: demo
+    # 按地区维护的通知内容模板；键名须与 platform.config.id 对应
+    templates:
+      # 示例地区 A
+      demo:
+        # 短信模板 ID，键名为通知业务编码
+        sms:
+          # 基础监测预警
+          WATER_OVER_THRESHOLD: SMS_XXXXXXXX
+          FLOW_OVER_THRESHOLD: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_1H: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_3H: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_6H: SMS_XXXXXXXX
+          RAIN_EXCEPTION: SMS_XXXXXXXX
+
+          # 水位、流量四色预警
+          WATER_BLUE: SMS_XXXXXXXX
+          WATER_YELLOW: SMS_XXXXXXXX
+          WATER_ORANGE: SMS_XXXXXXXX
+          WATER_RED: SMS_XXXXXXXX
+          FLOW_BLUE: SMS_XXXXXXXX
+          FLOW_YELLOW: SMS_XXXXXXXX
+          FLOW_ORANGE: SMS_XXXXXXXX
+          FLOW_RED: SMS_XXXXXXXX
+
+          # 水位、流量涨幅预警
+          WATER_RISE_1H: SMS_XXXXXXXX
+          WATER_RISE_3H: SMS_XXXXXXXX
+          WATER_RISE_12H: SMS_XXXXXXXX
+          FLOW_RISE_1H: SMS_XXXXXXXX
+          FLOW_RISE_3H: SMS_XXXXXXXX
+          FLOW_RISE_12H: SMS_XXXXXXXX
+
+          # 数据缺报及心跳异常预警
+          PERIODIC_MISSING: SMS_XXXXXXXX
+          CONTINUOUS_MISSING: SMS_XXXXXXXX
+          HEARTBEAT_MISSING: SMS_XXXXXXXX
+
+          # 流域水情预警
+          BASIN_WATER: SMS_XXXXXXXX
+          BASIN_FLOW: SMS_XXXXXXXX
+          BASIN_RAIN: SMS_XXXXXXXX
+
+          # 设备低电压预警
+          LOW_VOLTAGE: SMS_XXXXXXXX
+
+          # 水位、流量阈值分级预警
+          WATER_DRY: SMS_XXXXXXXX
+          WATER_START_RISE: SMS_XXXXXXXX
+          WATER_VISIBLE_RISE: SMS_XXXXXXXX
+          WATER_OVER_WARNING: SMS_XXXXXXXX
+          WATER_OVER_GUARANTEE: SMS_XXXXXXXX
+          FLOW_DRY: SMS_XXXXXXXX
+          FLOW_START_RISE: SMS_XXXXXXXX
+          FLOW_VISIBLE_RISE: SMS_XXXXXXXX
+          FLOW_OVER_WARNING: SMS_XXXXXXXX
+          FLOW_OVER_GUARANTEE: SMS_XXXXXXXX
+
+          # 水电站水位、流量及变幅预警
+          POWERSTATION_WATER_OVER: SMS_XXXXXXXX
+          POWERSTATION_FLOW_OVER: SMS_XXXXXXXX
+          POWERSTATION_FLOW_UP: SMS_XXXXXXXX
+          POWERSTATION_FLOW_DOWN: SMS_XXXXXXXX
+          POWERSTATION_WATER_CHANGE: SMS_XXXXXXXX
+
+          # 通用验证码模板
+          VERIFY_CODE: SMS_XXXXXXXX
+        # 语音通话模板 ID，键名为通知业务编码
+        tts:
+          # 基础监测预警
+          WATER_OVER: TTS_XXXXXXXX
+          FLOW_OVER: TTS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_1H: TTS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_3H: TTS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_6H: TTS_XXXXXXXX
+          RAIN_EXCEPTION: TTS_XXXXXXXX
+
+          # 水位、流量四色预警
+          WATER_BLUE: TTS_XXXXXXXX
+          WATER_YELLOW: TTS_XXXXXXXX
+          WATER_ORANGE: TTS_XXXXXXXX
+          WATER_RED: TTS_XXXXXXXX
+          FLOW_BLUE: TTS_XXXXXXXX
+          FLOW_YELLOW: TTS_XXXXXXXX
+          FLOW_ORANGE: TTS_XXXXXXXX
+          FLOW_RED: TTS_XXXXXXXX
+
+          # 水位、流量涨幅预警
+          WATER_RISE_1H: TTS_XXXXXXXX
+          WATER_RISE_3H: TTS_XXXXXXXX
+          WATER_RISE_12H: TTS_XXXXXXXX
+          FLOW_RISE_1H: TTS_XXXXXXXX
+          FLOW_RISE_3H: TTS_XXXXXXXX
+          FLOW_RISE_12H: TTS_XXXXXXXX
+
+          # 数据缺报及心跳异常预警
+          PERIODIC_MISSING: TTS_XXXXXXXX
+          CONTINUOUS_MISSING: TTS_XXXXXXXX
+          HEARTBEAT_MISSING: TTS_XXXXXXXX
+
+          # 流域水情预警
+          BASIN_WATER: TTS_XXXXXXXX
+          BASIN_FLOW: TTS_XXXXXXXX
+          BASIN_RAIN: TTS_XXXXXXXX
+
+          # 设备低电压预警
+          LOW_VOLTAGE: TTS_XXXXXXXX
+
+          # 水位、流量阈值分级预警
+          WATER_DRY: TTS_XXXXXXXX
+          WATER_START_RISE: TTS_XXXXXXXX
+          WATER_VISIBLE_RISE: TTS_XXXXXXXX
+          WATER_OVER_WARNING: TTS_XXXXXXXX
+          WATER_OVER_GUARANTEE: TTS_XXXXXXXX
+          FLOW_DRY: TTS_XXXXXXXX
+          FLOW_START_RISE: TTS_XXXXXXXX
+          FLOW_VISIBLE_RISE: TTS_XXXXXXXX
+          FLOW_OVER_WARNING: TTS_XXXXXXXX
+          FLOW_OVER_GUARANTEE: TTS_XXXXXXXX
+
+          # 水电站水位、流量及变幅预警
+          POWERSTATION_WATER_OVER: TTS_XXXXXXXX
+          POWERSTATION_FLOW_OVER: TTS_XXXXXXXX
+          # 流量上涨变幅预警
+          POWERSTATION_FLOW_UP: TTS_XXXXXXXX
+          # 流量下降变幅预警
+          POWERSTATION_FLOW_DOWN: TTS_XXXXXXXX
+          POWERSTATION_WATER_CHANGE: TTS_XXXXXXXX
+      # 示例地区 B
+      demo2:
+        # 短信模板 ID，键名为通知业务编码
+        sms:
+          # 水位、流量及降雨超限预警
+          WATER_OVER_THRESHOLD: SMS_XXXXXXXX
+          FLOW_OVER_THRESHOLD: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_1H: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_3H: SMS_XXXXXXXX
+          RAIN_OVERTHRESHOLD_6H: SMS_XXXXXXXX
+          # 电压、电流超限预警
+          VOLTAGE_OVER_THRESHOLD: SMS_XXXXXXXX
+          CURRENT_OVER_THRESHOLD: SMS_XXXXXXXX
+          # 闸门开度超限预警
+          GATE_OPEN_OVER_THRESHOLD: SMS_XXXXXXXX
