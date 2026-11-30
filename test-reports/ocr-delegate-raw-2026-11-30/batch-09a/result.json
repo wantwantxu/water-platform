@@ -1,0 +1,99 @@
+{
+  "batch_id": "09a",
+  "total_files": 17,
+  "reviewed_count": 17,
+  "skipped_count": 0,
+  "coverage_rate": 1.0,
+  "reviewed": [
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/spi/AuthenticationAuditService.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-preview.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanResultController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/iot/mapper/SsIotThingServiceDefMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/iot/model/SsIotThingServiceDef.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/iot/service/SsIotThingModelService.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/notify/sms4j/service/impl/SmsServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StSoilchBController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsMessageAudioConert.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageWechatMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsStationPushConfigServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/stats/dao/SsStatsWaterDayDao.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/threshold/controller/ConfigRiseThresholdController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/dto/WxMsgReplyForm.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/mapper/WxQrCodeMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/resources/application-dev.yml",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/resources/persistence/dao/com/bixww/weixin/dao/WxUserStationsDao.xml",
+      "status": "reviewed"
+    }
+  ],
+  "skipped": [],
+  "findings": [
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageWechatMapper.java",
+      "content": "空 ID 列表被错误报告为删除了 1 行。deleteMultiple(null 或 []) 不执行任何删除 SQL，却返回 1；经 SsMessageWechatServiceImpl 透传后，/ss/messageWechat/deleteMultiple 会返回成功且 result=1，调用方会误认为确有记录被删除。应按受影响行数返回 0。",
+      "start_line": 20,
+      "end_line": 24,
+      "category": "bug",
+      "severity": "low",
+      "evidence": "第 20-24 行在 idList 为 null 或空时直接返回 1；同仓库 SsMessageMailMapper.java 第 19-24 行对相同情况返回 0，SsMessageMailDeleteTest.java 第 20-29 行也以回归测试明确要求 null/空列表返回零。"
+    },
+    {
+      "path": "test-reports/ocr-final-preview.json",
+      "content": "审查证据清单把同一文件同时计入 added 和 deleted，导致文件总数及覆盖统计失真。此类不可能同时成立的状态共有 14 组；清单的 449 条记录实际只有 435 个唯一路径，不能据此证明 449 个不同文件均已完成审查。",
+      "start_line": 769,
+      "end_line": 772,
+      "category": "test",
+      "severity": "low",
+      "evidence": "SsAiRagStrategyController.java 在第 769-772 行被标为 added（62 insertions），又在第 2459-2463 行被标为 deleted（62 deletions）；对其余路径去重统计同样发现共 14 个重复路径。文件顶部声明 total_files=449、reviewable_count=405、excluded_count=44，但这些只是重复记录数，而非唯一文件数。"
+    }
+  ],
+  "material_behavior_changes": []
+}

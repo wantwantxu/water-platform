@@ -1,6 +1,6 @@
 package com.bixww.video.ss.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.video.ss.dto.SsVideoDto;
 import com.bixww.video.ss.model.SsVideo;
 import com.bixww.video.ss.query.SsVideoQuery;

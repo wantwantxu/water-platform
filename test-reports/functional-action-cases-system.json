@@ -1,0 +1,484 @@
+[
+  {
+    "id": "user-query-no-password",
+    "page": "/sys/user",
+    "action": "查询用户且响应不包含密码哈希",
+    "path": "/sysUser/list",
+    "query": { "username": "admin" },
+    "expect": { "status": 200, "business": 200 },
+    "responseNotContains": ["\"password\":", "$2a$", "$2b$"]
+  },
+  {
+    "id": "user-create",
+    "page": "/sys/user",
+    "action": "新增用户",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_MAIN", "password": "Audit123456", "name": "审计用户", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer", "phone": "13900000001" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT u.username,u.name,u.phone,d.dept_id,r.role_id FROM ss_sys_user u LEFT JOIN ss_sys_users_depts d ON d.user_id=u.id LEFT JOIN ss_sys_users_roles r ON r.user_id=u.id WHERE u.username='AUDIT_USER_MAIN'",
+    "verifyContains": ["AUDIT_USER_MAIN", "审计用户", "13900000001", "dept_demo", "role_viewer"]
+  },
+  {
+    "id": "user-create-batch-one",
+    "page": "/sys/user",
+    "action": "新增批量用户一",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_BATCH1", "password": "Audit123456", "name": "批量用户一", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "user-create-batch-two",
+    "page": "/sys/user",
+    "action": "新增批量用户二",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_BATCH2", "password": "Audit123456", "name": "批量用户二", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "user-update",
+    "page": "/sys/user",
+    "action": "修改用户",
+    "method": "POST",
+    "path": "/sysUser/updateById",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}", "username": "AUDIT_USER_MAIN", "name": "审计用户已修改", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer", "phone": "13900000002" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT u.name,u.phone,d.dept_id,r.role_id FROM ss_sys_user u LEFT JOIN ss_sys_users_depts d ON d.user_id=u.id LEFT JOIN ss_sys_users_roles r ON r.user_id=u.id WHERE u.username='AUDIT_USER_MAIN'",
+    "verifyContains": ["审计用户已修改", "13900000002", "dept_demo", "role_viewer"]
+  },
+  {
+    "id": "user-clear-field",
+    "page": "/sys/user",
+    "action": "清空用户手机号",
+    "method": "POST",
+    "path": "/sysUser/clearField",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}", "field": "phone" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_user WHERE id='{id}' AND phone IS NULL",
+    "verifyContains": ["1"]
+  },
+  {
+    "id": "user-admin-delete-denied",
+    "page": "/sys/user",
+    "action": "拒绝删除管理员",
+    "method": "POST",
+    "path": "/sysUser/delete",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='admin' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "user-admin-batch-delete-denied",
+    "page": "/sys/user",
+    "action": "拒绝批量删除管理员",
+    "method": "POST",
+    "path": "/sysUser/deleteMultiple",
+    "body": ["user_admin"],
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "user-delete-multiple",
+    "page": "/sys/user",
+    "action": "批量删除用户及关联",
+    "method": "POST",
+    "path": "/sysUser/deleteMultiple",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2') ORDER BY username",
+    "bodyFromLookup": true,
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE username IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE dept_id='dept_demo' AND user_id IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE role_id='role_viewer' AND user_id IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS roles",
+    "verifyContains": ["0|0|0"],
+    "verifyLookupIdsSql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE id IN ({lookupIds})) AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE user_id IN ({lookupIds})) AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE user_id IN ({lookupIds})) AS roles"
+  },
+  {
+    "id": "user-delete",
+    "page": "/sys/user",
+    "action": "删除用户及关联",
+    "method": "POST",
+    "path": "/sysUser/delete",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE username='AUDIT_USER_MAIN') AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE user_id='{id}') AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE user_id='{id}') AS roles",
+    "verifyContains": ["0|0|0"],
+    "cleanupSql": ["DELETE FROM ss_sys_users_depts WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%')", "DELETE FROM ss_sys_users_roles WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%')", "DELETE FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%'"]
+  },
+  {
+    "id": "dept-query",
+    "page": "/sys/dept",
+    "action": "查询部门树",
+    "path": "/sysDept/tree",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "dept-create",
+    "page": "/sys/dept",
+    "action": "新增部门",
+    "method": "POST",
+    "path": "/sysDept/save",
+    "body": { "name": "AUDIT_审计部门", "pid": "dept_demo", "status": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,pid,status FROM ss_sys_dept WHERE name='AUDIT_审计部门'",
+    "verifyContains": ["AUDIT_审计部门", "dept_demo", "1"]
+  },
+  {
+    "id": "dept-update",
+    "page": "/sys/dept",
+    "action": "修改部门",
+    "method": "POST",
+    "path": "/sysDept/update",
+    "lookupSql": "SELECT id FROM ss_sys_dept WHERE name='AUDIT_审计部门' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计部门已修改", "pid": "dept_demo", "status": 0 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,status FROM ss_sys_dept WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计部门已修改", "0"]
+  },
+  {
+    "id": "dept-delete",
+    "page": "/sys/dept",
+    "action": "删除部门",
+    "method": "POST",
+    "path": "/sysDept/delete",
+    "lookupSql": "SELECT id FROM ss_sys_dept WHERE name='AUDIT_审计部门已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_dept WHERE id='{id}'",
+    "verifyContains": ["0"]
+  },
+  {
+    "id": "role-query",
+    "page": "/sys/role",
+    "action": "查询角色",
+    "path": "/sysRole/list",
+    "query": { "name": "AUDIT" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "role-create",
+    "page": "/sys/role",
+    "action": "新增角色",
+    "method": "POST",
+    "path": "/sysRole/save",
+    "body": { "name": "AUDIT_审计角色", "description": "审计描述", "dataScope": "CUSTOM" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,description,data_scope FROM ss_sys_role WHERE name='AUDIT_审计角色'",
+    "verifyContains": ["AUDIT_审计角色", "审计描述", "CUSTOM"]
+  },
+  {
+    "id": "role-update",
+    "page": "/sys/role",
+    "action": "修改角色",
+    "method": "POST",
+    "path": "/sysRole/update",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计角色已修改", "description": "审计描述已修改", "dataScope": "ALL" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,description,data_scope FROM ss_sys_role WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计角色已修改", "审计描述已修改", "ALL"]
+  },
+  {
+    "id": "role-menu-assign",
+    "page": "/sys/role",
+    "action": "分配角色菜单",
+    "method": "POST",
+    "path": "/sysRolesMenus/saveList",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "body": [{ "roleId": "{id}", "menuId": "curve_zqrl" }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_roles_menus WHERE role_id='{id}' AND menu_id='curve_zqrl'",
+    "verifyContains": ["1"]
+  },
+  {
+    "id": "role-menu-clear-empty",
+    "page": "/sys/role",
+    "action": "清空角色全部菜单",
+    "method": "POST",
+    "path": "/sysRolesMenus/saveList",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "query": { "roleId": "{id}" },
+    "body": [],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_roles_menus WHERE role_id='{id}'",
+    "verifyContains": ["0"]
+  },
+  {
+    "id": "role-delete",
+    "page": "/sys/role",
+    "action": "删除角色",
+    "method": "POST",
+    "path": "/sysRole/delete",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_role WHERE id='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_roles_menus WHERE role_id IN (SELECT id FROM ss_sys_role WHERE name LIKE 'AUDIT_%')", "DELETE FROM ss_sys_role WHERE name LIKE 'AUDIT_%'"]
+  },
+  {
+    "id": "role-admin-delete-denied",
+    "page": "/sys/role",
+    "action": "拒绝删除管理员角色",
+    "method": "POST",
+    "path": "/sysRole/delete",
+    "body": { "id": "role_admin" },
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "role-admin-batch-delete-denied",
+    "page": "/sys/role",
+    "action": "拒绝批量删除管理员角色",
+    "method": "POST",
+    "path": "/sysRole/deleteMultiple",
+    "body": ["role_admin"],
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "menu-query",
+    "page": "/sys/menu",
+    "action": "查询菜单树",
+    "path": "/sysMenu/treeList",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "menu-create",
+    "page": "/sys/menu",
+    "action": "新增菜单",
+    "method": "POST",
+    "path": "/sysMenu/save",
+    "body": { "id": "AUDIT_MENU", "name": "审计菜单", "pid": "menu_sys", "sort": 99, "isShow": 0, "type": 4, "permission": "audit:menu:view", "sysId": "0" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,pid,is_show,permission FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["审计菜单", "menu_sys", "0", "audit:menu:view"]
+  },
+  {
+    "id": "menu-update",
+    "page": "/sys/menu",
+    "action": "修改菜单",
+    "method": "POST",
+    "path": "/sysMenu/update",
+    "body": { "id": "AUDIT_MENU", "name": "审计菜单已修改", "pid": "menu_sys", "sort": 100, "isShow": 0, "type": 4, "permission": "audit:menu:edit", "sysId": "0" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,sort,permission FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["审计菜单已修改", "100", "audit:menu:edit"]
+  },
+  {
+    "id": "menu-delete",
+    "page": "/sys/menu",
+    "action": "删除菜单",
+    "method": "POST",
+    "path": "/sysMenu/delete",
+    "body": { "id": "AUDIT_MENU" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_roles_menus WHERE menu_id='AUDIT_MENU'", "DELETE FROM ss_sys_menu WHERE id='AUDIT_MENU'"]
+  },
+  {
+    "id": "system-query",
+    "page": "/sys/system",
+    "action": "查询系统",
+    "path": "/sysSystem/listAll",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "system-create",
+    "page": "/sys/system",
+    "action": "新增系统",
+    "method": "POST",
+    "path": "/sysSystem/save",
+    "body": { "name": "AUDIT_审计系统", "code": "AUDIT_SYSTEM", "icon": "icon-shouye", "description": "审计系统", "sort": 99, "status": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,code,sort,status FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["AUDIT_审计系统", "AUDIT_SYSTEM", "99", "1"]
+  },
+  {
+    "id": "system-update",
+    "page": "/sys/system",
+    "action": "修改系统",
+    "method": "POST",
+    "path": "/sysSystem/update",
+    "lookupSql": "SELECT id FROM ss_sys_system WHERE code='AUDIT_SYSTEM' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计系统已修改", "code": "AUDIT_SYSTEM", "description": "审计系统已修改", "sort": 100, "status": 0 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,sort,status FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["AUDIT_审计系统已修改", "100", "0"]
+  },
+  {
+    "id": "system-delete",
+    "page": "/sys/system",
+    "action": "删除系统",
+    "method": "POST",
+    "path": "/sysSystem/delete",
+    "lookupSql": "SELECT id FROM ss_sys_system WHERE code='AUDIT_SYSTEM' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_system WHERE code='AUDIT_SYSTEM'"]
+  },
+  {
+    "id": "policy-query",
+    "page": "/sys/dataPolicy",
+    "action": "查询数据策略",
+    "path": "/sysDataPolicy/list",
+    "query": { "name": "AUDIT" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "policy-create",
+    "page": "/sys/dataPolicy",
+    "action": "新增数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/save",
+    "body": { "name": "AUDIT_审计策略", "description": "审计策略", "expression": "region_code:420100", "priority": 99, "effect": "ALLOW", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,expression,priority,effect,role_id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略'",
+    "verifyContains": ["AUDIT_审计策略", "region_code:420100", "99", "ALLOW", "role_viewer"]
+  },
+  {
+    "id": "policy-detail",
+    "page": "/sys/dataPolicy",
+    "action": "查询数据策略详情",
+    "path": "/sysDataPolicy/{id}",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略' LIMIT 1",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["AUDIT_审计策略", "region_code:420100"]
+  },
+  {
+    "id": "policy-preview",
+    "page": "/sys/dataPolicy",
+    "action": "预览数据策略",
+    "path": "/sysDataPolicy/preview",
+    "query": { "expression": "region_code:420100", "limit": 10 },
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"valid\":true", "\"count\":1", "\"stcd\":\"A\""]
+  },
+  {
+    "id": "policy-update",
+    "page": "/sys/dataPolicy",
+    "action": "修改数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/update",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计策略已修改", "description": "审计策略已修改", "expression": "stcd:*", "priority": 100, "effect": "DENY", "roleId": "" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,expression,priority,effect,role_id FROM ss_sys_data_policy WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计策略已修改", "stcd:*", "100", "DENY"]
+  },
+  {
+    "id": "policy-delete",
+    "page": "/sys/dataPolicy",
+    "action": "删除数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/delete",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_data_policy WHERE id='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_data_policy WHERE name LIKE 'AUDIT_%'"]
+  },
+  {
+    "id": "office-query-blocked",
+    "page": "/sys/office",
+    "action": "查询单位（缺表阻塞）",
+    "path": "/sysOffice/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-create-blocked",
+    "page": "/sys/office",
+    "action": "新增单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/save",
+    "body": { "name": "AUDIT_审计单位" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-update-blocked",
+    "page": "/sys/office",
+    "action": "修改单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/update",
+    "body": { "id": "AUDIT_OFFICE", "name": "AUDIT_审计单位已修改" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-export-blocked",
+    "page": "/sys/office",
+    "action": "导出单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/exportExcel",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-delete-blocked",
+    "page": "/sys/office",
+    "action": "删除单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/delete",
+    "body": { "id": "AUDIT_OFFICE" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "dict-query-blocked",
+    "page": "/sys/dict",
+    "action": "查询字典（缺表阻塞）",
+    "path": "/sysDict/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "oauth-client-query-blocked",
+    "page": "/sys/oauthClient",
+    "action": "查询OAuth客户端（缺表阻塞）",
+    "path": "/sysOauthClientDetails/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-station-query-blocked",
+    "page": "/sys/stationPermission",
+    "action": "查询测站权限（缺表阻塞）",
+    "path": "/sysRolesStations/list",
+    "query": { "roleId": "role_viewer" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-layer-query-blocked",
+    "page": "/sys/layerPermission",
+    "action": "查询图层权限（缺表阻塞）",
+    "path": "/sysRolesLayers/listByRole/role_viewer",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-base-layer-query-blocked",
+    "page": "/sys/baseLayerPermission",
+    "action": "查询底图权限（缺表阻塞）",
+    "path": "/sysRolesBaseLayers/listByRole/role_viewer",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "operation-log-query-blocked",
+    "page": "/sys/log",
+    "action": "查询操作日志（缺表阻塞）",
+    "path": "/sysLog/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  }
+]

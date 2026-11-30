@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.auth.sys.dao.LogJobDao">
+    <insert id="insertList">
+        insert into log_job
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test ='null != uuid'>
+                uuid_,
+            </if>
+            <if test ='null != type'>
+                type,
+            </if>
+            <if test ='null != data'>
+                data,
+            </if>
+            <if test ='null != tm'>
+                tm
+            </if>
+        </trim>
+        <foreach collection="list" item="item" separator="," index="index">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test ='null != uuid'>
+                    #{uuid},
+                </if>
+                <if test ='null != type'>
+                    #{type},
+                </if>
+                <if test ='null != data'>
+                    #{data},
+                </if>
+                <if test ='null != tm'>
+                    #{tm}
+                </if>
+            </trim>
+        </foreach>
+    </insert>
+
+    <!-- oracle 批量插入
+    <insert id="insertList" parameterType="java.util.List">
+        INSERT INTO log_job<trim prefix="(" suffix=")" suffixOverrides=",">uuid_,type,data,tm</trim>
+        <foreach collection="list" item="item" separator="UNION ALL">
+            SELECT <trim suffixOverrides=",">
+            <choose><when test="null != item.uuid_">#{uuid},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.type">#{type},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.data">#{data},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.tm">#{tm}</when><otherwise>null</otherwise></choose>
+            </trim> FROM DUAL
+        </foreach>
+    </insert>
+    -->
+</mapper>
+

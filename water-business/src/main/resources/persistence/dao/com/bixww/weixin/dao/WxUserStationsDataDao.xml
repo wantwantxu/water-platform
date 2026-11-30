@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.weixin.dao.WxUserStationsDataDao">
+    <select id="listRiver" resultType="com.bixww.weixin.dto.RiverDto">
+        select c.stcd, ltrim(rtrim(c.stnm)) as stnm, c.rvnm, n.tm, n.z, n.q, c.sttp, c.lgtd, c.lttd, d.grz, d.grq
+        from SS_USERS_STATIONS bus left join(
+        select a.stcd, a.z, a.q, a.tm from st_river_r a,(
+        select stcd, max(tm) as tm from st_river_r where tm &gt;=#{queryParam.startDate} and tm&lt;=now() group by stcd) as b
+        where a.stcd = b.stcd and a.tm = b.tm and a.tm &gt;=#{queryParam.startDate} and a.tm&lt;=now()
+        ) n on bus.stcd = n.stcd
+        left join st_stbprp_b c on c.stcd = bus.stcd
+        left join st_rvfcch_b d on d.stcd = c.stcd
+        where bus.user_id = #{queryParam.userId}
+        <if test="queryParam.stnm != null and queryParam.stnm != ''">
+            and c.stnm like concat('%',#{queryParam.stnm},'%')
+        </if>
+        order by n.tm desc
+    </select>
+
+    <select id="listRsvr" resultType="com.bixww.weixin.dto.RsvrDto">
+        select c.stcd, n.tm, n.rz, n.w, n.inq, n.otq, ltrim(rtrim(c.stnm)) as stnm, c.rvnm, c.sttp, c.lgtd, c.lttd, d.fldcp
+        from SS_USERS_STATIONS bus left join(
+        select a.stcd, a.rz, a.w, a.inq, a.otq, a.tm from st_rsvr_r a,(
+        select stcd, max(tm) as tm from st_rsvr_r where tm &gt;=#{queryParam.startDate} and tm&lt;=now() group by stcd) as b
+        where a.stcd = b.stcd and a.tm = b.tm and a.tm &gt;=#{queryParam.startDate} and a.tm&lt;=now()
+        ) n on bus.STCD = n.stcd
+        left join st_stbprp_b c on c.stcd = bus.stcd
+        left join st_rsvrfcch_b d on d.stcd = c.stcd
+        where bus.user_id = #{queryParam.userId}
+        <if test="queryParam.stnm != null and queryParam.stnm != ''">
+            and c.stnm like concat('%',#{queryParam.stnm},'%')
+        </if>
+        order by n.tm desc
+    </select>
+
+    <select id="listWaterQuality" resultType="com.bixww.weixin.dto.WxUserWaterQualityDto">
+        select DISTINCT ON (c.name) c.name as waterQualityName, a.openid as userId, a.name as userName,
+        c.id as waterQualityId, c.lgtd, c.lttd, c.type, c.message, c.tm
+        from ss_wx_user a, ss_water_quality c
+        where a.openid = #{queryParam.userId}
+        ORDER BY c.name, c.tm DESC
+    </select>
+
+    <select id="listNewWaterQuality" resultType="com.bixww.weixin.dto.WxUserWaterQualityDto">
+        select c.name as waterQualityName, a.openid as userId, a.name as userName,
+        c.id as waterQualityId, c.lgtd, c.lttd, c.type, c.message, c.tm
+        from ss_wx_user a, ss_water_quality c
+        where a.openid = #{queryParam.userId}
+        <if test="queryParam.tm != null and queryParam.tm != ''">
+            and c.tm like concat('%',#{queryParam.tm},'%')
+        </if>
+        <if test="queryParam.waterQualityName != null and queryParam.waterQualityName != ''">
+            and c.name like concat('%',#{queryParam.waterQualityName},'%')
+        </if>
+    </select>
+</mapper>

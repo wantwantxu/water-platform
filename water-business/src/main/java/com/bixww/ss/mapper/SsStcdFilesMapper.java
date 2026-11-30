@@ -15,10 +15,9 @@ public interface SsStcdFilesMapper extends BaseMapper<SsStcdFiles> {
     }
 
     default int deleteMultiple(List<Integer> idList){
-        if (idList != null && idList.size() > 0) {
+        if (idList != null && !idList.isEmpty()) {
             return deleteBatchIds(idList);
-        } else {
-            return 1;
         }
+        return 0;
     }
 }

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.ss.dao.SsDangerAreaInfoDao">
+
+    <insert id="insertReturnId" parameterType="com.bixww.ss.model.SsDangerAreaInfo">
+        INSERT INTO SS_DANGERAREA_INFO(NAME, ADDVCD, LGTD, LTTD, ADDVNM, PREPARE_TRANSFER, IMMEDIATELY_TRANSFER, STCD, CONVERGE_INTV, DITCH_NAME, RISK_LEVEL)
+        VALUES(#{name}, #{addvcd}, #{lgtd}, #{lttd}, #{addvnm}, #{prepareTransfer}, #{immediatelyTransfer}, #{stcd}, #{convergeIntv}, #{ditchName}, #{riskLevel})
+    </insert>
+
+    <!-- <selectKey resultType="Long" keyProperty="id"> -->
+    <!--     select Max(id) from student -->
+    <!-- </selectKey> -->
+
+    <select id="getId" resultType="String">
+        SELECT
+            MAX(A.ID)
+        FROM
+            SS_DANGERAREA_INFO A
+    </select>
+
+    <select id="listDataName" resultType="com.bixww.ss.dto.SsDangerAreaInfoExportDto">
+        SELECT
+            A.NAME AS village
+        FROM
+        SS_DANGERAREA_INFO A
+    </select>
+
+
+    <select id="listData" resultType="com.bixww.ss.dto.SsDangerAreaInfoExportDto">
+        SELECT
+        A.ID,
+        A.NAME AS village,
+        A.LGTD AS lgtd,
+        A.LTTD AS lttd,
+        A.DITCH_NAME,
+        A.RISK_LEVEL,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV = 1 THEN B.WARN ELSE NULL END) preparation1,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV &gt;= 1 AND B.INTV &lt;= 3 THEN B.WARN ELSE NULL END) preparation3,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV &gt;= 3 AND B.INTV &lt;= 6 THEN B.WARN ELSE NULL END) preparation6,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV = 1 THEN B.WARN ELSE NULL END) immediately1,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV &gt;= 1 AND B.INTV &lt;= 3 THEN B.WARN ELSE NULL END) immediately3,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV &gt;= 3 AND B.INTV &lt;= 6 THEN B.WARN ELSE NULL END) immediately6
+        FROM
+        SS_DANGERAREA_INFO A LEFT JOIN SS_DANGERAREA_WARN B ON A.ID = B.DANGERAREA_ID
+        WHERE 1=1
+        <if test="null != queryParam.name and '' != queryParam.name">
+            and a.name like concat('%',#{queryParam.name},'%')
+        </if>
+        GROUP BY A.ID, A.NAME, A.LGTD, A.LTTD, A.DITCH_NAME, A.RISK_LEVEL
+    </select>
+
+    <select id="listDataId" resultType="com.bixww.ss.dto.SsDangerAreaInfoReturnDto">
+        SELECT
+        A.NAME AS village,
+        A.LGTD AS lgtd,
+        A.LTTD AS lttd,
+        A.DITCH_NAME,
+        A.RISK_LEVEL,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV = 1 THEN B.WARN ELSE NULL END) preparation1,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV &gt;= 1 AND B.INTV &lt;= 3 THEN B.WARN ELSE NULL END) preparation3,
+        MAX(case when B.TYPE = 'PREPARE' AND B.INTV &gt;= 3 AND B.INTV &lt;= 6 THEN B.WARN ELSE NULL END) preparation6,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV = 1 THEN B.WARN ELSE NULL END) immediately1,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV &gt;= 1 AND B.INTV &lt;= 3 THEN B.WARN ELSE NULL END) immediately3,
+        MAX(case when B.TYPE = 'IMMEDIATELY' AND B.INTV &gt;= 3 AND B.INTV &lt;= 6 THEN B.WARN ELSE NULL END) immediately6
+        FROM
+        SS_DANGERAREA_INFO A LEFT JOIN SS_DANGERAREA_WARN B ON A.ID = B.DANGERAREA_ID
+        WHERE 1=1
+        <if test="null != queryParam.name and '' != queryParam.name">
+            and a.name like concat('%',#{queryParam.name},'%')
+        </if>
+        GROUP BY A.NAME, A.LGTD, A.LTTD, A.DITCH_NAME, A.RISK_LEVEL
+    </select>
+</mapper>

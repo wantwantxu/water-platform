@@ -3,7 +3,7 @@ package com.bixww.sl.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.builder.ExcelReaderBuilder;
 import com.alibaba.excel.read.builder.ExcelReaderSheetBuilder;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.bixww.auth.core.context.DataScopeContext;
 import com.bixww.sl.conf.ExcelListener;
 import com.bixww.sl.dao.StZqrlBDao;
 import com.bixww.sl.dto.StZqrlBDto;
@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -41,7 +42,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
 
     @Override
     public List<StZqrlB> list(String stcd) {
-        return stZqrlBMapper.list(stcd);
+        return stZqrlBDao.listPoints(stcd);
     }
 
 
@@ -53,9 +54,8 @@ public class StZqrlBServiceImpl implements StZqrlBService {
      */
     public Double getQByZ(String stcd, Double z) {
         // 查询该测站的ZQ关系表
-        List<StZqrlB> list = stZqrlBMapper.selectList(
-                new QueryWrapper<StZqrlB>().eq("stcd", stcd).orderByAsc("z")
-        );
+        List<StZqrlB> list = new ArrayList<>(list(stcd));
+        list.sort(Comparator.comparing(StZqrlB::getZ, Comparator.nullsLast(Comparator.naturalOrder())));
 
         if (list == null || list.isEmpty()) {
             return null;
@@ -95,11 +95,8 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         if (stcd == null || q == null) return null;
 
         // 查询该测站的ZQ关系表，并按数据库升序排序（按Q升序比较稳妥）
-        List<StZqrlB> list = stZqrlBMapper.selectList(
-                new QueryWrapper<StZqrlB>()
-                        .eq("stcd", stcd)
-                        .orderByAsc("q")
-        );
+        List<StZqrlB> list = new ArrayList<>(list(stcd));
+        list.sort(Comparator.comparing(StZqrlB::getQ, Comparator.nullsLast(Comparator.naturalOrder())));
 
         if (list == null || list.isEmpty()) return null;
 
@@ -144,6 +141,9 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         List<Map<String, Object>> failList = new ArrayList<>();
 
         try {
+            if (StringUtils.isNotBlank(stcd)) {
+                assertStationAccess(stcd.trim());
+            }
             ExcelReaderBuilder read = EasyExcel.read(file.getInputStream(), StZqrlBDto.class, new ExcelListener());
             ExcelReaderSheetBuilder sheet;
             try {
@@ -223,6 +223,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         for (int i = 0; i < list.size(); i++) {
             StZqrlB row = list.get(i);
             try {
+                assertStationAccess(row.getStcd());
                 stZqrlBMapper.insert(row);
             } catch (Exception e) {
                 // 记录失败行号（Excel 行数从 2 开始算，1 是表头）
@@ -255,7 +256,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         }
         response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
         //查询数据库
-        List<StZqrlB> list = stZqrlBMapper.list(stcd);
+        List<StZqrlB> list = list(stcd);
         // model 的 ptno/z/q 为数值，DTO 为字符串，转换后写出（表头按 @ExcelProperty 中文档名）
         List<StZqrlBDto> dtoList = new ArrayList<>(list.size());
         for (StZqrlB row : list) {
@@ -299,6 +300,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
             throw new IllegalArgumentException("水位和流量至少填写一项");
         }
         String stcd = point.getStcd().trim();
+        assertStationAccess(stcd);
         point.setStcd(stcd);
         // 编辑：显式携带 old* 标识时按原键删除（原键缺省回退新值），允许改键后迁移；
         // 新增：新键已存在则拒绝，避免静默覆盖
@@ -323,6 +325,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         if (StringUtils.isBlank(stcd)) {
             throw new IllegalArgumentException("站码不能为空");
         }
+        assertStationAccess(stcd.trim());
         int rows = stZqrlBMapper.deleteByKey(stcd.trim(), lnnm, bgtm, ptno);
         if (rows <= 0) {
             throw new IllegalArgumentException("点据不存在");
@@ -335,6 +338,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         if (StringUtils.isBlank(stcd)) {
             return 0;
         }
+        assertStationAccess(stcd.trim());
         return stZqrlBMapper.deleteByStcd(stcd.trim());
     }
 
@@ -349,11 +353,27 @@ public class StZqrlBServiceImpl implements StZqrlBService {
         if (StringUtils.isBlank(stcd)) {
             throw new IllegalArgumentException("站码不能为空");
         }
+        assertStationAccess(stcd.trim());
         int rows = stZqrlBMapper.deleteCurve(stcd.trim(), lnnm, bgtm);
         if (rows <= 0) {
             throw new IllegalArgumentException("曲线不存在或已被删除");
         }
         return rows;
+    }
+
+    private void assertStationAccess(String stcd) {
+        if (DataScopeContext.isSuperAdmin()) {
+            return;
+        }
+        Set<String> allowedStcds = DataScopeContext.getAllowedStcds();
+        if (allowedStcds == null) {
+            if (RequestContextHolder.getRequestAttributes() == null) {
+                return;
+            }
+        } else if (StringUtils.isNotBlank(stcd) && allowedStcds.contains(stcd.trim())) {
+            return;
+        }
+        throw new IllegalArgumentException("无权访问该测站");
     }
 }
 

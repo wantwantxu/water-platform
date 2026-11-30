@@ -2,7 +2,7 @@ package com.bixww.notify.sms4j.controller;
 
 import com.bixww.notify.api.v1.config.NotifyTemplateConfig;
 import com.bixww.notify.sms4j.service.SmsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.dromara.sms4j.api.SmsBlend;
 import org.dromara.sms4j.core.factory.SmsFactory;
 import org.slf4j.Logger;

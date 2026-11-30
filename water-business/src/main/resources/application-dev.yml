@@ -2,11 +2,18 @@
 # 以下均为本地演示占位，请按实际环境修改或通过环境变量覆盖
 spring:
   datasource:
-    url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=water_demo
-    username: demo
-    password: CHANGE_ME
+    dynamic:
+      datasource:
+        master:
+          url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
+          username: ${POSTGRES_USER:water}
+          password: ${POSTGRES_PASSWORD:water_demo_local}
+          driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
+    username: ${POSTGRES_USER:water}
+    password: ${POSTGRES_PASSWORD:water_demo_local}
     type: com.alibaba.druid.pool.DruidDataSource
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    driver-class-name: org.postgresql.Driver
     druid:
       initial-size: 5 #连接池初始化大小
       min-idle: 10 #最小空闲连接数

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "custom",
+      "pattern": "**/*.java",
+      "files": [
+        "water-business/src/main/java/com/bixww/video/platform/controller/VideoPlatformController.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsPaStcdManageDto.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsStcdFilesController.java",
+        "water-business/src/main/java/com/bixww/cms/service/impl/ArticleServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+        "water-business/src/main/java/com/bixww/video/org/controller/VideoOrgController.java",
+        "water-business/src/main/java/com/bixww/cms/dto/Article.java",
+        "water-business/src/main/java/com/bixww/secure/abac/engine/DefaultPolicyEvaluator.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapBaseLayerServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyRuleServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsMessageConfigController.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsMessageWechat.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsAiAgentWorkflowController.java",
+        "water-business/src/main/java/com/bixww/iot/model/SsIotThingProperty.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsPaProjectManageMapper.java",
+        "water-business/src/main/java/com/bixww/video/platform/model/SsVideoPlatform.java",
+        "water-business/src/main/java/com/bixww/cms/service/impl/TemplateMsgServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsConfigMapLayerQuery.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsPaBsnmStcdMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxQrCodeServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/bo/WxUserDetails.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageTagServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/model/MsgReplyRule.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsHuananLogController.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsHuananConfVideoQuery.java",
+        "water-business/src/main/java/com/bixww/auth/controller/AuthExceptionAdvice.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsDangerAreaInfoDao.java",
+        "water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java",
+        "water-business/src/main/java/com/bixww/ss/service/SysPortalConfigService.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageConfigService.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsGridsetController.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageConfigMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/service/WxUserStationsService.java",
+        "water-business/src/main/java/com/bixww/weixin/query/MsgReplyRuleQuery.java",
+        "water-business/src/main/java/com/bixww/weixin/convert/DateMapper.java",
+        "water-business/src/main/java/com/bixww/cms/model/Category.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessageAudioConert.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessagePersonConvert.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsConfigMapBaseLayerService.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StRsvrRServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsHuananLogMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/WxUserTagForm.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsHuananConfSyq.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/TemplateMsgLogMapper.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsHuananConfVideo.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StSoilRServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsPaProjectManageConver.java",
+        "water-business/src/main/java/com/bixww/weixin/query/WxUserQuery.java",
+        "water-business/src/main/java/com/bixww/weixin/dao/WxUserStationsDao.java",
+        "water-business/src/main/java/com/bixww/xcommon/util/HotKeyUtils.java",
+        "water-business/src/main/java/com/bixww/iot/mapper/SsIotThingEventMapper.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsMessageTagDto.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsMessagePersonDao.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsConfigMapBaseLayerMapper.java",
+        "water-auth/src/main/java/com/bixww/auth/basic/component/JwtAuthenticationTokenFilter.java",
+        "water-auth/src/main/java/com/bixww/auth/spi/AuthenticationAuditService.java",
+        "water-business/src/main/java/com/bixww/sl/dao/StZqrlBDao.java"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。"
+    },
+    {
+      "group_id": 2,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsDangerAreaInfoDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/cms/dao/ArticleDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsDangerareaWarnDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsHexinzhouislandInfoDao.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    },
+    {
+      "group_id": 3,
+      "source": "custom",
+      "pattern": "**/*.{vue,js,ts}",
+      "files": [
+        "scripts/test_anonymous_http.js"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, function names, component names, or Props property names\n- Strings in log or error messages containing spelling errors that affect readability\n\n#### Dead Code\n- Code blocks that will never be executed (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to retain)\n\n#### Code Quality Checks\n- **Duplicate Code**: Check for common logic that can be extracted\n- **Code Comments**: Complex business logic should have clear explanatory comments (avoid commenting obvious code)\n- **Hardcoding**: Business-related hardcoded strings are prohibited, especially URL paths and business numbers; simple UI text may be relaxed\n- **Variable Declarations**: Using `var` is strictly prohibited; use `let` or `const`\n- **Equality Comparisons**: Using `==` and `!=` is prohibited; use strict equality `===` and `!==`\n- **TypeScript Types**: Avoid using `any` type; if necessary, provide a comment explaining the reason\n- **Null Checks**: Perform null checks when accessing values or destructuring to avoid null pointer exceptions\n- **Ternary Expressions**: Nested ternary expressions are not allowed\n\n#### React Best Practices\n- **Hooks Usage**: Verify compliance with Hooks rules (only call at the top level, only call in React functions)\n- **State Management**: Ensure state is placed at the appropriate level; avoid unnecessary state lifting\n- **Side Effect Handling**: Verify useEffect correctly handles dependencies and cleanup functions\n- **Performance Optimization**: Verify proper use of React.memo, useMemo, useCallback (based on performance analysis; avoid over-optimization)\n- **Render Side Effects**: Side effects in React component render methods are strictly prohibited (e.g., API calls, DOM manipulation)\n- **Inline Styles**: Avoid using inline `style` attributes, except for dynamic styles\n- **Inner Components**: Declaring new components inside a component is prohibited; use render methods instead (e.g., `renderItem`, not `<Item/>`)\n\n#### Async Handling Standards\n- **Error Handling**: Async functions must include proper error handling with user-friendly error messages\n- **Prefer async/await**: Prefer async/await over Promises; callback hell is prohibited\n- **Async in Loops**: Distinguish between independent async operations (use `Promise.all` for parallelism) and dependent async operations (use sequential execution); prefer `Promise.all` for performance\n\n#### Code Security Checks\n- **XSS Protection**: Verify that user input is properly escaped\n- **innerHTML Safety**: Using innerHTML to directly insert user input is prohibited; use textContent or apply XSS protection\n- **Code Injection Protection**: Using eval(), Function() constructor, and string argument forms of setTimeout/setInterval is strictly prohibited\n- **Dangerous Methods**: Using document.write() is prohibited as it causes page reflow and security issues\n- **Sensitive Information**: Check whether API keys or sensitive data are exposed\n- **Prototype Chain Safety**: Modifying native object prototypes (e.g., Array.prototype, Object.prototype) is prohibited\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查前端异步请求、组件状态、空值访问、内存泄漏、XSS、硬编码敏感信息和不兼容语法。保留现有页面行为与接口契约。"
+    }
+  ]
+}

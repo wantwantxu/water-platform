@@ -1,0 +1,469 @@
+diff --git a/water-business/src/main/java/com/bixww/forecast/cascade/controller/ReachRelController.java b/water-business/src/main/java/com/bixww/forecast/cascade/controller/ReachRelController.java
+index e7376e7..2b6cfe7 100644
+--- a/water-business/src/main/java/com/bixww/forecast/cascade/controller/ReachRelController.java
++++ b/water-business/src/main/java/com/bixww/forecast/cascade/controller/ReachRelController.java
+@@ -2,7 +2,7 @@ package com.bixww.forecast.cascade.controller;
+ 
+ import com.bixww.forecast.cascade.model.SsFcstReachRel;
+ import com.bixww.forecast.cascade.service.SsFcstReachRelService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstPlanParamsController.java b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstPlanParamsController.java
+index 271483d..ccb46dc 100644
+--- a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstPlanParamsController.java
++++ b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstPlanParamsController.java
+@@ -2,7 +2,7 @@ package com.bixww.forecast.objects.controller;
+ 
+ import com.bixww.forecast.objects.model.SsFcstPlanParams;
+ import com.bixww.forecast.objects.service.SsFcstPlanParamsService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaValueController.java b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaValueController.java
+index 7342e12..2dad472 100644
+--- a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaValueController.java
++++ b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaValueController.java
+@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+ import com.bixww.forecast.pa.dto.SsPaValueDTO;
+ import com.bixww.forecast.pa.query.SsPaValueQuery;
+ import com.bixww.forecast.pa.service.SsPaValueService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.Parameter;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+diff --git a/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsPersonnelInfoController.java b/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsPersonnelInfoController.java
+index 52862dc..eaa80de 100644
+--- a/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsPersonnelInfoController.java
++++ b/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsPersonnelInfoController.java
+@@ -3,7 +3,7 @@ package com.bixww.notify.notifyRule.controller;
+ import com.bixww.notify.notifyRule.model.SsPersonnelInfo;
+ import com.bixww.notify.notifyRule.query.PersonnelInfoQuery;
+ import com.bixww.notify.notifyRule.service.SsPersonnelInfoService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import lombok.extern.slf4j.Slf4j;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+diff --git a/water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsTagServiceImpl.java b/water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsTagServiceImpl.java
+index c55a4d8..23a1162 100644
+--- a/water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsTagServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsTagServiceImpl.java
+@@ -1,5 +1,6 @@
+ package com.bixww.notify.notifyRule.service.impl;
+ 
++import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+ import com.bixww.notify.notifyRule.mapper.SsTagMapper;
+ import com.bixww.notify.notifyRule.model.SsTag;
+ import com.bixww.notify.notifyRule.service.SsTagService;
+@@ -26,19 +27,33 @@ public class SsTagServiceImpl implements SsTagService {
+ 
+     @Override
+     public int save(SsTag tag) {
++        if (tag.getName() != null && nameExists(tag.getName(), null)) {
++            return 0;
++        }
+         return mapper.insert(tag);
+     }
+ 
+     @Override
+     public int update(SsTag tag) {
++        if (tag.getName() != null && nameExists(tag.getName(), tag.getId())) {
++            return 0;
++        }
+         return mapper.updateById(tag);
+     }
+ 
++    private boolean nameExists(String name, Integer excludedId) {
++        QueryWrapper<SsTag> query = new QueryWrapper<SsTag>().eq("name", name);
++        if (excludedId != null) {
++            query.ne("id", excludedId);
++        }
++        return mapper.selectCount(query) > 0;
++    }
++
+     @Override
+     public int delete(Integer id) {
+         SsTag ssTag = get(id);
+         // 不是预置的 就可以删除
+-        if(null != ssTag && !ssTag.getSystemFlag()) {
++        if(null != ssTag && !Boolean.TRUE.equals(ssTag.getSystemFlag())) {
+             return mapper.deleteById(id);
+         }
+         return 0;
+diff --git a/water-business/src/main/java/com/bixww/notify/weixin/service/impl/WeixinServiceImpl.java b/water-business/src/main/java/com/bixww/notify/weixin/service/impl/WeixinServiceImpl.java
+index 94913de..d9f6f41 100644
+--- a/water-business/src/main/java/com/bixww/notify/weixin/service/impl/WeixinServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/notify/weixin/service/impl/WeixinServiceImpl.java
+@@ -9,9 +9,9 @@ import com.bixww.notify.sendLog.model.SsNotifySendLog;
+ import com.bixww.notify.sendLog.service.SsNotifySendLogService;
+ import com.bixww.notify.weixin.config.WxMpProperties;
+ import com.bixww.notify.weixin.service.WeixinService;
+-import com.bixww.xcommon.constants.StatusEnum;
++import com.bixww.common.constants.StatusEnum;
+ import com.bixww.xcommon.util.DateUtils;
+-import com.bixww.xcommon.util.JsonUtils;
++import com.bixww.common.util.JsonUtils;
+ import com.bixww.xcommon.util.StringUtils;
+ import me.chanjar.weixin.mp.api.WxMpService;
+ import me.chanjar.weixin.mp.bean.template.WxMpTemplateData;
+diff --git a/water-business/src/main/java/com/bixww/sl/controller/StPptnRController.java b/water-business/src/main/java/com/bixww/sl/controller/StPptnRController.java
+index 3c25cc6..33958b6 100644
+--- a/water-business/src/main/java/com/bixww/sl/controller/StPptnRController.java
++++ b/water-business/src/main/java/com/bixww/sl/controller/StPptnRController.java
+@@ -8,7 +8,7 @@ import com.bixww.sl.query.StationTimeSeriesQuery;
+ import com.bixww.sl.query.TopRainStationQuery;
+ import com.bixww.sl.service.StPptnRService;
+ import com.bixww.stats.dto.StationRainDto;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.web.bind.annotation.*;
+diff --git a/water-business/src/main/java/com/bixww/sl/dao/PptnMeanDao.java b/water-business/src/main/java/com/bixww/sl/dao/PptnMeanDao.java
+index 879737f..5eab755 100644
+--- a/water-business/src/main/java/com/bixww/sl/dao/PptnMeanDao.java
++++ b/water-business/src/main/java/com/bixww/sl/dao/PptnMeanDao.java
+@@ -1,6 +1,6 @@
+ package com.bixww.sl.dao;
+ 
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.sl.dto.PptnMeanDto;
+ import com.bixww.sl.query.StationTimeSeriesQuery;
+ 
+diff --git a/water-business/src/main/java/com/bixww/sl/dao/StStbprpBDao.java b/water-business/src/main/java/com/bixww/sl/dao/StStbprpBDao.java
+index 7e7f0aa..66c8eeb 100644
+--- a/water-business/src/main/java/com/bixww/sl/dao/StStbprpBDao.java
++++ b/water-business/src/main/java/com/bixww/sl/dao/StStbprpBDao.java
+@@ -1,7 +1,7 @@
+ package com.bixww.sl.dao;
+ 
+ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.sl.model.StStbprpB;
+ import com.bixww.sl.query.StationQuery;
+ import org.apache.ibatis.annotations.Param;
+@@ -22,6 +22,9 @@ public interface StStbprpBDao extends BaseMapper<StStbprpB> {
+     /** 批量新增测站 */
+     int insertBatch(List<StStbprpB> list);
+ 
++    @DataScope
++    StStbprpB selectByStcd(@Param("stcd") String stcd);
++
+     /** 根据站码删除测站 */
+     int deleteByStcd(String stcd);
+ 
+diff --git a/water-business/src/main/java/com/bixww/sl/service/impl/StZvarlBServiceImpl.java b/water-business/src/main/java/com/bixww/sl/service/impl/StZvarlBServiceImpl.java
+index 3095ce6..63ace46 100644
+--- a/water-business/src/main/java/com/bixww/sl/service/impl/StZvarlBServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/sl/service/impl/StZvarlBServiceImpl.java
+@@ -3,6 +3,7 @@ package com.bixww.sl.service.impl;
+ import com.alibaba.excel.EasyExcel;
+ import com.alibaba.excel.read.builder.ExcelReaderBuilder;
+ import com.alibaba.excel.read.builder.ExcelReaderSheetBuilder;
++import com.bixww.business.abac.context.DataScopeContext;
+ import com.bixww.sl.conf.ExcelListener;
+ import com.bixww.sl.dto.StZvarlBDto;
+ import com.bixww.sl.mapper.StZvarlBMapper;
+@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Propagation;
+ import org.springframework.transaction.annotation.Transactional;
++import org.springframework.web.context.request.RequestContextHolder;
+ import org.springframework.web.multipart.MultipartFile;
+ 
+ import javax.servlet.http.HttpServletResponse;
+@@ -40,7 +42,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+ 
+     @Override
+     public List<StZvarlB> list(String stcd) {
+-        return stZvarlBMapper.list(stcd);
++        return stZvarlBDao.listPoints(stcd);
+     }
+ 
+     @Override
+@@ -48,7 +50,8 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         if (null == rz) {
+             return null;
+         }
+-        List<StZvarlB> list = stZvarlBMapper.list(stcd);
++        List<StZvarlB> list = new ArrayList<>(list(stcd));
++        list.sort(Comparator.comparing(StZvarlB::getRz, Comparator.nullsLast(Comparator.naturalOrder())));
+         for (int i = 1; i < list.size(); i++) {
+             StZvarlB f = list.get(i);
+             StZvarlB g = list.get(i - 1);
+@@ -80,6 +83,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+             throw new IllegalArgumentException("库水位和蓄水量至少填写一项");
+         }
+         String stcd = point.getStcd().trim();
++        assertStationAccess(stcd);
+         point.setStcd(stcd);
+         // 编辑：显式携带 old* 标识时按原键删除（原键缺省回退新值），允许改键后迁移；
+         // 新增：新键已存在则拒绝，避免静默覆盖
+@@ -103,6 +107,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         if (StringUtils.isBlank(stcd)) {
+             throw new IllegalArgumentException("站码不能为空");
+         }
++        assertStationAccess(stcd.trim());
+         int rows = stZvarlBMapper.deleteByKey(stcd.trim(), mstm, ptno);
+         if (rows <= 0) {
+             throw new IllegalArgumentException("点据不存在");
+@@ -125,6 +130,9 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         List<Map<String, Object>> failList = new ArrayList<>();
+ 
+         try {
++            if (StringUtils.isNotBlank(stcd)) {
++                assertStationAccess(stcd.trim());
++            }
+             ExcelReaderBuilder read = EasyExcel.read(file.getInputStream(), StZvarlBDto.class, new ExcelListener());
+             ExcelReaderSheetBuilder sheet;
+             try {
+@@ -184,6 +192,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         for (int i = 0; i < list.size(); i++) {
+             StZvarlB row = list.get(i);
+             try {
++                assertStationAccess(row.getStcd());
+                 stZvarlBMapper.insert(row);
+             } catch (Exception e) {
+                 Map<String, Object> fail = new HashMap<>();
+@@ -210,7 +219,8 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         } catch (Exception ignored) {
+         }
+         response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+-        List<StZvarlB> list = stZvarlBMapper.list(stcd);
++        List<StZvarlB> list = new ArrayList<>(list(stcd));
++        list.sort(Comparator.comparing(StZvarlB::getRz, Comparator.nullsLast(Comparator.naturalOrder())));
+         try {
+             EasyExcel.write(response.getOutputStream(), StZvarlBDto.class).sheet("水库库容关系曲线")
+                     .doWrite(list);
+@@ -225,6 +235,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         if (StringUtils.isBlank(stcd)) {
+             return 0;
+         }
++        assertStationAccess(stcd.trim());
+         return stZvarlBMapper.deleteByStcd(stcd.trim());
+     }
+ 
+@@ -239,10 +250,26 @@ public class StZvarlBServiceImpl implements StZvarlBService {
+         if (StringUtils.isBlank(stcd)) {
+             throw new IllegalArgumentException("站码不能为空");
+         }
++        assertStationAccess(stcd.trim());
+         int rows = stZvarlBMapper.deleteCurve(stcd.trim(), mstm);
+         if (rows <= 0) {
+             throw new IllegalArgumentException("曲线不存在或已被删除");
+         }
+         return rows;
+     }
++
++    private void assertStationAccess(String stcd) {
++        if (DataScopeContext.isSuperAdmin()) {
++            return;
++        }
++        Set<String> allowedStcds = DataScopeContext.getAllowedStcds();
++        if (allowedStcds == null) {
++            if (RequestContextHolder.getRequestAttributes() == null) {
++                return;
++            }
++        } else if (StringUtils.isNotBlank(stcd) && allowedStcds.contains(stcd.trim())) {
++            return;
++        }
++        throw new IllegalArgumentException("无权访问该测站");
++    }
+ }
+diff --git a/water-business/src/main/java/com/bixww/ss/controller/SsEmergencyPlanController.java b/water-business/src/main/java/com/bixww/ss/controller/SsEmergencyPlanController.java
+index 8b09d77..34fc8f9 100644
+--- a/water-business/src/main/java/com/bixww/ss/controller/SsEmergencyPlanController.java
++++ b/water-business/src/main/java/com/bixww/ss/controller/SsEmergencyPlanController.java
+@@ -2,7 +2,7 @@ package com.bixww.ss.controller;
+ import com.bixww.ss.model.SsEmergencyPlan;
+ import com.bixww.ss.query.SsEmergencyPlanQuery;
+ import com.bixww.ss.service.impl.SsEmergencyPlanServiceImpl;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.ApiOperation;
+ import lombok.extern.slf4j.Slf4j;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/stats/controller/RainfallStatsController.java b/water-business/src/main/java/com/bixww/stats/controller/RainfallStatsController.java
+index d900a01..1905e62 100644
+--- a/water-business/src/main/java/com/bixww/stats/controller/RainfallStatsController.java
++++ b/water-business/src/main/java/com/bixww/stats/controller/RainfallStatsController.java
+@@ -12,7 +12,7 @@ import com.bixww.stats.dto.StationRainDto;
+ import com.bixww.stats.query.AreaRainfallQuery;
+ import com.bixww.stats.service.RainfallStatsService;
+ import com.bixww.stats.vo.RainTotalVO;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/sys/controller/SysDataPolicyController.java b/water-business/src/main/java/com/bixww/sys/controller/SysDataPolicyController.java
+index ec6f22f..d1966bf 100644
+--- a/water-business/src/main/java/com/bixww/sys/controller/SysDataPolicyController.java
++++ b/water-business/src/main/java/com/bixww/sys/controller/SysDataPolicyController.java
+@@ -5,7 +5,7 @@ import com.bixww.sys.dto.PolicyPreviewResult;
+ import com.bixww.sys.model.SysDataPolicy;
+ import com.bixww.sys.query.SysDataPolicyQuery;
+ import com.bixww.sys.service.SysDataPolicyService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/sys/controller/SysRoleController.java b/water-business/src/main/java/com/bixww/sys/controller/SysRoleController.java
+index 3f152b4..f96c539 100644
+--- a/water-business/src/main/java/com/bixww/sys/controller/SysRoleController.java
++++ b/water-business/src/main/java/com/bixww/sys/controller/SysRoleController.java
+@@ -5,7 +5,7 @@ import com.bixww.sys.model.SysRole;
+ import com.bixww.sys.query.SysRoleQuery;
+ import com.bixww.sys.service.SysRoleService;
+ import com.bixww.sys.service.SysRolesMenusService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -61,7 +61,7 @@ public class SysRoleController {
+     @RequestMapping("/delete")
+     @ResponseBody
+     public CommonResult<Integer> delete(@RequestBody SysRoleQuery query) {
+-        if (query.getId().equals("1")) {
++        if ("1".equals(query.getId()) || "role_admin".equals(query.getId())) {
+             return CommonResult.failed(403, "该角色无法被删除!");
+         }
+         int count = sysRoleService.delete(query);
+@@ -75,6 +75,11 @@ public class SysRoleController {
+     @ApiOperation(value = "批量删除")
+     @ResponseBody
+     public CommonResult<Integer> deleteMultiple(@RequestBody ArrayList<String> roleList){
++        for (String roleId : roleList) {
++            if ("1".equals(roleId) || "role_admin".equals(roleId)) {
++                return CommonResult.failed(403, "该角色无法被删除!");
++            }
++        }
+         try {
+             return CommonResult.success(sysRoleService.deleteMultiple(roleList));
+         } catch (Exception e) {
+diff --git a/water-business/src/main/java/com/bixww/sys/controller/SysRolesMenusController.java b/water-business/src/main/java/com/bixww/sys/controller/SysRolesMenusController.java
+index d3436ca..80ae333 100644
+--- a/water-business/src/main/java/com/bixww/sys/controller/SysRolesMenusController.java
++++ b/water-business/src/main/java/com/bixww/sys/controller/SysRolesMenusController.java
+@@ -3,7 +3,7 @@ package com.bixww.sys.controller;
+ import com.bixww.sys.model.SysRolesMenus;
+ import com.bixww.sys.query.SysRolesMenusQuery;
+ import com.bixww.sys.service.SysRolesMenusService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+@@ -56,8 +56,9 @@ public class SysRolesMenusController {
+     @ApiOperation("角色菜单关联新增")
+     @RequestMapping("/saveList")
+     @ResponseBody
+-    public CommonResult<Integer> saveList(@RequestBody List<SysRolesMenus> sysRolesMenus) {
+-        int count = sysRolesMenusService.insertList(sysRolesMenus);
++    public CommonResult<Integer> saveList(@RequestBody List<SysRolesMenus> sysRolesMenus,
++                                          @RequestParam(required = false) String roleId) {
++        int count = sysRolesMenusService.insertList(sysRolesMenus, roleId);
+         return CommonResult.success(count);
+     }
+ 
+diff --git a/water-business/src/main/java/com/bixww/sys/controller/SysRolesStationsController.java b/water-business/src/main/java/com/bixww/sys/controller/SysRolesStationsController.java
+index 1a36660..dec98ad 100644
+--- a/water-business/src/main/java/com/bixww/sys/controller/SysRolesStationsController.java
++++ b/water-business/src/main/java/com/bixww/sys/controller/SysRolesStationsController.java
+@@ -4,7 +4,7 @@ import com.bixww.sys.query.SysRolesStationsQuery;
+ import com.bixww.sys.query.SysUsersStationsQuery;
+ import com.bixww.sys.service.SysRolesStationsService;
+ import com.bixww.sys.service.SysUsersStationsService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/threshold/controller/ConfigColorThresholdController.java b/water-business/src/main/java/com/bixww/threshold/controller/ConfigColorThresholdController.java
+index 650f9bb..327aaf8 100644
+--- a/water-business/src/main/java/com/bixww/threshold/controller/ConfigColorThresholdController.java
++++ b/water-business/src/main/java/com/bixww/threshold/controller/ConfigColorThresholdController.java
+@@ -6,7 +6,7 @@ import com.bixww.threshold.vo.ColorThresholdVO;
+ import com.bixww.threshold.converter.ColorThresholdConverter;
+ import com.bixww.duty.config.WarnType;
+ import com.bixww.duty.query.ConfigWarnQuery;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+ import org.slf4j.Logger;
+diff --git a/water-business/src/main/java/com/bixww/threshold/controller/SsConfigExternalTransferController.java b/water-business/src/main/java/com/bixww/threshold/controller/SsConfigExternalTransferController.java
+index 82c4271..eba085c 100644
+--- a/water-business/src/main/java/com/bixww/threshold/controller/SsConfigExternalTransferController.java
++++ b/water-business/src/main/java/com/bixww/threshold/controller/SsConfigExternalTransferController.java
+@@ -3,7 +3,7 @@ package com.bixww.threshold.controller;
+ import com.bixww.threshold.model.SsConfigExternalTransfer;
+ import com.bixww.threshold.service.SsConfigExternalTransferService;
+ import com.bixww.duty.query.ExternalTransferConfigQuery;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+ import org.slf4j.Logger;
+diff --git a/water-business/src/main/java/com/bixww/video/ss/dao/SsVideoStcdDao.java b/water-business/src/main/java/com/bixww/video/ss/dao/SsVideoStcdDao.java
+index 1bc184f..46fa392 100644
+--- a/water-business/src/main/java/com/bixww/video/ss/dao/SsVideoStcdDao.java
++++ b/water-business/src/main/java/com/bixww/video/ss/dao/SsVideoStcdDao.java
+@@ -1,6 +1,6 @@
+ package com.bixww.video.ss.dao;
+ 
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.video.ss.model.SsVideo;
+ import org.apache.ibatis.annotations.Param;
+ 
+diff --git a/water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml b/water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml
+index a952ad7..6db832e 100644
+--- a/water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml
++++ b/water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml
+@@ -1,6 +1,35 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <mapper namespace="com.bixww.sl.dao.StZqrlBDao">
++    <select id="getList" resultType="com.bixww.sl.model.StZqrlB">
++        select a.stcd,b.stnm
++        from ST_ZQRL_B a left join ST_STBPRP_B b on a.stcd = b.stcd where 1= 1
++        <if test="null != queryParam and '' != queryParam">
++            and a.stcd = #{queryParam}
++        </if>
++        group by a.stcd,b.stnm
++    </select>
++
++    <select id="listPage" resultType="com.bixww.sl.model.StZqrlB">
++        SELECT * FROM st_zqrl_b
++        <where>
++            <if test="stcd != null and stcd != ''">
++                AND stcd = #{stcd}
++            </if>
++        </where>
++        LIMIT #{limit} OFFSET #{offset}
++    </select>
++
++    <select id="listPoints" resultType="com.bixww.sl.model.StZqrlB">
++        SELECT * FROM st_zqrl_b
++        <where>
++            <if test="stcd != null and stcd != ''">
++                AND stcd = #{stcd}
++            </if>
++        </where>
++        ORDER BY lnnm, bgtm, ptno
++    </select>
++
+     <!-- 以曲线表为主的站点列表（含曲线数/点数统计） -->
+     <select id="stationList" resultType="java.util.HashMap">
+         SELECT r.stcd AS stcd,

@@ -1,0 +1,377 @@
+[
+  {
+    "id": "station-query",
+    "page": "/datamng/stbprpb",
+    "action": "查询测站基本信息",
+    "path": "/sl/stStbprpB/list",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "station-get",
+    "page": "/datamng/stbprpb",
+    "action": "查询单条测站基本信息",
+    "path": "/sl/stStbprpB/get",
+    "query": { "stcd": "AUDIT_ST" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "station-search",
+    "page": "/datamng/stbprpb",
+    "action": "搜索测站基本信息",
+    "path": "/sl/stStbprpB/search",
+    "query": { "keyword": "AUDIT" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "station-list-all",
+    "page": "/datamng/stbprpb",
+    "action": "查询全部测站基本信息",
+    "path": "/sl/stStbprpB/listAll",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "station-create",
+    "page": "/datamng/stbprpb",
+    "action": "新增测站基本信息",
+    "classification": "数据库结构阻塞",
+    "method": "POST",
+    "path": "/sl/stStbprpB",
+    "body": { "stcd": "AUDIT_ST", "stnm": "AUDIT_测站", "sttp": "ZZ", "lgtd": "114.30", "lttd": "30.59" },
+    "blocked": true,
+    "expect": { "status": 200, "business": 500 },
+    "cleanupSql": ["DELETE FROM st_stbprp_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "station-create-batch",
+    "page": "/datamng/stbprpb",
+    "action": "批量新增测站基本信息",
+    "classification": "数据库结构阻塞",
+    "method": "POST",
+    "path": "/sl/stStbprpB/saveBatch",
+    "body": [{ "stcd": "AUDIT_ST", "stnm": "AUDIT_测站", "sttp": "ZZ" }],
+    "blocked": true,
+    "expect": { "status": 200, "business": 500 },
+    "cleanupSql": ["DELETE FROM st_stbprp_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "station-update",
+    "page": "/datamng/stbprpb",
+    "action": "修改测站基本信息",
+    "classification": "数据库结构阻塞",
+    "method": "PUT",
+    "path": "/sl/stStbprpB",
+    "lookupSql": "INSERT INTO st_stbprp_b(stcd,stnm,sttp,bsnm,addvcd,rvnm,lgtd,lttd) VALUES('AUDIT_ST','AUDIT_测站','ZZ','AUDIT_河','420100','AUDIT_江','114.30','30.59') RETURNING stcd",
+    "body": { "stcd": "{id}", "stnm": "AUDIT_测站修改", "sttp": "ZZ" },
+    "blocked": true,
+    "expect": { "status": 200, "business": 500 },
+    "cleanupSql": ["DELETE FROM st_stbprp_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "station-delete",
+    "page": "/datamng/stbprpb",
+    "action": "删除测站基本信息",
+    "method": "DELETE",
+    "path": "/sl/stStbprpB/AUDIT_ST",
+    "lookupSql": "INSERT INTO st_stbprp_b(stcd,stnm,sttp,bsnm,addvcd,rvnm,lgtd,lttd) VALUES('AUDIT_ST','AUDIT_测站','ZZ','AUDIT_河','420100','AUDIT_江','114.30','30.59') RETURNING stcd",
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_stbprp_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_stbprp_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "station-delete-multiple",
+    "page": "/datamng/stbprpb",
+    "action": "批量删除测站基本信息",
+    "method": "DELETE",
+    "path": "/sl/stStbprpB/deleteMultiple",
+    "lookupSql": "INSERT INTO st_stbprp_b(stcd,stnm,sttp,bsnm,addvcd,rvnm,lgtd,lttd) VALUES('AUDIT_ST','AUDIT_测站','ZZ','AUDIT_河','420100','AUDIT_江','114.30','30.59') RETURNING stcd",
+    "body": ["{id}"],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_stbprp_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_stbprp_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "river-query",
+    "page": "/sl323/striver",
+    "action": "查询河道水情",
+    "path": "/sl/stRiverR/listHistoricalData",
+    "query": { "stcdList": "AUDIT_ST" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "river-latest",
+    "page": "/sl323/striver",
+    "action": "查询最新河道水情",
+    "path": "/sl/stRiverR/listLatestWaterByStation",
+    "query": { "stcdList": "AUDIT_ST" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "river-create",
+    "page": "/sl323/striver",
+    "action": "新增河道水情",
+    "method": "POST",
+    "path": "/sl/stRiverR/batch",
+    "body": [{ "stcd": "AUDIT_ST", "tm": "2026-11-28 10:00:00", "z": 100, "q": 10, "wptn": 1 }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z||':'||q FROM st_river_r WHERE stcd='AUDIT_ST' AND tm='2026-11-28 10:00:00'",
+    "verifyContains": ["100.0000:10.0000"],
+    "cleanupSql": ["DELETE FROM st_river_r WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "river-update",
+    "page": "/sl323/striver",
+    "action": "修改河道水情",
+    "method": "POST",
+    "path": "/sl/stRiverR/batch",
+    "lookupSql": "INSERT INTO st_river_r(stcd,tm,z,q,wptn) VALUES('AUDIT_ST','2026-11-28 10:00:00',100,10,1) RETURNING stcd",
+    "body": [{ "stcd": "{id}", "tm": "2026-11-28 10:00:00", "z": 101, "q": 11, "wptn": 1 }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z||':'||q FROM st_river_r WHERE stcd='{id}' AND tm='2026-11-28 10:00:00'",
+    "verifyContains": ["101.0000:11.0000"],
+    "cleanupSql": ["DELETE FROM st_river_r WHERE stcd='{id}'"]
+  },
+  {
+    "id": "river-delete-missing",
+    "page": "/sl323/striver",
+    "action": "删除河道水情",
+    "classification": "接口缺失",
+    "method": "POST",
+    "path": "/stRiverR/delete",
+    "query": { "stcd": "AUDIT_ST", "tm": "2026-11-28 10:00:00" },
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "river-delete-multiple-missing",
+    "page": "/sl323/striver",
+    "action": "批量删除河道水情",
+    "classification": "接口缺失",
+    "method": "POST",
+    "path": "/stRiverR/deleteMultiple",
+    "query": { "stcdList": "AUDIT_ST" },
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "zqrl-query",
+    "page": "/datamng/stzqrl",
+    "action": "查询水位流量曲线",
+    "path": "/sl/stZqrlB/list",
+    "query": { "stcd": "AUDIT_ST" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "zqrl-stations",
+    "page": "/datamng/stzqrl",
+    "action": "查询水位流量曲线站点",
+    "path": "/sl/stZqrlB/stations",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "zqrl-create",
+    "page": "/datamng/stzqrl",
+    "action": "新增水位流量点据",
+    "method": "POST",
+    "path": "/sl/stZqrlB/save",
+    "body": { "stcd": "AUDIT_ST", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00", "ptno": 1, "z": 100, "q": 10, "comments": "AUDIT_新增" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z||':'||q FROM st_zqrl_b WHERE stcd='AUDIT_ST' AND lnnm='AUDIT_CURVE' AND ptno=1",
+    "verifyContains": ["100.0000:10.0000"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "zqrl-update",
+    "page": "/datamng/stzqrl",
+    "action": "修改水位流量点据",
+    "method": "POST",
+    "path": "/sl/stZqrlB/save",
+    "lookupSql": "INSERT INTO st_zqrl_b(stcd,lnnm,bgtm,ptno,z,q) VALUES('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',1,100,10) RETURNING stcd",
+    "query": { "oldLnnm": "AUDIT_CURVE", "oldBgtm": "2026-11-28 10:00:00", "oldPtno": 1 },
+    "body": { "stcd": "{id}", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00", "ptno": 1, "z": 101, "q": 11 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z||':'||q FROM st_zqrl_b WHERE stcd='{id}' AND lnnm='AUDIT_CURVE' AND ptno=1",
+    "verifyContains": ["101.0000:11.0000"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zqrl-import",
+    "page": "/datamng/stzqrl",
+    "action": "导入水位流量曲线",
+    "method": "POST",
+    "path": "/sl/stZqrlB/import",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/fixtures/audit-zqrl-import.xlsx",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"success\":1"],
+    "verifySql": "SELECT count(*) FROM st_zqrl_b WHERE stcd='AUDIT_ST' AND comments='AUDIT_导入'",
+    "verifyContains": ["1"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "zqrl-export",
+    "page": "/datamng/stzqrl",
+    "action": "导出水位流量曲线",
+    "path": "/sl/stZqrlB/export",
+    "query": { "stcd": "AUDIT_ST" },
+    "lookupSql": "INSERT INTO st_zqrl_b(stcd,lnnm,bgtm,ptno,z,q) VALUES('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',1,100,10) RETURNING stcd",
+    "binary": true,
+    "expect": { "status": 200, "contentType": "application/vnd.ms-excel", "minBytes": 1000, "signatureHex": "504b030414000808" },
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zqrl-delete",
+    "page": "/datamng/stzqrl",
+    "action": "删除水位流量点据",
+    "method": "POST",
+    "path": "/sl/stZqrlB/delete",
+    "lookupSql": "INSERT INTO st_zqrl_b(stcd,lnnm,bgtm,ptno,z,q) VALUES('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',1,100,10) RETURNING stcd",
+    "body": { "stcd": "{id}", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00", "ptno": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zqrl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zqrl-delete-multiple",
+    "page": "/datamng/stzqrl",
+    "action": "批量删除水位流量点据",
+    "method": "POST",
+    "path": "/sl/stZqrlB/deleteMultiple",
+    "lookupSql": "INSERT INTO st_zqrl_b(stcd,lnnm,bgtm,ptno,z,q) VALUES('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',1,100,10),('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',2,101,11) RETURNING stcd",
+    "body": [
+      { "stcd": "{id}", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00", "ptno": 1 },
+      { "stcd": "{id}", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00", "ptno": 2 }
+    ],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zqrl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zqrl-delete-curve",
+    "page": "/datamng/stzqrl",
+    "action": "删除整条水位流量曲线",
+    "method": "POST",
+    "path": "/sl/stZqrlB/deleteCurve",
+    "lookupSql": "INSERT INTO st_zqrl_b(stcd,lnnm,bgtm,ptno,z,q) VALUES('AUDIT_ST','AUDIT_CURVE','2026-11-28 10:00:00',1,100,10) RETURNING stcd",
+    "body": { "stcd": "{id}", "lnnm": "AUDIT_CURVE", "bgtm": "2026-11-28 10:00:00" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zqrl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zqrl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zvarl-query",
+    "page": "/datamng/stzvarl",
+    "action": "查询库容曲线",
+    "path": "/sl/stZvarlB/list",
+    "query": { "stcd": "AUDIT_ST" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "zvarl-get-w",
+    "page": "/datamng/stzvarl",
+    "action": "查询库容",
+    "path": "/sl/stZvarlB/getW",
+    "query": { "stcd": "AUDIT_ST", "rz": 100 },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "zvarl-stations",
+    "page": "/datamng/stzvarl",
+    "action": "查询库容曲线站点",
+    "path": "/sl/stZvarlB/stations",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "zvarl-create",
+    "page": "/datamng/stzvarl",
+    "action": "新增库容点据",
+    "method": "POST",
+    "path": "/sl/stZvarlB/save",
+    "body": { "stcd": "AUDIT_ST", "mstm": "2026-11-28 10:00:00", "ptno": 1, "rz": 100, "w": 1000, "wsfa": 20 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT rz||':'||w FROM st_zvarl_b WHERE stcd='AUDIT_ST' AND ptno=1",
+    "verifyContains": ["100.0000:1000.0000"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "zvarl-update",
+    "page": "/datamng/stzvarl",
+    "action": "修改库容点据",
+    "method": "POST",
+    "path": "/sl/stZvarlB/save",
+    "lookupSql": "INSERT INTO st_zvarl_b(stcd,mstm,ptno,rz,w,wsfa) VALUES('AUDIT_ST','2026-11-28 10:00:00',1,100,1000,20) RETURNING stcd",
+    "query": { "oldMstm": "2026-11-28 10:00:00", "oldPtno": 1 },
+    "body": { "stcd": "{id}", "mstm": "2026-11-28 10:00:00", "ptno": 1, "rz": 101, "w": 1001, "wsfa": 21 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT rz||':'||w FROM st_zvarl_b WHERE stcd='{id}' AND ptno=1",
+    "verifyContains": ["101.0000:1001.0000"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zvarl-import",
+    "page": "/datamng/stzvarl",
+    "action": "导入库容曲线",
+    "method": "POST",
+    "path": "/sl/stZvarlB/import",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/fixtures/audit-zvarl-import.xlsx",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"success\":1"],
+    "verifySql": "SELECT count(*) FROM st_zvarl_b WHERE stcd='AUDIT_ST'",
+    "verifyContains": ["1"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='AUDIT_ST'"]
+  },
+  {
+    "id": "zvarl-export",
+    "page": "/datamng/stzvarl",
+    "action": "导出库容曲线",
+    "path": "/sl/stZvarlB/export",
+    "query": { "stcd": "AUDIT_ST" },
+    "lookupSql": "INSERT INTO st_zvarl_b(stcd,mstm,ptno,rz,w,wsfa) VALUES('AUDIT_ST','2026-11-28 10:00:00',1,100,1000,20) RETURNING stcd",
+    "binary": true,
+    "expect": { "status": 200, "contentType": "application/vnd.ms-excel", "minBytes": 1000, "signatureHex": "504b030414000808" },
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zvarl-delete",
+    "page": "/datamng/stzvarl",
+    "action": "删除库容点据",
+    "method": "POST",
+    "path": "/sl/stZvarlB/delete",
+    "lookupSql": "INSERT INTO st_zvarl_b(stcd,mstm,ptno,rz,w,wsfa) VALUES('AUDIT_ST','2026-11-28 10:00:00',1,100,1000,20) RETURNING stcd",
+    "body": { "stcd": "{id}", "mstm": "2026-11-28 10:00:00", "ptno": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zvarl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zvarl-delete-multiple",
+    "page": "/datamng/stzvarl",
+    "action": "批量删除库容点据",
+    "method": "POST",
+    "path": "/sl/stZvarlB/deleteMultiple",
+    "lookupSql": "INSERT INTO st_zvarl_b(stcd,mstm,ptno,rz,w,wsfa) VALUES('AUDIT_ST','2026-11-28 10:00:00',1,100,1000,20),('AUDIT_ST','2026-11-28 10:00:00',2,101,1001,21) RETURNING stcd",
+    "body": [
+      { "stcd": "{id}", "mstm": "2026-11-28 10:00:00", "ptno": 1 },
+      { "stcd": "{id}", "mstm": "2026-11-28 10:00:00", "ptno": 2 }
+    ],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zvarl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='{id}'"]
+  },
+  {
+    "id": "zvarl-delete-curve",
+    "page": "/datamng/stzvarl",
+    "action": "删除整条库容曲线",
+    "method": "POST",
+    "path": "/sl/stZvarlB/deleteCurve",
+    "lookupSql": "INSERT INTO st_zvarl_b(stcd,mstm,ptno,rz,w,wsfa) VALUES('AUDIT_ST','2026-11-28 10:00:00',1,100,1000,20) RETURNING stcd",
+    "body": { "stcd": "{id}", "mstm": "2026-11-28 10:00:00" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM st_zvarl_b WHERE stcd='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM st_zvarl_b WHERE stcd='{id}'"]
+  }
+]

@@ -2,9 +2,10 @@ package com.bixww.sl.controller;
 
 import com.bixww.sl.model.StZvarlB;
 import com.bixww.sl.service.StZvarlBService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -81,6 +82,18 @@ public class StZvarlBController  {
         } catch (Exception e) {
             return CommonResult.failed(e.getMessage() != null ? e.getMessage() : "删除失败");
         }
+    }
+
+    @ApiOperation(value = "批量删除点据")
+    @PostMapping("/deleteMultiple")
+    @Transactional
+    public CommonResult<Integer> deleteMultiple(@RequestBody List<StZvarlB> keys) {
+        int count = 0;
+        for (StZvarlB key : keys) {
+            stZvarlBService.delete(key.getStcd(), key.getMstm(), key.getPtno());
+            count++;
+        }
+        return CommonResult.success(count);
     }
 
     /**

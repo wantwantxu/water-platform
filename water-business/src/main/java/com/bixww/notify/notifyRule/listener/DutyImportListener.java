@@ -6,7 +6,7 @@ import com.bixww.notify.notifyRule.dto.DutyImportDTO;
 import com.bixww.notify.notifyRule.dto.ImportResultDTO;
 import com.bixww.notify.notifyRule.dto.ImportRowErrorDTO;
 import com.bixww.notify.notifyRule.service.SsDutyScheduleService;
-import com.bixww.xcommon.util.JsonUtils;
+import com.bixww.common.util.JsonUtils;
 
 import java.util.ArrayList;
 import java.util.Date;

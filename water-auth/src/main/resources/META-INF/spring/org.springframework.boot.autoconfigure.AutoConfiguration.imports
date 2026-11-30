@@ -1,5 +1,0 @@
-com.bixww.secure.config.SecurityMessageSourceConfiguration
-com.bixww.secure.config.WebResourceConfiguration
-com.bixww.secure.config.OAuth2SecurityAutoConfiguration
-com.bixww.auth.basic.config.BasicSecurityAutoConfiguration
-com.bixww.auth.oauth.config.OAuth2AuthorizationServerAutoConfiguration

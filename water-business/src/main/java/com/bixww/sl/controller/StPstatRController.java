@@ -4,7 +4,7 @@ import com.bixww.sl.dto.StPstatRDto;
 import com.bixww.sl.query.StQuery;
 import com.bixww.sl.service.StPstatRService;
 import com.bixww.xcommon.annotation.JacksonRequestBody;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

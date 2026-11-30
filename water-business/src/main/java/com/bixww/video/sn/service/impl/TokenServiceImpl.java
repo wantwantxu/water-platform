@@ -7,7 +7,7 @@ import com.bixww.video.sn.config.Api;
 import com.bixww.video.sn.config.TokenConfig;
 import com.bixww.video.sn.service.TokenService;
 import com.bixww.video.ss.model.SsVideoStcd;
-import com.bixww.xcommon.util.JsonUtils;
+import com.bixww.common.util.JsonUtils;
 import org.springframework.stereotype.Service;
 import cn.hutool.http.HttpUtil;
 import java.util.HashMap;

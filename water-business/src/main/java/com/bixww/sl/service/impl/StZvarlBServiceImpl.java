@@ -3,6 +3,7 @@ package com.bixww.sl.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.builder.ExcelReaderBuilder;
 import com.alibaba.excel.read.builder.ExcelReaderSheetBuilder;
+import com.bixww.auth.core.context.DataScopeContext;
 import com.bixww.sl.conf.ExcelListener;
 import com.bixww.sl.dto.StZvarlBDto;
 import com.bixww.sl.mapper.StZvarlBMapper;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -40,7 +42,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
 
     @Override
     public List<StZvarlB> list(String stcd) {
-        return stZvarlBMapper.list(stcd);
+        return stZvarlBDao.listPoints(stcd);
     }
 
     @Override
@@ -48,7 +50,8 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         if (null == rz) {
             return null;
         }
-        List<StZvarlB> list = stZvarlBMapper.list(stcd);
+        List<StZvarlB> list = new ArrayList<>(list(stcd));
+        list.sort(Comparator.comparing(StZvarlB::getRz, Comparator.nullsLast(Comparator.naturalOrder())));
         for (int i = 1; i < list.size(); i++) {
             StZvarlB f = list.get(i);
             StZvarlB g = list.get(i - 1);
@@ -80,6 +83,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
             throw new IllegalArgumentException("库水位和蓄水量至少填写一项");
         }
         String stcd = point.getStcd().trim();
+        assertStationAccess(stcd);
         point.setStcd(stcd);
         // 编辑：显式携带 old* 标识时按原键删除（原键缺省回退新值），允许改键后迁移；
         // 新增：新键已存在则拒绝，避免静默覆盖
@@ -103,6 +107,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         if (StringUtils.isBlank(stcd)) {
             throw new IllegalArgumentException("站码不能为空");
         }
+        assertStationAccess(stcd.trim());
         int rows = stZvarlBMapper.deleteByKey(stcd.trim(), mstm, ptno);
         if (rows <= 0) {
             throw new IllegalArgumentException("点据不存在");
@@ -125,6 +130,9 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         List<Map<String, Object>> failList = new ArrayList<>();
 
         try {
+            if (StringUtils.isNotBlank(stcd)) {
+                assertStationAccess(stcd.trim());
+            }
             ExcelReaderBuilder read = EasyExcel.read(file.getInputStream(), StZvarlBDto.class, new ExcelListener());
             ExcelReaderSheetBuilder sheet;
             try {
@@ -184,6 +192,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         for (int i = 0; i < list.size(); i++) {
             StZvarlB row = list.get(i);
             try {
+                assertStationAccess(row.getStcd());
                 stZvarlBMapper.insert(row);
             } catch (Exception e) {
                 Map<String, Object> fail = new HashMap<>();
@@ -210,7 +219,8 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         } catch (Exception ignored) {
         }
         response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
-        List<StZvarlB> list = stZvarlBMapper.list(stcd);
+        List<StZvarlB> list = new ArrayList<>(list(stcd));
+        list.sort(Comparator.comparing(StZvarlB::getRz, Comparator.nullsLast(Comparator.naturalOrder())));
         try {
             EasyExcel.write(response.getOutputStream(), StZvarlBDto.class).sheet("水库库容关系曲线")
                     .doWrite(list);
@@ -225,6 +235,7 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         if (StringUtils.isBlank(stcd)) {
             return 0;
         }
+        assertStationAccess(stcd.trim());
         return stZvarlBMapper.deleteByStcd(stcd.trim());
     }
 
@@ -239,10 +250,26 @@ public class StZvarlBServiceImpl implements StZvarlBService {
         if (StringUtils.isBlank(stcd)) {
             throw new IllegalArgumentException("站码不能为空");
         }
+        assertStationAccess(stcd.trim());
         int rows = stZvarlBMapper.deleteCurve(stcd.trim(), mstm);
         if (rows <= 0) {
             throw new IllegalArgumentException("曲线不存在或已被删除");
         }
         return rows;
+    }
+
+    private void assertStationAccess(String stcd) {
+        if (DataScopeContext.isSuperAdmin()) {
+            return;
+        }
+        Set<String> allowedStcds = DataScopeContext.getAllowedStcds();
+        if (allowedStcds == null) {
+            if (RequestContextHolder.getRequestAttributes() == null) {
+                return;
+            }
+        } else if (StringUtils.isNotBlank(stcd) && allowedStcds.contains(stcd.trim())) {
+            return;
+        }
+        throw new IllegalArgumentException("无权访问该测站");
     }
 }

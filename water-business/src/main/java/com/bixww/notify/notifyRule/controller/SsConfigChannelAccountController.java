@@ -9,7 +9,7 @@ import com.bixww.notify.sms4j.service.DingdingService;
 import com.bixww.notify.sms4j.service.EmailService;
 import com.bixww.notify.sms4j.service.WechatWorkService;
 import com.bixww.xcommon.util.StringUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

@@ -79,9 +79,12 @@
                 #{item}
             </foreach>
         </if>
-        <!-- 站名模糊 -->
         <if test="stnm != null and stnm != ''">
-            AND stnm LIKE CONCAT('%', #{stnm}, '%')
+            AND EXISTS (
+                SELECT 1 FROM st_stbprp_b s
+                WHERE s.stcd = st_rsvr_r.stcd
+                AND s.stnm LIKE CONCAT('%', #{stnm}, '%')
+            )
         </if>
         <!-- 时间范围 -->
         <if test="startDate != null">

@@ -1,6 +1,6 @@
 package com.bixww.ss.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.ss.dto.SsStationPushConfigDto;
 import com.bixww.ss.model.SsStationPushConfig;
 import com.bixww.ss.query.SsStationPushConfigQuery;

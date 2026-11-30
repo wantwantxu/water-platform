@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -94,7 +95,7 @@ public class BasinStationCountService {
                 cnt = 0L;
             }
         }
-        return Map.entry(basinId, cnt);
+        return new AbstractMap.SimpleImmutableEntry<>(basinId, cnt);
     }
 
     private static Object firstNonNull(Map<String, Object> row, String... keys) {

@@ -4,7 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.bixww.forecast.api.model.SsFcstPeakLagTime;
 import com.bixww.forecast.api.service.SsFcstPeakLagTimeService;
 import com.bixww.forecast.api.utils.ExcelImportUtil;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

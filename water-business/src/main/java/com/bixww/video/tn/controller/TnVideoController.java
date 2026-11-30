@@ -2,7 +2,7 @@ package com.bixww.video.tn.controller;
 
 import com.bixww.video.tn.dto.GetAccessToken;
 import com.bixww.video.tn.service.TnVideoService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

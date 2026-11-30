@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-11-27T10:21:07.980Z",
+  "baseUrl": "http://127.0.0.1:15010",
+  "summary": {
+    "pass": 3
+  },
+  "results": [
+    {
+      "id": "smoke-river-query",
+      "page": "/sl323/striver",
+      "action": "查询",
+      "method": "GET",
+      "path": "/sl/stRiverR/listHistoricalData",
+      "query": {
+        "stcdList": "AUDIT_TMP",
+        "startDate": "2026-11-01 00:00:00",
+        "endDate": "2026-11-30 23:59:59"
+      },
+      "startedAt": "2026-11-27T10:21:07.201Z",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"code\":200,\"message\":\"成功\",\"result\":[]}",
+      "businessCode": 200,
+      "finishedAt": "2026-11-27T10:21:07.256Z",
+      "failures": [],
+      "result": "pass"
+    },
+    {
+      "id": "smoke-river-create",
+      "page": "/sl323/striver",
+      "action": "新增",
+      "method": "POST",
+      "path": "/sl/stRiverR/batch",
+      "query": {},
+      "startedAt": "2026-11-27T10:21:07.257Z",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"code\":200,\"message\":\"成功\",\"result\":1}",
+      "businessCode": 200,
+      "finishedAt": "2026-11-27T10:21:07.311Z",
+      "databaseCheck": {
+        "ok": true,
+        "output": "1.2300|2.3400|3.4500|0.1200|0.2300|5|5|1|1|1",
+        "error": ""
+      },
+      "failures": [],
+      "result": "pass",
+      "cleanup": [
+        {
+          "sql": "DELETE FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'",
+          "ok": true,
+          "output": "DELETE 1",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "smoke-river-update",
+      "page": "/sl323/striver",
+      "action": "修改",
+      "method": "POST",
+      "path": "/sl/stRiverR/batch",
+      "query": {},
+      "startedAt": "2026-11-27T10:21:07.620Z",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"code\":200,\"message\":\"成功\",\"result\":1}",
+      "businessCode": 200,
+      "finishedAt": "2026-11-27T10:21:07.664Z",
+      "databaseCheck": {
+        "ok": true,
+        "output": "9.9900|8.8800|7.7700|0.6600|0.5500|6|4|2|2|2",
+        "error": ""
+      },
+      "failures": [],
+      "result": "pass",
+      "cleanup": [
+        {
+          "sql": "DELETE FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'",
+          "ok": true,
+          "output": "DELETE 1",
+          "error": ""
+        }
+      ]
+    }
+  ]
+}

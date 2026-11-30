@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.weixin.dao.WxUserStationsDao">
+    <select id="listStation" resultType="com.bixww.weixin.dto.WxUserStationsDto">
+        select wxuser.openid as userId, wxuser.name, wxuser.nickname, wxuser.head_img_url as headImgUrl,
+        wxuser.company, wxuser.mobile, station.stcd, station.stnm, station.sttp, userstations.status
+        from ss_wx_user as wxuser, SS_USERS_STATIONS as userstations, ST_STBPRP_B as station
+        where wxuser.openid = userstations.USER_ID and station.stcd = userstations.stcd
+        <if test="null != query.status and '' != query.status">
+            and userstations.status = #{query.status}
+        </if>
+        <if test="null != query.userId and '' != query.userId">
+            and wxuser.openid = #{query.userId}
+        </if>
+        <if test="null != query.stnm and '' != query.stnm">
+            and station.stnm like concat('%',#{query.stnm},'%')
+        </if>
+        order by station.stcd
+    </select>
+
+    <select id="listDiffStation" resultType="com.bixww.weixin.dto.WxUserStationsDto">
+        select stcd, stnm, sttp from ST_STBPRP_B as station where not exists (
+            select userstations.stcd from SS_USERS_STATIONS as userstations where userstations.stcd = station.stcd
+            <if test="null != query.userId and query.userId != ''">
+                and userstations.user_id = #{query.userId}
+            </if>
+        )
+        <if test="null != query.stnm and '' != query.stnm">
+            and station.stnm like concat('%',#{query.stnm},'%')
+        </if>
+        order by station.stcd
+    </select>
+</mapper>

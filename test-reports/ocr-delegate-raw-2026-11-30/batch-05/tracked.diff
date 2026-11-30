@@ -1,0 +1,336 @@
+diff --git a/water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java b/water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java
+index 6ab11ab..e6cc3e4 100644
+--- a/water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java
++++ b/water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java
+@@ -16,22 +16,22 @@ public class AuthenticationAuditAdapter implements AuthenticationAuditService {
+     private final SysUserService sysUserService;
+ 
+     @Override
+-    public void saveLoginLog(LoginAuditRecord record) {
++    public void saveLoginLog(LoginAuditRecord auditRecord) {
+         SsSysOperationLog log = new SsSysOperationLog();
+-        log.setUserId(record.userId());
+-        log.setUsername(record.username());
+-        log.setIpAddress(record.ipAddress());
+-        log.setUserAgent(record.userAgent());
+-        log.setModule(record.module());
+-        log.setOperation(record.operation());
+-        log.setRequestUri(record.requestUri());
+-        log.setRequestMethod(record.requestMethod());
+-        log.setClassMethod(record.classMethod());
+-        log.setRequestParams(record.requestParams());
+-        log.setLogType(record.logType());
+-        log.setStatus(record.status());
+-        log.setErrorMsg(record.errorMessage());
+-        log.setCreateTime(record.createTime());
++        log.setUserId(auditRecord.userId());
++        log.setUsername(auditRecord.username());
++        log.setIpAddress(auditRecord.ipAddress());
++        log.setUserAgent(auditRecord.userAgent());
++        log.setModule(auditRecord.module());
++        log.setOperation(auditRecord.operation());
++        log.setRequestUri(auditRecord.requestUri());
++        log.setRequestMethod(auditRecord.requestMethod());
++        log.setClassMethod(auditRecord.classMethod());
++        log.setRequestParams(auditRecord.requestParams());
++        log.setLogType(auditRecord.logType());
++        log.setStatus(auditRecord.status());
++        log.setErrorMsg(auditRecord.errorMessage());
++        log.setCreateTime(auditRecord.createTime());
+         operationLogService.saveLoginLog(log);
+     }
+ 
+diff --git a/water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationConfigController.java b/water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationConfigController.java
+index 13970cc..9a6f3ec 100644
+--- a/water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationConfigController.java
++++ b/water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationConfigController.java
+@@ -4,7 +4,7 @@ import com.bixww.forecast.calibration.dto.ParamsCalibrationConfigDTO;
+ import com.bixww.forecast.calibration.service.CalibrationRunService;
+ import com.bixww.forecast.calibration.service.SsFcstParamsCalibrationConfigService;
+ import com.bixww.forecast.objects.dto.FcstRunRequest;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.web.bind.annotation.*;
+ 
+diff --git a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsBoundaryController.java b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsBoundaryController.java
+index 0dc8a9f..054b19d 100644
+--- a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsBoundaryController.java
++++ b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsBoundaryController.java
+@@ -2,7 +2,7 @@ package com.bixww.forecast.objects.controller;
+ 
+ import com.bixww.forecast.objects.model.SsFcstObjectsBoundary;
+ import com.bixww.forecast.objects.service.SsFcstObjectsBoundaryService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanParamsController.java b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanParamsController.java
+index c0db6c1..39e8e8d 100644
+--- a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanParamsController.java
++++ b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanParamsController.java
+@@ -4,7 +4,7 @@ import com.bixww.forecast.pa.model.SsPaPlanParams;
+ import com.bixww.forecast.pa.query.SsPaPlanParamsQuery;
+ import com.bixww.forecast.pa.service.SsPaPlanService;
+ import com.bixww.forecast.pa.service.SsPaPlanParamsService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import com.bixww.xcommon.vo.IPage;
+ import com.bixww.xcommon.vo.Page;
+ import io.swagger.v3.oas.annotations.Operation;
+diff --git a/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigChannelAccountController.java b/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigChannelAccountController.java
+index b3064ea..5442d6a 100644
+--- a/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigChannelAccountController.java
++++ b/water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigChannelAccountController.java
+@@ -9,7 +9,7 @@ import com.bixww.notify.sms4j.service.DingdingService;
+ import com.bixww.notify.sms4j.service.EmailService;
+ import com.bixww.notify.sms4j.service.WechatWorkService;
+ import com.bixww.xcommon.util.StringUtils;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+ 
+diff --git a/water-business/src/main/java/com/bixww/notify/sms4j/controller/SmsNotifyController.java b/water-business/src/main/java/com/bixww/notify/sms4j/controller/SmsNotifyController.java
+index e7d86d6..1b419de 100644
+--- a/water-business/src/main/java/com/bixww/notify/sms4j/controller/SmsNotifyController.java
++++ b/water-business/src/main/java/com/bixww/notify/sms4j/controller/SmsNotifyController.java
+@@ -2,7 +2,7 @@ package com.bixww.notify.sms4j.controller;
+ 
+ import com.bixww.notify.api.v1.config.NotifyTemplateConfig;
+ import com.bixww.notify.sms4j.service.SmsService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.dromara.sms4j.api.SmsBlend;
+ import org.dromara.sms4j.core.factory.SmsFactory;
+ import org.slf4j.Logger;
+diff --git a/water-business/src/main/java/com/bixww/sl/controller/StSoilRController.java b/water-business/src/main/java/com/bixww/sl/controller/StSoilRController.java
+index 2e146af..5bdcd5a 100644
+--- a/water-business/src/main/java/com/bixww/sl/controller/StSoilRController.java
++++ b/water-business/src/main/java/com/bixww/sl/controller/StSoilRController.java
+@@ -3,7 +3,7 @@ package com.bixww.sl.controller;
+ import com.bixww.sl.dto.*;
+ import com.bixww.sl.query.StSoilRQuery;
+ import com.bixww.sl.service.StSoilRService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java b/water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java
+index af2a485..c6119b8 100644
+--- a/water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java
++++ b/water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java
+@@ -1,6 +1,6 @@
+ package com.bixww.sl.dao;
+ 
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.sl.dto.StSoilRDto;
+ import com.bixww.sl.query.StationTimeSeriesQuery;
+ import com.bixww.sl.query.StSoilRQuery;
+@@ -9,23 +9,23 @@ import org.apache.ibatis.annotations.Param;
+ import java.util.List;
+ 
+ public interface StSoilRDao {
+-     @DataScope
++     @DataScope(tableAlias = "c")
+      StSoilRDto getNew(@Param("queryParam") StSoilRQuery query);
+ 
+-     @DataScope
++     @DataScope(tableAlias = "c")
+      List<StSoilRDto> listNew(@Param("queryParam") StSoilRQuery query);
+ 
+-     @DataScope
++     @DataScope(tableAlias = "stbprp")
+      List<StSoilRDto> list(@Param("queryParam") StSoilRQuery query);
+ 
+-     @DataScope
++     @DataScope(tableAlias = "sb")
+      Integer count(@Param("queryParam") StationTimeSeriesQuery query);
+ 
+ 
+-     @DataScope
++     @DataScope(tableAlias = "stbprp")
+      List<StSoilRDto> getStSoilRMinValue(@Param("queryParam") StationTimeSeriesQuery query);
+ 
+ 
+-     @DataScope
++     @DataScope(tableAlias = "stbprp")
+      List<StSoilRDto> getStSoilRMaxValue(@Param("queryParam") StationTimeSeriesQuery query);
+ }
+diff --git a/water-business/src/main/java/com/bixww/sl/dao/WaterDao.java b/water-business/src/main/java/com/bixww/sl/dao/WaterDao.java
+index d8be1e9..762dbab 100644
+--- a/water-business/src/main/java/com/bixww/sl/dao/WaterDao.java
++++ b/water-business/src/main/java/com/bixww/sl/dao/WaterDao.java
+@@ -2,7 +2,7 @@ package com.bixww.sl.dao;
+ 
+ import com.bixww.sl.dto.MixedWaterLevelDto;
+ import com.bixww.sl.query.WaterQuery;
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import org.apache.ibatis.annotations.Param;
+ 
+ import java.util.List;
+diff --git a/water-business/src/main/java/com/bixww/sl/service/impl/StDayevRServiceImpl.java b/water-business/src/main/java/com/bixww/sl/service/impl/StDayevRServiceImpl.java
+index 90fb103..b7a5e57 100644
+--- a/water-business/src/main/java/com/bixww/sl/service/impl/StDayevRServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/sl/service/impl/StDayevRServiceImpl.java
+@@ -2,6 +2,8 @@ package com.bixww.sl.service.impl;
+ 
+ import com.alibaba.excel.EasyExcel;
+ import com.alibaba.excel.read.listener.PageReadListener;
++import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
++import com.bixww.xcommon.util.StringUtils;
+ import com.bixww.sl.convert.StDayevRConvert;
+ import com.bixww.sl.dto.StDayevRDto;
+ import com.bixww.sl.mapper.StDayevRMapper;
+@@ -34,7 +36,12 @@ public class StDayevRServiceImpl implements StDayevRService {
+ 
+     @Override
+     public int deleteById(StQuery queryParam) {
+-        return stDayevRMapper.deleteById(queryParam.getStcd());
++        QueryWrapper<StDayevR> wrapper = new QueryWrapper<>();
++        wrapper.eq("stcd", queryParam.getStcd());
++        if (StringUtils.isNotBlank(queryParam.getTm())) {
++            wrapper.apply("tm = CAST({0} AS timestamp)", queryParam.getTm());
++        }
++        return stDayevRMapper.delete(wrapper);
+     }
+ 
+     @Override
+diff --git a/water-business/src/main/java/com/bixww/ss/dao/SsStationPushConfigDao.java b/water-business/src/main/java/com/bixww/ss/dao/SsStationPushConfigDao.java
+index 6283882..b9f1cf5 100644
+--- a/water-business/src/main/java/com/bixww/ss/dao/SsStationPushConfigDao.java
++++ b/water-business/src/main/java/com/bixww/ss/dao/SsStationPushConfigDao.java
+@@ -1,6 +1,6 @@
+ package com.bixww.ss.dao;
+ 
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.ss.dto.SsStationPushConfigDto;
+ import com.bixww.ss.model.SsStationPushConfig;
+ import com.bixww.ss.query.SsStationPushConfigQuery;
+diff --git a/water-business/src/main/java/com/bixww/stats/dao/RsvrStatsDao.java b/water-business/src/main/java/com/bixww/stats/dao/RsvrStatsDao.java
+index b1ac271..a41e088 100644
+--- a/water-business/src/main/java/com/bixww/stats/dao/RsvrStatsDao.java
++++ b/water-business/src/main/java/com/bixww/stats/dao/RsvrStatsDao.java
+@@ -2,7 +2,7 @@ package com.bixww.stats.dao;
+ 
+ import com.bixww.sl.dto.StRsvrRDto;
+ import com.bixww.sl.query.RsvrQueryParam;
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ 
+ import java.math.BigDecimal;
+ import java.util.List;
+diff --git a/water-business/src/main/java/com/bixww/sys/controller/SysRolesClientsController.java b/water-business/src/main/java/com/bixww/sys/controller/SysRolesClientsController.java
+index 2a91183..e7b91b5 100644
+--- a/water-business/src/main/java/com/bixww/sys/controller/SysRolesClientsController.java
++++ b/water-business/src/main/java/com/bixww/sys/controller/SysRolesClientsController.java
+@@ -4,7 +4,7 @@ package com.bixww.sys.controller;
+ import com.bixww.sys.dto.SysRolesClientsDto;
+ import com.bixww.sys.query.SysRolesClientsQuery;
+ import com.bixww.sys.service.SysRolesClientsService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.Api;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+diff --git a/water-business/src/main/java/com/bixww/sys/service/SysRolesMenusService.java b/water-business/src/main/java/com/bixww/sys/service/SysRolesMenusService.java
+index 0a49c6c..a5e8b11 100644
+--- a/water-business/src/main/java/com/bixww/sys/service/SysRolesMenusService.java
++++ b/water-business/src/main/java/com/bixww/sys/service/SysRolesMenusService.java
+@@ -29,5 +29,5 @@ public interface SysRolesMenusService {
+      */
+     int delete(String roleId);
+ 
+-    int insertList( List<SysRolesMenus> sysRolesMenus);
++    int insertList(List<SysRolesMenus> sysRolesMenus, String roleId);
+ }
+diff --git a/water-business/src/main/java/com/bixww/sys/service/impl/SysDataPolicyServiceImpl.java b/water-business/src/main/java/com/bixww/sys/service/impl/SysDataPolicyServiceImpl.java
+index 78515a8..3101e52 100644
+--- a/water-business/src/main/java/com/bixww/sys/service/impl/SysDataPolicyServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/sys/service/impl/SysDataPolicyServiceImpl.java
+@@ -1,8 +1,8 @@
+ package com.bixww.sys.service.impl;
+ 
+ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+-import com.bixww.secure.abac.cache.PolicyCacheManager;
+-import com.bixww.secure.abac.engine.PolicyEvaluator;
++import com.bixww.business.abac.cache.PolicyCacheManager;
++import com.bixww.business.abac.engine.PolicyEvaluator;
+ import com.bixww.sys.dao.SysDataPolicyDao;
+ import com.bixww.sys.dto.PolicyPreviewResult;
+ import com.bixww.sys.dto.SysDataPolicyDto;
+diff --git a/water-business/src/main/java/com/bixww/threshold/controller/ConfigRainThresholdController.java b/water-business/src/main/java/com/bixww/threshold/controller/ConfigRainThresholdController.java
+index 8d4ed43..447e3fe 100644
+--- a/water-business/src/main/java/com/bixww/threshold/controller/ConfigRainThresholdController.java
++++ b/water-business/src/main/java/com/bixww/threshold/controller/ConfigRainThresholdController.java
+@@ -8,7 +8,7 @@ import com.bixww.threshold.vo.RainfallThresholdVO;
+ import com.bixww.threshold.converter.RainfallThresholdConverter;
+ import com.bixww.duty.config.WarnType;
+ import com.bixww.duty.query.ConfigWarnQuery;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+ import org.slf4j.Logger;
+diff --git a/water-business/src/main/java/com/bixww/video/ss/controller/SsVideoController.java b/water-business/src/main/java/com/bixww/video/ss/controller/SsVideoController.java
+index d6f05fc..03f314a 100644
+--- a/water-business/src/main/java/com/bixww/video/ss/controller/SsVideoController.java
++++ b/water-business/src/main/java/com/bixww/video/ss/controller/SsVideoController.java
+@@ -5,7 +5,7 @@ import com.bixww.video.ss.model.SsVideo;
+ import com.bixww.video.ss.query.SsVideoQuery;
+ import com.bixww.video.ss.service.SsVideoService;
+ import com.bixww.video.ss.service.SsVideoStcdService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import org.springframework.web.bind.annotation.ResponseBody;
+diff --git a/water-business/src/main/java/com/bixww/xcommon/exception/util/ServiceExceptionUtil.java b/water-business/src/main/java/com/bixww/xcommon/exception/util/ServiceExceptionUtil.java
+index bec91d0..6d9e90b 100644
+--- a/water-business/src/main/java/com/bixww/xcommon/exception/util/ServiceExceptionUtil.java
++++ b/water-business/src/main/java/com/bixww/xcommon/exception/util/ServiceExceptionUtil.java
+@@ -1,6 +1,6 @@
+ package com.bixww.xcommon.exception.util;
+ 
+-import com.bixww.xcommon.exception.ErrorCode;
++import com.bixww.common.exception.ErrorCode;
+ import com.bixww.xcommon.exception.ServiceException;
+ 
+ import java.util.Map;
+diff --git a/water-business/src/main/java/com/bixww/xcommon/handler/GlobalExceptionHandler.java b/water-business/src/main/java/com/bixww/xcommon/handler/GlobalExceptionHandler.java
+index b3cf17f..0b4dff0 100644
+--- a/water-business/src/main/java/com/bixww/xcommon/handler/GlobalExceptionHandler.java
++++ b/water-business/src/main/java/com/bixww/xcommon/handler/GlobalExceptionHandler.java
+@@ -1,10 +1,10 @@
+ package com.bixww.xcommon.handler;
+ 
+ 
+-import com.bixww.xcommon.exception.GlobalException;
++import com.bixww.common.exception.GlobalException;
+ import com.bixww.xcommon.exception.ServiceException;
+-import com.bixww.xcommon.exception.enums.GlobalErrorCodeConstants;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.exception.enums.GlobalErrorCodeConstants;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.stereotype.Component;
+ import org.springframework.validation.BindException;
+ import org.springframework.validation.FieldError;
+diff --git a/water-business/src/main/java/com/bixww/xcommon/vo/RetOps.java b/water-business/src/main/java/com/bixww/xcommon/vo/RetOps.java
+index da98ded..c8a7d8c 100644
+--- a/water-business/src/main/java/com/bixww/xcommon/vo/RetOps.java
++++ b/water-business/src/main/java/com/bixww/xcommon/vo/RetOps.java
+@@ -20,7 +20,8 @@
+ package com.bixww.xcommon.vo;
+ 
+ import cn.hutool.core.util.ObjectUtil;
+-import com.bixww.xcommon.exception.enums.GlobalErrorCodeConstants;
++import com.bixww.common.exception.enums.GlobalErrorCodeConstants;
++import com.bixww.common.vo.R;
+ 
+ import java.util.Arrays;
+ import java.util.Objects;

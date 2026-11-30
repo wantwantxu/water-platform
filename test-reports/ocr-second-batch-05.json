@@ -1,0 +1,14 @@
+[
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxAccountServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxAssetsServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyRuleServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/MsgTemplateServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxUserStationsServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/mapper/MsgReplyRuleMapper.java",
+  "water-business/src/main/java/com/bixww/weixin/mapper/WxUserStationsMapper.java",
+  "water-business/src/main/java/com/bixww/weixin/service/MsgReplyService.java",
+  "water-business/src/main/java/com/bixww/weixin/utils/MinioUtils.java",
+  "water-business/src/main/resources/database/sql/ss_wechat.sql",
+  "water-business/src/main/resources/persistence/dao/com/bixww/weixin/dao/WxUserStationsDao.xml",
+  "water-business/src/test/java/com/bixww/audit/RiverCacheKeyCollisionTest.java"
+]

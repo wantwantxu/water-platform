@@ -3,7 +3,7 @@ package com.bixww.forecast.pa.controller;
 import com.bixww.forecast.pa.model.SsPaPlanResult;
 import com.bixww.forecast.pa.query.SsPaPlanResultQuery;
 import com.bixww.forecast.pa.service.SsPaPlanResultService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import com.bixww.xcommon.vo.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

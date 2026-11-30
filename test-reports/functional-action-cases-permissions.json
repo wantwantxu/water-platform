@@ -1,0 +1,52 @@
+[
+  {
+    "id": "operator-menu-resources",
+    "page": "/sys/menu",
+    "action": "操作员查询授权菜单",
+    "method": "GET",
+    "path": "/sysUser/listResource",
+    "classification": "权限验证",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["/datamng/stzqrl", "/datamng/stzvarl", "/video/device"],
+    "responseNotContains": ["/sys/user", "/sys/role", "/sys/dept"]
+  },
+  {
+    "id": "viewer-menu-resources",
+    "page": "/sys/menu",
+    "action": "只读账号查询授权菜单",
+    "method": "GET",
+    "path": "/sysUser/listResource",
+    "classification": "权限验证",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["/datamng/stzqrl"],
+    "responseNotContains": ["/datamng/stzvarl", "/video/device", "/sys/user", "/sys/role"]
+  },
+  {
+    "id": "operator-curve-query",
+    "page": "/datamng/stzqrl",
+    "action": "操作员查询水位流量曲线",
+    "method": "GET",
+    "path": "/sl/stZqrlB/list",
+    "classification": "权限验证",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "viewer-curve-query",
+    "page": "/datamng/stzqrl",
+    "action": "只读账号查询水位流量曲线",
+    "method": "GET",
+    "path": "/sl/stZqrlB/list",
+    "classification": "权限验证",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "viewer-resource-denied",
+    "page": "/video/device",
+    "action": "只读账号访问未授权视频菜单",
+    "method": "GET",
+    "path": "/video/org/tree",
+    "classification": "权限验证",
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  }
+]

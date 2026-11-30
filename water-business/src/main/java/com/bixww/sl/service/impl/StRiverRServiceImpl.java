@@ -6,10 +6,12 @@ import com.bixww.sl.dao.StRiverRDao;
 import com.bixww.sl.dto.*;
 import com.bixww.sl.query.RiverQueryParam;
 import com.bixww.sl.service.StRiverRService;
+import com.bixww.sl.util.SqlSortUtils;
 import com.bixww.sl.util.TimeRangeDefaultUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -55,14 +57,19 @@ public class StRiverRServiceImpl implements StRiverRService {
 				RiverQueryParam::getEndDate,
 				RiverQueryParam::setEndDate
 		);
+		normalized.setOrderBy(SqlSortUtils.normalizeColumn(normalized.getOrderBy(),
+				"stcd", "stnm", "tm", "z", "q", "lgtd", "lttd",
+				"s.stcd", "s.stnm", "s.lgtd", "s.lttd", "r.tm", "r.z", "r.q"));
+		normalized.setOrderType(SqlSortUtils.normalizeDirection(normalized.getOrderType()));
 
 		String key = buildLatestKey(normalized);
-		return hotCacheService.getOrLoad(
+		List<StRiverRDto> result = hotCacheService.getOrLoad(
 				NS_RIVER_LATEST,
 				key,
 				new TypeReference<List<StRiverRDto>>() {},
 				() -> dao.listLatestWaterByStation(normalized)
 		);
+		return result == null ? Collections.emptyList() : result;
 	}
 
 	/**
@@ -83,7 +90,9 @@ public class StRiverRServiceImpl implements StRiverRService {
 
 	private String buildLatestKey(RiverQueryParam param) {
 		String raw = new StringBuilder(128)
-				.append("stcd=").append(HotKeyUtils.sortedJoin(param.getStcdList()))
+				.append("scope=").append(HotKeyUtils.dataScope())
+				.append("|stcd=").append(HotKeyUtils.sortedJoin(param.getStcdList()))
+				.append("|sttp=").append(HotKeyUtils.sortedJoin(param.getSttpList()))
 				.append("|stnm=").append(HotKeyUtils.val(param.getStnm()))
 				.append("|start=").append(HotKeyUtils.val(param.getStartDate()))
 				.append("|end=").append(HotKeyUtils.val(param.getEndDate()))

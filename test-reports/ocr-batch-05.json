@@ -1,0 +1,197 @@
+{
+  "files": [
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/query/SsSysOperationLogQuery.java",
+      "status": "added",
+      "insertions": 117,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/query/SsWarnQuery.java",
+      "status": "added",
+      "insertions": 21,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/query/SsYbjlQuery.java",
+      "status": "added",
+      "insertions": 71,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/query/SysPortalConfigQuery.java",
+      "status": "added",
+      "insertions": 30,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsConfigMapBaseLayerService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsConfigMapLayerService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsDangerAreaInfoService.java",
+      "status": "added",
+      "insertions": 41,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsDataReceptionExpService.java",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsFloodDutyUserService.java",
+      "status": "added",
+      "insertions": 26,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsHexinzhouislandInfoService.java",
+      "status": "added",
+      "insertions": 62,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsHuananConfSyqService.java",
+      "status": "added",
+      "insertions": 16,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsHuananConfVideoService.java",
+      "status": "added",
+      "insertions": 16,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsHuananLogService.java",
+      "status": "added",
+      "insertions": 9,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageAudioService.java",
+      "status": "added",
+      "insertions": 24,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageCallService.java",
+      "status": "added",
+      "insertions": 22,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageConfigService.java",
+      "status": "added",
+      "insertions": 26,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageDingService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageHistoryService.java",
+      "status": "added",
+      "insertions": 12,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageMailService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessagePersonService.java",
+      "status": "added",
+      "insertions": 26,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageTagService.java",
+      "status": "added",
+      "insertions": 18,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageWechatService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsSparePartsInfoServive.java",
+      "status": "added",
+      "insertions": 61,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsStcdDamageService.java",
+      "status": "added",
+      "insertions": 23,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsStcdFilesService.java",
+      "status": "added",
+      "insertions": 19,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SysPortalConfigService.java",
+      "status": "added",
+      "insertions": 29,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapBaseLayerServiceImpl.java",
+      "status": "added",
+      "insertions": 83,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapLayerServiceImpl.java",
+      "status": "added",
+      "insertions": 84,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsDangerAreaInfoServiceImpl.java",
+      "status": "added",
+      "insertions": 603,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsDataReceptionExpServiceImpl.java",
+      "status": "added",
+      "insertions": 22,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsDutyUserServiceImpl.java",
+      "status": "added",
+      "insertions": 64,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+      "status": "added",
+      "insertions": 129,
+      "deletions": 0
+    }
+  ],
+  "insertions": 1768
+}

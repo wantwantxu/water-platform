@@ -1,0 +1,14 @@
+[
+  "water-business/pom.xml",
+  "water-business/src/main/resources/application.yml",
+  "water-business/src/main/java/com/bixww/sl/dao/StZqrlBDao.java",
+  "water-business/src/main/java/com/bixww/sl/dao/StZvarlBDao.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StRiverRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StRsvrRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StSoilRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/util/SqlSortUtils.java",
+  "water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StZvarlBDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StRiverRDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StRsvrRDao.xml"
+]

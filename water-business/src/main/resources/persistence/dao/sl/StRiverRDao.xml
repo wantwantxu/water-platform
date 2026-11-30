@@ -35,7 +35,7 @@
     </select>
 
     <select id="listLatestWaterByStation"
-            resultType="com.bixww.sl.dto.LatestRiverDto">
+            resultType="com.bixww.sl.dto.StRiverRDto">
         SELECT
         s.stcd,
         s.stnm,

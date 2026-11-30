@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "system",
+      "pattern": "**/*.{json,json5,jsonc}",
+      "files": [
+        "test-reports/endpoint-inventory.json"
+      ],
+      "rule": "Check JSON files for spelling errors in json-keys; ignore the content of json-values."
+    }
+  ]
+}

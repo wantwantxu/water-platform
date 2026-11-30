@@ -1,6 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bixww.sl.dao.StZqrlBDao">
+    <select id="getList" resultType="com.bixww.sl.model.StZqrlB">
+        select a.stcd,b.stnm
+        from ST_ZQRL_B a left join ST_STBPRP_B b on a.stcd = b.stcd where 1= 1
+        <if test="null != queryParam and '' != queryParam">
+            and a.stcd = #{queryParam}
+        </if>
+        group by a.stcd,b.stnm
+    </select>
+
+    <select id="listPage" resultType="com.bixww.sl.model.StZqrlB">
+        SELECT * FROM st_zqrl_b
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+        </where>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="listPoints" resultType="com.bixww.sl.model.StZqrlB">
+        SELECT * FROM st_zqrl_b
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+        </where>
+        ORDER BY lnnm, bgtm, ptno
+    </select>
+
     <!-- 以曲线表为主的站点列表（含曲线数/点数统计） -->
     <select id="stationList" resultType="java.util.HashMap">
         SELECT r.stcd AS stcd,

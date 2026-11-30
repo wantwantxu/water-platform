@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.auth.sys.dao.SysRoleDao">
+    <insert id="insertList">
+        insert into ss_sys_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test ='null != id'>
+                id,
+            </if>
+            <if test ='null != name'>
+                name,
+            </if>
+            <if test ='null != description'>
+                description,
+            </if>
+            <if test ='null != dataScope'>
+                data_scope,
+            </if>
+            <if test ='null != createDate'>
+                create_date,
+            </if>
+            <if test ='null != modifiedDate'>
+                modified_date
+            </if>
+        </trim>
+        <foreach collection="list" item="item" separator="," index="index">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test ='null != id'>
+                    #{id},
+                </if>
+                <if test ='null != name'>
+                    #{name},
+                </if>
+                <if test ='null != description'>
+                    #{description},
+                </if>
+                <if test ='null != dataScope'>
+                    #{dataScope},
+                </if>
+                <if test ='null != createDate'>
+                    #{createDate},
+                </if>
+                <if test ='null != modifiedDate'>
+                    #{modifiedDate}
+                </if>
+            </trim>
+        </foreach>
+    </insert>
+</mapper>
+

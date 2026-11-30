@@ -1,0 +1,77 @@
+diff --git a/water-business/src/main/java/com/bixww/auth/adapter/MobileUserDetailsAdapter.java b/water-business/src/main/java/com/bixww/auth/adapter/MobileUserDetailsAdapter.java
+index 1ce2da6..d687c8b 100644
+--- a/water-business/src/main/java/com/bixww/auth/adapter/MobileUserDetailsAdapter.java
++++ b/water-business/src/main/java/com/bixww/auth/adapter/MobileUserDetailsAdapter.java
+@@ -1,8 +1,8 @@
+ package com.bixww.auth.adapter;
+ 
+ import com.bixww.auth.oauth.config.Constants;
+-import com.bixww.secure.service.CustomUserDetailsService;
+-import com.bixww.secure.service.OauthUser;
++import com.bixww.security.core.service.CustomUserDetailsService;
++import com.bixww.security.core.service.OauthUser;
+ import com.bixww.sys.dto.SysUserDto;
+ import com.bixww.sys.service.SysUserService;
+ import lombok.RequiredArgsConstructor;
+diff --git a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsController.java b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsController.java
+index d704156..d32f13d 100644
+--- a/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsController.java
++++ b/water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsController.java
+@@ -4,7 +4,7 @@ import com.bixww.forecast.objects.model.SsFcstObjects;
+ import com.bixww.forecast.objects.service.SsFcstObjectsBoundaryService;
+ import com.bixww.forecast.objects.service.SsFcstObjectsService;
+ import com.bixww.forecast.giuh.vo.FcstObjectsBoundaryVo;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+ import org.geotools.api.referencing.FactoryException;
+diff --git a/water-business/src/main/java/com/bixww/notify/sms4j/controller/WechatWorkNotifyController.java b/water-business/src/main/java/com/bixww/notify/sms4j/controller/WechatWorkNotifyController.java
+index 28d8511..e19b7d8 100644
+--- a/water-business/src/main/java/com/bixww/notify/sms4j/controller/WechatWorkNotifyController.java
++++ b/water-business/src/main/java/com/bixww/notify/sms4j/controller/WechatWorkNotifyController.java
+@@ -3,7 +3,7 @@ package com.bixww.notify.sms4j.controller;
+ import com.bixww.notify.api.v1.dto.NotifyResult;
+ import com.bixww.notify.sendLog.vo.NotifySendLogQuery;
+ import com.bixww.notify.sms4j.service.WechatWorkService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import org.springframework.web.bind.annotation.ResponseBody;
+diff --git a/water-business/src/main/java/com/bixww/ss/dao/SsStcdFilesDao.java b/water-business/src/main/java/com/bixww/ss/dao/SsStcdFilesDao.java
+index 1948428..2bbda52 100644
+--- a/water-business/src/main/java/com/bixww/ss/dao/SsStcdFilesDao.java
++++ b/water-business/src/main/java/com/bixww/ss/dao/SsStcdFilesDao.java
+@@ -1,6 +1,6 @@
+ package com.bixww.ss.dao;
+ 
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.ss.dto.SsStcdFilesDto;
+ import com.bixww.ss.query.SsStcdFilesQuery;
+ import org.apache.ibatis.annotations.Param;
+diff --git a/water-business/src/main/java/com/bixww/sys/service/SysUserService.java b/water-business/src/main/java/com/bixww/sys/service/SysUserService.java
+index b217bde..57d36a0 100644
+--- a/water-business/src/main/java/com/bixww/sys/service/SysUserService.java
++++ b/water-business/src/main/java/com/bixww/sys/service/SysUserService.java
+@@ -89,6 +89,8 @@ public interface SysUserService {
+ 
+     SysUser selectUserByUsername(SysUserDto sysUserDto);
+ 
++    SysUser getById(String id);
++
+     /**
+      * 删除多项
+      */
+diff --git a/water-business/src/main/java/com/bixww/xcommon/constants/Configuration.java b/water-business/src/main/java/com/bixww/xcommon/constants/Configuration.java
+index 7b80229..ab127b0 100644
+--- a/water-business/src/main/java/com/bixww/xcommon/constants/Configuration.java
++++ b/water-business/src/main/java/com/bixww/xcommon/constants/Configuration.java
+@@ -1,5 +1,6 @@
+ package com.bixww.xcommon.constants;
+ 
++import com.bixww.common.constants.Constants;
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.stereotype.Component;
+ 

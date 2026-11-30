@@ -1,6 +1,6 @@
 package com.bixww.geosuite.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.geosuite.model.SsForecastGridset;
 import com.bixww.geosuite.query.SsForecastGridsetQuery;
 import org.apache.ibatis.annotations.Mapper;

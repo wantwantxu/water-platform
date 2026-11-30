@@ -2,7 +2,7 @@ package com.bixww.forecast.objects.service;
 
 import com.bixww.forecast.objects.model.SsFcstObjects;
 import com.bixww.forecast.giuh.vo.FcstObjectsBoundaryVo;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.geotools.api.referencing.FactoryException;
 
 import java.io.IOException;

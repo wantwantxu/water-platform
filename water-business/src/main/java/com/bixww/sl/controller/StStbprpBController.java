@@ -4,7 +4,7 @@ import com.bixww.sl.model.StStbprpB;
 import com.bixww.sl.query.StationQuery;
 import com.bixww.sl.service.StStbprpBService;
 import org.springframework.util.StringUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
@@ -66,6 +66,18 @@ public class StStbprpBController {
     @DeleteMapping("/{stcd}")
     public CommonResult<Integer> delete(@PathVariable String stcd) {
         return CommonResult.success(service.deleteByStcd(stcd));
+    }
+
+    @DeleteMapping("/deleteMultiple")
+    public CommonResult<Integer> deleteMultiple(@RequestBody List<String> stcds) {
+        if (stcds == null || stcds.isEmpty()) {
+            return CommonResult.success(0);
+        }
+        int count = 0;
+        for (String stcd : stcds) {
+            count += service.deleteByStcd(stcd);
+        }
+        return CommonResult.success(count);
     }
 
     @PutMapping

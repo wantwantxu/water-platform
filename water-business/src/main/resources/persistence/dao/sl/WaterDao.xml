@@ -36,7 +36,7 @@
         ) data ON s.stcd = data.stcd
         <where>
             <if test="query.stcd != null and query.stcd != ''"> AND s.stcd = #{query.stcd} </if>
-            <if test="query.stnmLike != null and query.stnmLike != ''"> AND s.stnmLike LIKE CONCAT('%', #{query.stnmLike}, '%') </if>
+            <if test="query.stnmLike != null and query.stnmLike != ''"> AND s.stnm LIKE CONCAT('%', #{query.stnmLike}, '%') </if>
             <if test="query.sttp != null and query.sttp != ''"> AND s.sttp = #{query.sttp} </if>
             <if test="query.sttpList != null and query.sttpList.size() > 0">
                 AND s.sttp IN

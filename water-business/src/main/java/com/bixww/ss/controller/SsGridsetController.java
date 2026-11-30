@@ -5,9 +5,9 @@ import com.bixww.ss.model.SsGridset;
 import com.bixww.ss.query.SsGridsetQuery;
 import com.bixww.ss.service.SsGridsetService;
 import com.bixww.xcommon.util.DateUtils;
-import com.bixww.xcommon.util.JsonUtils;
+import com.bixww.common.util.JsonUtils;
 import com.bixww.xcommon.util.StringUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,16 +55,24 @@ public class SsGridsetController {
     @RequestMapping(value = "/upload")
     @ResponseBody
     public CommonResult<String> upload(@RequestParam("file") MultipartFile file) throws IOException {
-        String fileName = file.getOriginalFilename();
-        File dest = new File(new File("upload/").getAbsolutePath() + "/" + fileName);
-        if (!dest.getParentFile().exists()) {
-            dest.getParentFile().mkdirs();
+        if (file == null || file.isEmpty()) {
+            return CommonResult.failed("文件为空");
         }
-        try {
-            file.transferTo(dest);
-        } catch (IOException e) {
-            e.printStackTrace();
+        String originalName = file.getOriginalFilename();
+        String safeName = originalName == null ? "" : new File(originalName).getName();
+        safeName = safeName.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        if (safeName.isEmpty() || ".".equals(safeName) || "..".equals(safeName)) {
+            return CommonResult.failed("文件名非法");
         }
+        File uploadDir = new File("upload/").getCanonicalFile();
+        File dest = new File(uploadDir, safeName).getCanonicalFile();
+        if (!dest.getPath().startsWith(uploadDir.getPath() + File.separator)) {
+            return CommonResult.failed("文件名非法");
+        }
+        if (!uploadDir.exists() && !uploadDir.mkdirs()) {
+            return CommonResult.failed("创建上传目录失败");
+        }
+        file.transferTo(dest);
         boolean success = ssGridsetService.read(dest.getAbsolutePath());
         if (success) {
             return CommonResult.success("操作成功！");

@@ -1,0 +1,497 @@
+{
+  "batch_id": 4,
+  "repository": "D:/Work/Code/my/water-platform",
+  "mode": "workspace",
+  "preview_path": "D:\\Work\\Code\\my\\water-platform\\test-reports\\ocr-delegate-source-preview-2026-11-30-final.json",
+  "files": [
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/annotation/EnableResourceServer.java",
+      "status": "added",
+      "insertions": 23,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/BearerTokenExtractor.java",
+      "status": "added",
+      "insertions": 100,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/ClientCredentialsOAuth2AuthenticatedPrincipal.java",
+      "status": "added",
+      "insertions": 40,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/ResourceAuthExceptionEntryPoint.java",
+      "status": "added",
+      "insertions": 74,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/PermitAllUrlProperties.java",
+      "status": "added",
+      "insertions": 80,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/base/OAuth2ResourceOwnerBaseAuthenticationConverter.java",
+      "status": "added",
+      "insertions": 93,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/handler/AuthenticationSuccessEventHandler.java",
+      "status": "added",
+      "insertions": 89,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/password/OAuth2ResourceOwnerPasswordAuthenticationConverter.java",
+      "status": "added",
+      "insertions": 60,
+      "deletions": 0
+    },
+    {
+      "path": "common-auth-oauth/src/main/resources/config/i18n/errors/messages_zh_CN.properties",
+      "status": "added",
+      "insertions": 50,
+      "deletions": 0
+    },
+    {
+      "path": "scripts/audit_database.py",
+      "status": "added",
+      "insertions": 59,
+      "deletions": 0
+    },
+    {
+      "path": "scripts/build_audit_report.py",
+      "status": "added",
+      "insertions": 130,
+      "deletions": 0
+    },
+    {
+      "path": "test-reports/inner-auth-check.json",
+      "status": "added",
+      "insertions": 16,
+      "deletions": 0
+    },
+    {
+      "path": "test-reports/ocr-batch-06.json",
+      "status": "added",
+      "insertions": 155,
+      "deletions": 0
+    },
+    {
+      "path": "test-reports/ocr-delegate-source-preview-2026-11-30-after-rename.json",
+      "status": "added",
+      "insertions": 5637,
+      "deletions": 0
+    },
+    {
+      "path": "test-reports/ocr-final-rules-script.json",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "test-reports/ocr-second-rules-02.json",
+      "status": "added",
+      "insertions": 33,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/cms/controller/ArticleController.java",
+      "status": "added",
+      "insertions": 73,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/cms/controller/CategoryController.java",
+      "status": "added",
+      "insertions": 29,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/api/controller/SsFcstUnitHydrographController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/objects/controller/FcstModelParamsController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/meteo/controller/MeteoApiController.java",
+      "status": "added",
+      "insertions": 179,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/notify/api/v1/service/impl/NotifyMiddlewareServiceImpl.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/notify/sms4j/controller/DingdingNotifyController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StDayevRController.java",
+      "status": "modified",
+      "insertions": 5,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StRvfcchBController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StStbprpBController.java",
+      "status": "modified",
+      "insertions": 13,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/dao/StRsvrfcchBDao.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/dao/StZqrlBDao.java",
+      "status": "modified",
+      "insertions": 6,
+      "deletions": 5
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/dao/StZvarlBDao.java",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 2
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/client/MQTTCilent.java",
+      "status": "added",
+      "insertions": 116,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsAiAgentWorkflowController.java",
+      "status": "added",
+      "insertions": 66,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsAiRagStrategyController.java",
+      "status": "added",
+      "insertions": 62,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsMessageHistoryConvert.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsPaProjectManageConver.java",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsStcdKConver.java",
+      "status": "added",
+      "insertions": 17,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/dao/SsGridsetDao.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/dto/SsMessageAudioDto.java",
+      "status": "added",
+      "insertions": 12,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsStcdFilesMapper.java",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 3
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsStcdKMapper.java",
+      "status": "added",
+      "insertions": 31,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/model/SsMessageCall.java",
+      "status": "added",
+      "insertions": 69,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/model/SysPortalConfig.java",
+      "status": "added",
+      "insertions": 49,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/query/SsConfigMapLayerQuery.java",
+      "status": "added",
+      "insertions": 54,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsHuananLogServiceImpl.java",
+      "status": "added",
+      "insertions": 22,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageCallServiceImpl.java",
+      "status": "added",
+      "insertions": 44,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+      "status": "added",
+      "insertions": 107,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessageDingService.java",
+      "status": "added",
+      "insertions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsMessagePersonService.java",
+      "status": "added",
+      "insertions": 26,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsStcdDamageService.java",
+      "status": "added",
+      "insertions": 23,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsStcdFilesService.java",
+      "status": "added",
+      "insertions": 19,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/stats/dao/RiverStatsDao.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysPortalController.java",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysRolesBaseLayersController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/dto/SysUserDto.java",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/threshold/controller/ConfigPowerStationThresholdController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/platform/mapper/SsVideoPlatformMapper.java",
+      "status": "added",
+      "insertions": 9,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/ss/controller/SsVideoConfigController.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/ys/service/impl/ConfigServiceImpl.java",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/controller/WxController.java",
+      "status": "added",
+      "insertions": 85,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/dto/WxUserBatchTaggingForm.java",
+      "status": "added",
+      "insertions": 21,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/mapper/MsgReplyRuleMapper.java",
+      "status": "added",
+      "insertions": 27,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/mapper/WxAccountMapper.java",
+      "status": "added",
+      "insertions": 16,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/mapper/WxUserMapper.java",
+      "status": "added",
+      "insertions": 33,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/model/MsgTemplate.java",
+      "status": "added",
+      "insertions": 45,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/model/WxUser.java",
+      "status": "added",
+      "insertions": 35,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/query/WxMsgQuery.java",
+      "status": "added",
+      "insertions": 40,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyRuleServiceImpl.java",
+      "status": "added",
+      "insertions": 77,
+      "deletions": 0
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/xcommon/exception/ServiceException.java",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 1
+    },
+    {
+      "path": "water-business/src/main/resources/scripts/shell/datax_incremental_sync.sh",
+      "status": "modified",
+      "insertions": 75,
+      "deletions": 125
+    }
+  ],
+  "modified_paths": [
+    "water-business/src/main/java/com/bixww/forecast/api/controller/SsFcstUnitHydrographController.java",
+    "water-business/src/main/java/com/bixww/forecast/objects/controller/FcstModelParamsController.java",
+    "water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanController.java",
+    "water-business/src/main/java/com/bixww/notify/api/v1/service/impl/NotifyMiddlewareServiceImpl.java",
+    "water-business/src/main/java/com/bixww/notify/sms4j/controller/DingdingNotifyController.java",
+    "water-business/src/main/java/com/bixww/sl/controller/StDayevRController.java",
+    "water-business/src/main/java/com/bixww/sl/controller/StRvfcchBController.java",
+    "water-business/src/main/java/com/bixww/sl/controller/StStbprpBController.java",
+    "water-business/src/main/java/com/bixww/sl/dao/StRsvrfcchBDao.java",
+    "water-business/src/main/java/com/bixww/sl/dao/StZqrlBDao.java",
+    "water-business/src/main/java/com/bixww/sl/dao/StZvarlBDao.java",
+    "water-business/src/main/java/com/bixww/ss/dao/SsGridsetDao.java",
+    "water-business/src/main/java/com/bixww/ss/mapper/SsStcdFilesMapper.java",
+    "water-business/src/main/java/com/bixww/stats/dao/RiverStatsDao.java",
+    "water-business/src/main/java/com/bixww/sys/controller/SysPortalController.java",
+    "water-business/src/main/java/com/bixww/sys/controller/SysRolesBaseLayersController.java",
+    "water-business/src/main/java/com/bixww/sys/dto/SysUserDto.java",
+    "water-business/src/main/java/com/bixww/threshold/controller/ConfigPowerStationThresholdController.java",
+    "water-business/src/main/java/com/bixww/video/ss/controller/SsVideoConfigController.java",
+    "water-business/src/main/java/com/bixww/video/ys/service/impl/ConfigServiceImpl.java",
+    "water-business/src/main/java/com/bixww/xcommon/exception/ServiceException.java",
+    "water-business/src/main/resources/scripts/shell/datax_incremental_sync.sh"
+  ],
+  "added_paths": [
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/annotation/EnableResourceServer.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/BearerTokenExtractor.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/ClientCredentialsOAuth2AuthenticatedPrincipal.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/ResourceAuthExceptionEntryPoint.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/PermitAllUrlProperties.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/base/OAuth2ResourceOwnerBaseAuthenticationConverter.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/handler/AuthenticationSuccessEventHandler.java",
+    "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/password/OAuth2ResourceOwnerPasswordAuthenticationConverter.java",
+    "common-auth-oauth/src/main/resources/config/i18n/errors/messages_zh_CN.properties",
+    "scripts/audit_database.py",
+    "scripts/build_audit_report.py",
+    "test-reports/inner-auth-check.json",
+    "test-reports/ocr-batch-06.json",
+    "test-reports/ocr-delegate-source-preview-2026-11-30-after-rename.json",
+    "test-reports/ocr-final-rules-script.json",
+    "test-reports/ocr-second-rules-02.json",
+    "water-business/src/main/java/com/bixww/cms/controller/ArticleController.java",
+    "water-business/src/main/java/com/bixww/cms/controller/CategoryController.java",
+    "water-business/src/main/java/com/bixww/meteo/controller/MeteoApiController.java",
+    "water-business/src/main/java/com/bixww/ss/client/MQTTCilent.java",
+    "water-business/src/main/java/com/bixww/ss/controller/SsAiAgentWorkflowController.java",
+    "water-business/src/main/java/com/bixww/ss/controller/SsAiRagStrategyController.java",
+    "water-business/src/main/java/com/bixww/ss/convert/SsMessageHistoryConvert.java",
+    "water-business/src/main/java/com/bixww/ss/convert/SsPaProjectManageConver.java",
+    "water-business/src/main/java/com/bixww/ss/convert/SsStcdKConver.java",
+    "water-business/src/main/java/com/bixww/ss/dto/SsMessageAudioDto.java",
+    "water-business/src/main/java/com/bixww/ss/mapper/SsStcdKMapper.java",
+    "water-business/src/main/java/com/bixww/ss/model/SsMessageCall.java",
+    "water-business/src/main/java/com/bixww/ss/model/SysPortalConfig.java",
+    "water-business/src/main/java/com/bixww/ss/query/SsConfigMapLayerQuery.java",
+    "water-business/src/main/java/com/bixww/ss/service/impl/SsHuananLogServiceImpl.java",
+    "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageCallServiceImpl.java",
+    "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+    "water-business/src/main/java/com/bixww/ss/service/SsMessageDingService.java",
+    "water-business/src/main/java/com/bixww/ss/service/SsMessagePersonService.java",
+    "water-business/src/main/java/com/bixww/ss/service/SsStcdDamageService.java",
+    "water-business/src/main/java/com/bixww/ss/service/SsStcdFilesService.java",
+    "water-business/src/main/java/com/bixww/video/platform/mapper/SsVideoPlatformMapper.java",
+    "water-business/src/main/java/com/bixww/weixin/controller/WxController.java",
+    "water-business/src/main/java/com/bixww/weixin/dto/WxUserBatchTaggingForm.java",
+    "water-business/src/main/java/com/bixww/weixin/mapper/MsgReplyRuleMapper.java",
+    "water-business/src/main/java/com/bixww/weixin/mapper/WxAccountMapper.java",
+    "water-business/src/main/java/com/bixww/weixin/mapper/WxUserMapper.java",
+    "water-business/src/main/java/com/bixww/weixin/model/MsgTemplate.java",
+    "water-business/src/main/java/com/bixww/weixin/model/WxUser.java",
+    "water-business/src/main/java/com/bixww/weixin/query/WxMsgQuery.java",
+    "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyRuleServiceImpl.java"
+  ],
+  "tracked_diff": "C:\\Users\\11530\\AppData\\Local\\Temp\\ocr-delegate-batches-20261130-final\\batch-04\\tracked.diff",
+  "untracked_bundle": "C:\\Users\\11530\\AppData\\Local\\Temp\\ocr-delegate-batches-20261130-final\\batch-04\\untracked-bundle.txt"
+}

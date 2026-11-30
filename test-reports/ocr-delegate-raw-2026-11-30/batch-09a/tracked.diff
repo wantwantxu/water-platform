@@ -1,0 +1,95 @@
+diff --git a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanResultController.java b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanResultController.java
+index 11a0cfc..fa39b38 100644
+--- a/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanResultController.java
++++ b/water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanResultController.java
+@@ -3,7 +3,7 @@ package com.bixww.forecast.pa.controller;
+ import com.bixww.forecast.pa.model.SsPaPlanResult;
+ import com.bixww.forecast.pa.query.SsPaPlanResultQuery;
+ import com.bixww.forecast.pa.service.SsPaPlanResultService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import com.bixww.xcommon.vo.Page;
+ import io.swagger.v3.oas.annotations.Operation;
+ import io.swagger.v3.oas.annotations.tags.Tag;
+diff --git a/water-business/src/main/java/com/bixww/notify/sms4j/service/impl/SmsServiceImpl.java b/water-business/src/main/java/com/bixww/notify/sms4j/service/impl/SmsServiceImpl.java
+index ec6b49a..daf24ec 100644
+--- a/water-business/src/main/java/com/bixww/notify/sms4j/service/impl/SmsServiceImpl.java
++++ b/water-business/src/main/java/com/bixww/notify/sms4j/service/impl/SmsServiceImpl.java
+@@ -8,9 +8,9 @@ import com.bixww.notify.sendLog.dto.NotifyTarget;
+ import com.bixww.notify.sendLog.model.SsNotifySendLog;
+ import com.bixww.notify.sendLog.service.SsNotifySendLogService;
+ import com.bixww.notify.sms4j.service.SmsService;
+-import com.bixww.xcommon.constants.StatusEnum;
++import com.bixww.common.constants.StatusEnum;
+ import com.bixww.xcommon.constants.WarnTypeEnum;
+-import com.bixww.xcommon.util.JsonUtils;
++import com.bixww.common.util.JsonUtils;
+ import lombok.RequiredArgsConstructor;
+ import org.dromara.sms4j.api.SmsBlend;
+ import org.dromara.sms4j.api.entity.SmsResponse;
+diff --git a/water-business/src/main/java/com/bixww/sl/controller/StSoilchBController.java b/water-business/src/main/java/com/bixww/sl/controller/StSoilchBController.java
+index 073aee9..f980735 100644
+--- a/water-business/src/main/java/com/bixww/sl/controller/StSoilchBController.java
++++ b/water-business/src/main/java/com/bixww/sl/controller/StSoilchBController.java
+@@ -4,7 +4,7 @@ import com.bixww.sl.dto.StSoilchBDto;
+ import com.bixww.sl.model.StSoilchB;
+ import com.bixww.sl.query.StQuery;
+ import com.bixww.sl.service.StSoilchBService;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import io.swagger.annotations.ApiOperation;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.http.MediaType;
+diff --git a/water-business/src/main/java/com/bixww/stats/dao/SsStatsWaterDayDao.java b/water-business/src/main/java/com/bixww/stats/dao/SsStatsWaterDayDao.java
+index 83689b6..0d8c1b7 100644
+--- a/water-business/src/main/java/com/bixww/stats/dao/SsStatsWaterDayDao.java
++++ b/water-business/src/main/java/com/bixww/stats/dao/SsStatsWaterDayDao.java
+@@ -1,7 +1,7 @@
+ package com.bixww.stats.dao;
+ 
+ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+-import com.bixww.secure.abac.annotation.DataScope;
++import com.bixww.business.abac.annotation.DataScope;
+ import com.bixww.stats.model.SsStatsWaterDay;
+ import org.apache.ibatis.annotations.Mapper;
+ import org.apache.ibatis.annotations.Param;
+diff --git a/water-business/src/main/java/com/bixww/threshold/controller/ConfigRiseThresholdController.java b/water-business/src/main/java/com/bixww/threshold/controller/ConfigRiseThresholdController.java
+index 32f9f50..b21180d 100644
+--- a/water-business/src/main/java/com/bixww/threshold/controller/ConfigRiseThresholdController.java
++++ b/water-business/src/main/java/com/bixww/threshold/controller/ConfigRiseThresholdController.java
+@@ -7,7 +7,7 @@ import com.bixww.threshold.service.SsConfigWarnService;
+ import com.bixww.threshold.vo.RiseThresholdVO;
+ import com.bixww.duty.config.WarnType;
+ import com.bixww.duty.query.ConfigWarnQuery;
+-import com.bixww.xcommon.vo.CommonResult;
++import com.bixww.common.vo.CommonResult;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.web.bind.annotation.*;
+ import org.slf4j.Logger;
+diff --git a/water-business/src/main/resources/application-dev.yml b/water-business/src/main/resources/application-dev.yml
+index 2329a51..8026462 100644
+--- a/water-business/src/main/resources/application-dev.yml
++++ b/water-business/src/main/resources/application-dev.yml
+@@ -2,11 +2,18 @@
+ # 以下均为本地演示占位，请按实际环境修改或通过环境变量覆盖
+ spring:
+   datasource:
+-    url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=water_demo
+-    username: demo
+-    password: CHANGE_ME
++    dynamic:
++      datasource:
++        master:
++          url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
++          username: ${POSTGRES_USER:water}
++          password: ${POSTGRES_PASSWORD:water_demo_local}
++          driver-class-name: org.postgresql.Driver
++    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
++    username: ${POSTGRES_USER:water}
++    password: ${POSTGRES_PASSWORD:water_demo_local}
+     type: com.alibaba.druid.pool.DruidDataSource
+-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
++    driver-class-name: org.postgresql.Driver
+     druid:
+       initial-size: 5 #连接池初始化大小
+       min-idle: 10 #最小空闲连接数

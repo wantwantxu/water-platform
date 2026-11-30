@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bixww.sl.dao.StZvarlBDao">
+    <select id="getList" resultType="com.bixww.sl.dto.StZvarlBModel">
+        select a.stcd,a.mstm,a.ptno,a.rz,a.w,a.wsfa,a.moditime,b.stnm
+        from ST_ZVARL_B a left join ST_STBPRP_B b on a.stcd = b.stcd where 1= 1
+        <if test="null != queryParam.stnmLike and '' != queryParam.stnmLike">
+            and b.stnm like concat('%',#{queryParam.stnmLike},'%')
+        </if>
+        <if test="null != queryParam.stcd and '' != queryParam.stcd">
+            and a.stcd = #{queryParam.stcd}
+        </if>
+    </select>
+
+    <select id="listPoints" resultType="com.bixww.sl.model.StZvarlB">
+        SELECT * FROM st_zvarl_b
+        <where>
+            <if test="stcd != null and stcd != ''">
+                AND stcd = #{stcd}
+            </if>
+        </where>
+        ORDER BY mstm, ptno
+    </select>
+
     <!-- 以曲线表为主的站点列表（含曲线数/点数统计） -->
     <select id="stationList" resultType="java.util.HashMap">
         SELECT r.stcd AS stcd,

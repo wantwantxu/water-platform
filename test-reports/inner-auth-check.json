@@ -1,0 +1,16 @@
+[
+  {
+    "name": "without-from",
+    "request_headers": {},
+    "status": 200,
+    "body": "{\"code\":500,\"message\":\"系统异常\",\"result\":null}"
+  },
+  {
+    "name": "forged-from",
+    "request_headers": {
+      "from": "Y"
+    },
+    "status": 200,
+    "body": "{\"code\":500,\"message\":\"系统异常\",\"result\":null}"
+  }
+]

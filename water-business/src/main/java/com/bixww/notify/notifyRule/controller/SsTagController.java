@@ -2,7 +2,7 @@ package com.bixww.notify.notifyRule.controller;
 
 import com.bixww.notify.notifyRule.model.SsTag;
 import com.bixww.notify.notifyRule.service.SsTagService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

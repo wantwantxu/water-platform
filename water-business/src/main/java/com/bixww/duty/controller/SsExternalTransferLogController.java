@@ -3,7 +3,7 @@ package com.bixww.duty.controller;
 import com.bixww.duty.model.SsExternalTransferLog;
 import com.bixww.duty.query.ExternalTransferConfigQuery;
 import com.bixww.duty.service.SsExternalTransferLogService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import com.bixww.xcommon.vo.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;

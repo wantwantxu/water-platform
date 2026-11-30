@@ -9,7 +9,7 @@ import com.bixww.forecast.api.dto.SsFcstPRDTO;
 import com.bixww.forecast.api.model.SsFcstPR;
 import com.bixww.forecast.api.service.SsFcstPRService;
 import com.bixww.forecast.api.utils.FcstPRExcelImportUtil;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

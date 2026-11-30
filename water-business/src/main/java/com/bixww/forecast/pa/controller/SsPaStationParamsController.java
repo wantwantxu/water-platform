@@ -1,7 +1,7 @@
 package com.bixww.forecast.pa.controller;
 import com.bixww.forecast.pa.model.SsPaStationParams;
 import com.bixww.forecast.pa.service.SsPaStationParamsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;

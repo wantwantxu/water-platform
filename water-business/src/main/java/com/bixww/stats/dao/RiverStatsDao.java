@@ -2,7 +2,7 @@ package com.bixww.stats.dao;
 
 import com.bixww.sl.dto.RiverStationAlertDto;
 import com.bixww.sl.query.*;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,10 +12,10 @@ public interface RiverStatsDao {
     @DataScope
     Integer countStations(RiverQueryParam queryParam);
     // 水位超警戒
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<RiverStationAlertDto> listExceedWarning(RiverQueryParam queryParam);
     // 水位超保证
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<RiverStationAlertDto> listExceedGuarantee(RiverQueryParam queryParam);
     // 最小/最大水位
     @DataScope

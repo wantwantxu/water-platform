@@ -13,7 +13,7 @@ import com.bixww.stats.dto.StationRainDto;
 import com.bixww.stats.service.RainfallStatsService;
 import com.bixww.xcommon.util.DateUtils;
 import com.bixww.xcommon.util.StringUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;

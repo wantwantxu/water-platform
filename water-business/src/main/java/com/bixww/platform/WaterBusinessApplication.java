@@ -1,6 +1,6 @@
 package com.bixww.platform;
 
-import com.bixww.secure.annotation.EnableResourceServer;
+import com.bixww.auth.oauth.annotation.EnableResourceServer;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @ComponentScan(basePackages = "com.bixww", excludeFilters = @ComponentScan.Filter(
         type = FilterType.REGEX,
         pattern = {"com\\.bixww\\.auth\\.oauth\\..*", "com\\.bixww\\.auth\\.basic\\..*",
-                "com\\.bixww\\.secure\\..*"}))
+                "com\\.bixww\\.auth\\.core\\..*", "com\\.bixww\\.business\\.abac\\..*"}))
 @EnableTransactionManagement
 @EnableCaching
 @EnableDiscoveryClient

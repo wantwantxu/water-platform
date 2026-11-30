@@ -4,7 +4,7 @@ import com.bixww.forecast.pa.model.SsPaPlanParams;
 import com.bixww.forecast.pa.query.SsPaPlanParamsQuery;
 import com.bixww.forecast.pa.service.SsPaPlanService;
 import com.bixww.forecast.pa.service.SsPaPlanParamsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import com.bixww.xcommon.vo.IPage;
 import com.bixww.xcommon.vo.Page;
 import io.swagger.v3.oas.annotations.Operation;

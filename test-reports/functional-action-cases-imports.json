@@ -1,0 +1,110 @@
+[
+  {
+    "id": "user-import-real-xlsx",
+    "page": "/sys/user",
+    "action": "导入真实XLSX并核对用户、部门、角色关联和密码哈希",
+    "method": "POST",
+    "path": "/sysUser/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/users.xlsx",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"result\":2"],
+    "login": { "username": "AUDIT_IMPORT_USER1", "password": "Import123!" },
+    "verifySql": "SELECT u.username,left(u.password,4),d.dept_id,r.role_id FROM ss_sys_user u LEFT JOIN ss_sys_users_depts d ON d.user_id=u.id LEFT JOIN ss_sys_users_roles r ON r.user_id=u.id WHERE u.username IN ('AUDIT_IMPORT_USER1','AUDIT_IMPORT_USER2') ORDER BY u.username",
+    "verifyContains": ["AUDIT_IMPORT_USER1", "AUDIT_IMPORT_USER2", "$2a$", "dept_demo", "role_viewer"],
+    "cleanupSql": [
+      "DELETE FROM ss_sys_users_roles WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username IN ('AUDIT_IMPORT_USER1','AUDIT_IMPORT_USER2'))",
+      "DELETE FROM ss_sys_users_depts WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username IN ('AUDIT_IMPORT_USER1','AUDIT_IMPORT_USER2'))",
+      "DELETE FROM ss_sys_user WHERE username IN ('AUDIT_IMPORT_USER1','AUDIT_IMPORT_USER2')"
+    ]
+  },
+  {
+    "id": "office-import-real-xlsx",
+    "page": "/sys/office",
+    "action": "导入真实XLSX单位数据",
+    "method": "POST",
+    "path": "/sysOffice/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/offices.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "dayev-import-real-xlsx",
+    "page": "/sl323/stdayev",
+    "action": "导入真实XLSX日蒸发数据",
+    "method": "POST",
+    "path": "/stdayev/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/dayev.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "estat-import-real-xlsx",
+    "page": "/sl323/stestat",
+    "action": "导入真实XLSX蒸发统计数据",
+    "method": "POST",
+    "path": "/stestat/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/estat.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "soilch-import-real-xlsx",
+    "page": "/sl323/stsoilch",
+    "action": "导入真实XLSX土壤特征值",
+    "method": "POST",
+    "path": "/stsoilch/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/soilch.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "danger-import-real-xlsx",
+    "page": "/ss/dangerAreaInfo",
+    "action": "按真实中文表头导入危险区",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/importData",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/danger.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "danger-import-invalid-header",
+    "page": "/ss/dangerAreaInfo",
+    "action": "拒绝表头不符合危险区模板的XLSX",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/importData",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/offices.xlsx",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"success\":0", "导入文件格式错误"]
+  },
+  {
+    "id": "spareparts-import-real-xlsx",
+    "page": "/ss/sparepartsInfo",
+    "action": "导入真实XLSX备品备件",
+    "method": "POST",
+    "path": "/ssSparePartsInfo/importData",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/spareparts.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "islands-import-real-xlsx",
+    "page": "/ss/hexinzhouislandInfo",
+    "action": "导入真实XLSX河心洲岛",
+    "method": "POST",
+    "path": "/ssHexinzhouislandInfo/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/islands.xlsx",
+    "expect": { "status": 200, "business": 500 },
+    "blocked": true
+  },
+  {
+    "id": "soil-import-missing",
+    "page": "/sl323/stsoil",
+    "action": "验证前端已调用但后端缺失的土壤类型导入接口",
+    "method": "POST",
+    "path": "/stsoil/importExcel",
+    "filePath": "D:/Work/Code/my/water-platform/test-reports/import-fixtures/soilch.xlsx",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  }
+]

@@ -2,7 +2,7 @@ package com.bixww.forecast.cascade.controller;
 
 import com.bixww.forecast.cascade.model.SsFcstReachRel;
 import com.bixww.forecast.cascade.service.SsFcstReachRelService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

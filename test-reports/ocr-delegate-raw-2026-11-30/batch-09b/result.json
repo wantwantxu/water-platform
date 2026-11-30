@@ -1,0 +1,166 @@
+{
+  "batch_id": "09b",
+  "total_files": 26,
+  "reviewed_count": 26,
+  "skipped_count": 0,
+  "coverage_rate": 1.0,
+  "reviewed": [
+    {
+      "path": "common-auth-basic/src/main/java/com/bixww/auth/basic/config/SecurityConfig.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationProvider.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/package-info.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuth2ErrorCodesExpand.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/browser-route-audit.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-results-ai.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-delta-rules.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-rules-1.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-second-batch-03.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationDetailController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigNotifyRuleController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsBasinController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsMessageTagConvert.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsDataReceptionExpMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageCallMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SspaAreaMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/model/SsHuananLog.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsDutyUserServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsStcdDamageServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysRolesDeptsController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysUserController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/ss/controller/SsVideoHierarchyController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/enums/WxUserStationStatus.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/service/WxAssetsService.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/resources/persistence/dao/sl/StZvarlBDao.xml",
+      "status": "reviewed"
+    }
+  ],
+  "skipped": [],
+  "findings": [
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationProvider.java",
+      "content": "SMS 授权码构造将 credentials 设为 null，导致所有 app 短信登录在后续 DaoAuthenticationProvider 凭据校验时必然失败。",
+      "start_line": 56,
+      "end_line": 60,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "buildToken 返回 new UsernamePasswordAuthenticationToken(phone, null)。授权服务器配置先注册 DaoAuthenticationProvider，其 additionalAuthenticationChecks 在 authentication.getCredentials() == null 时直接抛出 BadCredentialsException；因此该 provider 支持 SMS token 也无法完成认证。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysUserController.java",
+      "content": "批量删除仅按当前用户名 admin 保护管理员，未像单条删除一样保护固定 ID 1；该用户可被重命名后通过批量删除绕过保护。",
+      "start_line": 198,
+      "end_line": 203,
+      "category": "security",
+      "severity": "high",
+      "evidence": "单条删除同时检查 \"1\".equals(query.getId()) 和 username，批量删除只检查 username。SysUserController.update 调用 SysUserServiceImpl.update，而后者 BeanUtils.copyProperties 会更新 username，因此 ID 1 管理员改名后批量删除不会再命中 admin 条件。"
+    },
+    {
+      "path": "test-reports/browser-route-audit.json",
+      "content": "路由审计将包含 route render error 和两个 404 的 /floods/dutyUser 标记为 hasError=false，导致 pageErrorCount 少计一个失败页面。",
+      "start_line": 71,
+      "end_line": 105,
+      "category": "test",
+      "severity": "medium",
+      "evidence": "该路由 errorTexts 明确包含 \"[App] route render error: AxiosError: Request failed with status code 404\"，API 列表中 ssdutyuser/staff 和 ssdutyuser/swapLogs 均为 404，但 hasError 为 false；文件声明 pageErrorCount=6，而实际有 7 个路由包含 route render error。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageCallMapper.java",
+      "content": "deleteMultiple 对 null 或空 ID 列表返回 1，调用方会把未执行任何删除的操作报告为成功删除一条记录。",
+      "start_line": 20,
+      "end_line": 25,
+      "category": "bug",
+      "severity": "low",
+      "evidence": "else 分支直接返回 1，而只有非空列表才调用 deleteBatchIds；控制器将该返回值作为成功删除数量返回。"
+    }
+  ],
+  "material_behavior_changes": [
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysUserController.java",
+      "content": "用户管理接口新增 sys:user:list 和 sys:user:manage 方法级权限校验，缺少对应权限的已登录用户现在会被拒绝访问。",
+      "start_line": 30,
+      "end_line": 321
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysUserController.java",
+      "content": "Excel 导入由仅解析并丢弃数据改为事务内校验并实际创建用户，导入接口现在会产生数据库写入。",
+      "start_line": 289,
+      "end_line": 321
+    }
+  ]
+}

@@ -1,0 +1,1652 @@
+{
+  "generatedAt": "2026-11-27T09:20:28.739Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "routeCount": 65,
+  "pageErrorCount": 6,
+  "apiRequestCount": 203,
+  "routes": [
+    {
+      "path": "/index",
+      "name": "首页",
+      "hasError": false,
+      "title": "首页",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/device-management",
+      "name": "设备管理",
+      "hasError": false,
+      "title": "设备管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/striver",
+      "name": "实时水情",
+      "hasError": false,
+      "title": "实时水情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stRiverR/listHistoricalData",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/floods/dutyUser",
+      "name": "值班管理",
+      "hasError": false,
+      "title": "值班管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/staff",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/swapLogs",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/datamng/sparepartsInfo",
+      "name": "备品备件",
+      "hasError": false,
+      "title": "备品备件",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssSparePartsInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/user",
+      "name": "用户管理",
+      "hasError": false,
+      "title": "用户管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/device",
+      "name": "设备管理",
+      "hasError": false,
+      "title": "设备管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/org/tree",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/platform/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/platform/syncLogs",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/knowledge",
+      "name": "企业知识",
+      "hasError": false,
+      "title": "企业知识",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/users",
+      "name": "注册用户管理",
+      "hasError": false,
+      "title": "注册用户管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/user/list",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/sl323/stpptn",
+      "name": "实时雨情",
+      "hasError": false,
+      "title": "实时雨情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stPptnR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/groups",
+      "name": "用户分组管理",
+      "hasError": false,
+      "title": "用户分组管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/userTags/list",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/iot/message-management",
+      "name": "报文管理",
+      "hasError": false,
+      "title": "报文管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/ai-config",
+      "name": "智能分析配置",
+      "hasError": true,
+      "title": "智能分析配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/capabilities",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/floods/emergencyPlan",
+      "name": "应急预案",
+      "hasError": false,
+      "title": "应急预案",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "emergencyplan/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/dept",
+      "name": "部门管理",
+      "hasError": false,
+      "title": "部门管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDept/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stationFile",
+      "name": "测站档案",
+      "hasError": false,
+      "title": "测站档案",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/stcdFiles/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/strsvr",
+      "name": "水库水情",
+      "hasError": false,
+      "title": "水库水情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stRsvrR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stbprpb",
+      "name": "测站基本信息",
+      "hasError": false,
+      "title": "测站基本信息",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/remote-control",
+      "name": "召测管理",
+      "hasError": false,
+      "title": "召测管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ingestion/command/stats",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "ingestion/command/logs",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/columns",
+      "name": "栏目管理",
+      "hasError": false,
+      "title": "栏目管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/category/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/retrieval",
+      "name": "RAG检索",
+      "hasError": false,
+      "title": "RAG检索",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/video/dataset",
+      "name": "视觉数据集",
+      "hasError": true,
+      "title": "视觉数据集",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sys/role",
+      "name": "角色管理",
+      "hasError": false,
+      "title": "角色管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRole/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/floods/dangerArea",
+      "name": "山洪危险区",
+      "hasError": false,
+      "title": "山洪危险区",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "SsDangerAreaInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/annotate",
+      "name": "图像标注",
+      "hasError": true,
+      "title": "图像标注",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/ai/graph",
+      "name": "知识图谱推理",
+      "hasError": false,
+      "title": "知识图谱推理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/articles",
+      "name": "文章发布",
+      "hasError": false,
+      "title": "文章发布",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/article/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/category/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/messages",
+      "name": "报文监控",
+      "hasError": false,
+      "title": "报文监控",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/stsoil",
+      "name": "土壤墒情",
+      "hasError": false,
+      "title": "土壤墒情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stSoilR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/station",
+      "name": "测站属性",
+      "hasError": false,
+      "title": "测站属性",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/reservoir",
+      "name": "水库扩展信息",
+      "hasError": false,
+      "title": "水库扩展信息",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/reservoir/getOne",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/menu-editor",
+      "name": "公众号菜单编辑",
+      "hasError": false,
+      "title": "公众号菜单编辑",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/menu/getMenu",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/agent",
+      "name": "Agent规划",
+      "hasError": false,
+      "title": "Agent规划",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/agent/config",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/tools",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/datamng/stzqrl",
+      "name": "水位流量关系",
+      "hasError": false,
+      "title": "水位流量关系",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stZqrlB/stations",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/train",
+      "name": "模型训练",
+      "hasError": true,
+      "title": "模型训练",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sys/dataPolicy",
+      "name": "数据策略",
+      "hasError": false,
+      "title": "数据策略",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDataPolicy/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/stations",
+      "name": "站点管理",
+      "hasError": false,
+      "title": "站点管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/stdayev",
+      "name": "日蒸发量",
+      "hasError": false,
+      "title": "日蒸发量",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stdayev/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/tools",
+      "name": "调用工具",
+      "hasError": false,
+      "title": "调用工具",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/tools",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/video/models",
+      "name": "模型仓库",
+      "hasError": true,
+      "title": "模型仓库",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/models",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sl323/stestat",
+      "name": "蒸发量统计",
+      "hasError": false,
+      "title": "蒸发量统计",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stestat/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/userStation",
+      "name": "测站权限",
+      "hasError": false,
+      "title": "测站权限",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRole/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/security-level",
+      "name": "等保配置",
+      "hasError": false,
+      "title": "等保配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stzvarl",
+      "name": "库容关系",
+      "hasError": false,
+      "title": "库容关系",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stZvarlB/stations",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/protocols",
+      "name": "协议兼容",
+      "hasError": false,
+      "title": "协议兼容",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/strvfcch",
+      "name": "河道站防洪指标",
+      "hasError": false,
+      "title": "河道站防洪指标",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRvfcchB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/userClient",
+      "name": "应用权限",
+      "hasError": false,
+      "title": "应用权限",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRolesClients/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/recognize",
+      "name": "在线识别",
+      "hasError": true,
+      "title": "在线识别",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/models",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/ai/chat",
+      "name": "生成结果",
+      "hasError": false,
+      "title": "生成结果",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/threads",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/iot/thing-model",
+      "name": "物模型",
+      "hasError": false,
+      "title": "物模型",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/iotThingModel/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/strsvrfcch",
+      "name": "库(湖)站防洪指标",
+      "hasError": false,
+      "title": "库(湖)站防洪指标",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRsvrfcchB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/ops",
+      "name": "知识运营",
+      "hasError": false,
+      "title": "知识运营",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/ops/expiry",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/ops/audit",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/sys/client",
+      "name": "单点登录",
+      "hasError": false,
+      "title": "单点登录",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysOauthClientDetails/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/eval",
+      "name": "质量评测",
+      "hasError": false,
+      "title": "质量评测",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/eval/sets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/datamng/strsvrfsrb",
+      "name": "库(湖)站汛限水位",
+      "hasError": false,
+      "title": "库(湖)站汛限水位",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRsvrfsrB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/menu",
+      "name": "菜单管理",
+      "hasError": false,
+      "title": "菜单管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysMenu/treeList",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stsoilch",
+      "name": "土壤墒情特征值",
+      "hasError": false,
+      "title": "土壤墒情特征值",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stsoilch/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/dict",
+      "name": "字典管理",
+      "hasError": false,
+      "title": "字典管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDict/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/mapBaseLayer",
+      "name": "底图配置",
+      "hasError": false,
+      "title": "底图配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/config/mapBaseLayer/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/hexinzhou",
+      "name": "河心州岛",
+      "hasError": false,
+      "title": "河心州岛",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssHexinzhouislandInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/mapLayer",
+      "name": "图层配置",
+      "hasError": false,
+      "title": "图层配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/config/mapLayer/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/inferFlowConfig",
+      "name": "流量计算",
+      "hasError": false,
+      "title": "流量计算",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/ruleAct/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/portalConfig",
+      "name": "门户参数配置",
+      "hasError": false,
+      "title": "门户参数配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/portalConfig/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/system",
+      "name": "系统管理",
+      "hasError": false,
+      "title": "系统管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/operationLog",
+      "name": "操作日志",
+      "hasError": false,
+      "title": "操作日志",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysLog/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    }
+  ]
+}

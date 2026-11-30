@@ -3,7 +3,7 @@ package com.bixww.video.ss.controller;
 import com.bixww.video.ss.dto.VideoTreeNodeDTO;
 import com.bixww.video.ss.model.SsVideoHierarchy;
 import com.bixww.video.ss.service.SsVideoHierarchyService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 

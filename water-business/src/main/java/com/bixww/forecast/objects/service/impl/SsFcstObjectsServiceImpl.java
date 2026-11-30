@@ -14,7 +14,7 @@ import com.bixww.forecast.objects.service.SsFcstObjectsService;
 import com.bixww.forecast.giuh.vo.FcstObjectsBoundaryVo;
 import com.bixww.xcommon.util.CollectionUtils;
 import com.bixww.xcommon.util.StringUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.geotools.api.referencing.FactoryException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "smoke-river-query",
+    "page": "/sl323/striver",
+    "action": "查询",
+    "method": "GET",
+    "path": "/sl/stRiverR/listHistoricalData",
+    "query": { "stcdList": "AUDIT_TMP", "startDate": "2026-11-01 00:00:00", "endDate": "2026-11-30 23:59:59" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "smoke-river-create",
+    "page": "/sl323/striver",
+    "action": "新增",
+    "method": "POST",
+    "path": "/sl/stRiverR/batch",
+    "body": [{ "stcd": "AUDIT_TMP", "tm": "2026-11-27 10:00:00", "z": 1.23, "q": 2.34, "xsa": 3.45, "xsavv": 0.12, "xsmxv": 0.23, "flwchrcd": "5", "wptn": "5", "msqmt": "1", "msamt": "1", "msvmt": "1" }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z,q,xsa,xsavv,xsmxv,flwchrcd,wptn,msqmt,msamt,msvmt FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'",
+    "verifyContains": ["1.2300", "2.3400", "3.4500", "0.1200", "0.2300", "5|5|1|1|1"],
+    "cleanupSql": ["DELETE FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'"]
+  },
+  {
+    "id": "smoke-river-update",
+    "page": "/sl323/striver",
+    "action": "修改",
+    "method": "POST",
+    "path": "/sl/stRiverR/batch",
+    "body": [{ "stcd": "AUDIT_TMP", "tm": "2026-11-27 10:00:00", "z": 9.99, "q": 8.88, "xsa": 7.77, "xsavv": 0.66, "xsmxv": 0.55, "flwchrcd": "6", "wptn": "4", "msqmt": "2", "msamt": "2", "msvmt": "2" }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT z,q,xsa,xsavv,xsmxv,flwchrcd,wptn,msqmt,msamt,msvmt FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'",
+    "verifyContains": ["9.9900", "8.8800", "7.7700", "0.6600", "0.5500", "6|4|2|2|2"],
+    "cleanupSql": ["DELETE FROM st_river_r WHERE stcd='AUDIT_TMP' AND tm='2026-11-27 10:00:00'"]
+  }
+]

@@ -3,7 +3,7 @@ package com.bixww.notify.notifyRule.controller;
 import com.bixww.notify.notifyRule.model.SsPersonnelInfo;
 import com.bixww.notify.notifyRule.query.PersonnelInfoQuery;
 import com.bixww.notify.notifyRule.service.SsPersonnelInfoService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

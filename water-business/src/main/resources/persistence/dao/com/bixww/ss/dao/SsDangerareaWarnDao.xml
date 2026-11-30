@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.bixww.ss.dao.SsDangerareaWarnDao">
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO SS_DANGERAREA_WARN (DANGERAREA_ID, INTV, TYPE, WARN)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.dangerareaId}, #{item.intv}, #{item.type}, #{item.warn})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByIdDangerareaId">
+        delete from SS_DANGERAREA_WARN where DANGERAREA_ID = #{dangerareaId}
+    </delete>
+
+
+    <update id="updateData">
+        update SS_DANGERAREA_WARN
+        <set>
+            <if test="warn != null and warn != ''">
+                warn = #{warn}
+            </if>
+        </set>
+        where DANGERAREA_ID = #{dangerareaId} AND intv = #{intv} AND type = #{type}
+    </update >
+</mapper>

@@ -1,0 +1,190 @@
+{
+  "batch_id": 6,
+  "total_files": 72,
+  "reviewed_count": 72,
+  "skipped_count": 0,
+  "coverage_rate": 1.0,
+  "reviewed": [
+    {"path": "common-auth-basic/src/main/java/com/bixww/auth/basic/config/BasicSecurityAutoConfiguration.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/CommonConstants.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/handler/AuthenticationFailureEventHandler.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/handler/SsoLogoutSuccessHandler.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/password/OAuth2ResourceOwnerPasswordAuthenticationToken.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/resources/web/templates/ftl/success.ftl", "status": "reviewed"},
+    {"path": "common-core/src/main/java/com/bixww/common/exception/enums/GlobalErrorCodeConstants.java", "status": "reviewed"},
+    {"path": "scripts/test_anonymous_http.js", "status": "reviewed"},
+    {"path": "test-reports/frontend-api-audit-report.html", "status": "reviewed"},
+    {"path": "test-reports/functional-action-cases-permissions-operator.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-batch-03.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-delegate-preview-2026-11-30.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-final-rules-6.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-second-batch-01.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-second-rules-05.json", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/business/abac/cache/PolicyCacheManager.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/business/abac/engine/PolicyExpressionParser.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/business/abac/model/PolicyExpression.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/cms/controller/ArticleFilesController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/cms/mapper/ArticleMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/duty/controller/SsExternalTransferLogController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/duty/controller/SsWarnNotifyController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/forecast/giuh/controller/PointParamController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/forecast/objects/service/SsFcstObjectsService.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/geosuite/controller/ContourController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/iot/query/SsIotThingModelQuery.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/notify/notifyRule/listener/DutyImportListener.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/controller/StRsvrRController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/controller/StZqrlBController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/dao/StPptnRDao.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/dto/StRiverRDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/service/impl/StRiverRServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sl/service/impl/StRsvrRServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/controller/SsMessageTagController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/controller/SsRuleActController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/convert/SsFloodDutyUserConvert.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/convert/SsWarnConfigConvert.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dao/SsDangerareaWarnDao.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dao/SsDataReceptionExpDao.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dao/SsMessagePersonDao.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SsHuananConfSyqDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SsMessageMailDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SspaAreaDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SsPaHeader.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/mapper/SsConfigMapLayerMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/mapper/SsPaProjectManageMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsMessageTag.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsPa.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/query/SsPaQuery.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/query/SsStcdDamageQuery.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapLayerServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/impl/SsRuleActServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/SsMessageTagService.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/SysPortalConfigService.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/stats/controller/SsStatsWaterDayController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sys/config/ExcelListener.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sys/controller/SysLogController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sys/controller/SysOfficeController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sys/controller/SysUsersDeptsController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/threshold/controller/ConfigGateWaterLevelThresholdController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/video/hik/controller/RegionsController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/video/platform/controller/VideoPlatformController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/video/ys/controller/ConfigController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/weixin/mapper/WxUserStationsMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/weixin/query/MsgReplyRuleQuery.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/weixin/service/impl/WxUserStationsServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/resources/application.yml", "status": "reviewed"},
+    {"path": "water-business/src/main/resources/database/sql/ss_wechat.sql", "status": "reviewed"},
+    {"path": "water-business/src/main/resources/database/sql/video_permissions.sql", "status": "reviewed"},
+    {"path": "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsHexinzhouislandInfoDao.xml", "status": "reviewed"},
+    {"path": "water-business/src/main/resources/persistence/dao/sys/SysDataPolicyDao.xml", "status": "reviewed"}
+  ],
+  "skipped": [],
+  "findings": [
+    {
+      "path": "water-business/src/main/java/com/bixww/business/abac/cache/PolicyCacheManager.java",
+      "content": "Redis Pub/Sub 监听器从未注册到消息容器，策略或站点变更通知不会触发缓存刷新。多实例部署时，已撤销的数据权限可能继续沿用旧策略缓存。",
+      "start_line": 58,
+      "end_line": 75,
+      "category": "security",
+      "severity": "high",
+      "evidence": "该类只实现 MessageListener 并提供 onMessage；全仓未找到 RedisMessageListenerContainer、addMessageListener、ChannelTopic 或 PatternTopic，DataScopeAutoConfiguration 也仅创建该 Bean。notifyPolicyChange/notifyStationChange 发出的消息因此没有订阅入口；DefaultPolicyEvaluator 的策略与表达式缓存 TTL 为 1 小时。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsRuleActServiceImpl.java",
+      "content": "更新树节点时未拒绝把父节点移动到自己的后代下，形成环后级联删除集合会包含父节点自身，导致父节点及其子树被删除，后续子节点写入产生孤儿数据。",
+      "start_line": 61,
+      "end_line": 69,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "update 先执行 updateById 写入请求中的 pid，再调用 collectDescendantIds。以 A 为父、B 为子为例，若把 A 的 pid 改为 B，则查询 A 的子节点得到 B，查询 B 的子节点又得到 A，ids 最终包含 B 和 A；deleteBatchIds 会删除二者，随后 saveChildren 仍以已删除的 A 为父插入数据。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/platform/controller/VideoPlatformController.java",
+      "content": "正常携带平台 ID 的同步会在写同步日志时访问不存在的 ss_video_sync_log 表，异常使整个同步事务回滚；同步历史接口也因此始终失败。",
+      "start_line": 181,
+      "end_line": 203,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "sync 在插入设备后 INSERT INTO ss_video_sync_log，syncLogs 也从该表查询，但仓库所有 SQL/迁移中均无该表的 CREATE TABLE；postgres_demo_init.sql 只创建 ss_video_org 和 ss_video_platform。现有 functional-action-results-iot-wechat-video.json 对 syncLogs 的记录也显示业务码 500、classification 为数据库缺表、result 为 blocked。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/platform/controller/VideoPlatformController.java",
+      "content": "同步幂等去重使用 platform_type 而非平台实例 ID，导致同类型的不同平台发生设备误判；重复设备还被计入 fail_count，同步日志统计失真。",
+      "start_line": 155,
+      "end_line": 188,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "去重 SQL 的条件只有 channel_no 和 platform_type。两个独立的 hikvision/nvr 平台只要 remoteId 相同，第二个平台的设备就会被 continue 跳过；日志 fail_count 使用 cameras.size()-success，把这类幂等跳过计为失败，而响应却将其称为 skipped。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/platform/controller/VideoPlatformController.java",
+      "content": "根机构创建采用先查后插且固定 ID，并发首次同步时两个请求可能同时判定根不存在，其中一个因主键冲突导致整批同步回滚。",
+      "start_line": 206,
+      "end_line": 220,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "ensureRoot 先 selectList 检查 parent_id 为空的 org，再以固定主键 v_org_root 插入；检查与插入之间没有锁或原子冲突处理。ss_video_org.id 是主键，因此并发失败会由 @Transactional 回滚该请求已同步的设备。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+      "content": "河心洲导入对每条记录执行数据库查询，并用全量已有记录与每个批次做嵌套循环，大文件导入存在明显 N+1 和 O(n×m) 性能风险。",
+      "start_line": 91,
+      "end_line": 115,
+      "category": "performance",
+      "severity": "medium",
+      "evidence": "selectList(null) 一次加载全表；随后对 existing 中每条记录遍历 dataList，最后对 dataList 每条记录调用 mapper.list，再可能调用 insert。数据库已有 n 条、导入 m 条时仅冲突比较就是 O(n×m)，查询次数还随导入行数线性增长。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/service/impl/WxUserStationsServiceImpl.java",
+      "content": "用户站点关联新增采用非原子的先查后插，并发请求可能为同一 userId/stcd 插入重复关联。",
+      "start_line": 49,
+      "end_line": 65,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "每个 stcd 先调用 usersStationsMapper.list 判重，再单独 insert；ss_wechat.sql 的 SS_USERS_STATIONS 只有 id 主键，没有 (user_id, stcd) 唯一约束。两个并发请求可以在双方查询均为空时都完成插入，后续列表与审批会处理重复记录。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/service/impl/StRiverRServiceImpl.java",
+      "content": "最新水情缓存的反序列化类型与 Mapper 实际 resultType 不一致，导致缓存未命中和命中后的运行时 DTO 及时间 JSON 格式不一致。",
+      "start_line": 64,
+      "end_line": 69,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "缓存使用 TypeReference<List<StRiverRDto>>，回源 DAO 的方法签名也声明该类型，但 StRiverRDao.xml 的 listLatestWaterByStation resultType 是 LatestRiverDto。缓存未命中时列表元素实际为 LatestRiverDto（tm 为 LocalDateTime），命中时 Jackson 会构造 StRiverRDto（tm 为 Date 且带 yyyy-MM-dd HH:mm:ss 的 @JsonFormat），同一接口两次响应的时间表示可能不同。"
+    }
+  ],
+  "material_behavior_changes": [
+    {
+      "path": "water-business/src/main/resources/application.yml",
+      "description": "默认认证模式由 oauth2 改为 basic，未显式覆盖 platform.auth.mode 的部署将启用 Basic JWT 安全链而不是 OAuth2 资源服务器安全链。"
+    },
+    {
+      "path": "water-business/src/main/resources/application.yml",
+      "description": "JWT 配置由 platform.jwt.* 移至顶层 jwt.*；旧 profile 或外部配置若仍覆盖 platform.jwt.*，将不再影响当前 Basic/OAuth2 JwtTokenUtil 读取的密钥、过期时间和请求头。"
+    },
+    {
+      "path": "water-business/src/main/resources/application.yml",
+      "description": "动态数据源开启 strict: true，缺失显式数据源时由可能回退改为启动失败。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/dto/StRiverRDto.java",
+      "description": "tm 的 JSON 序列化固定为 GMT+8 的 yyyy-MM-dd HH:mm:ss，并新增 xsa、xsavv、xsmxv、flwchrcd、msqmt、msamt、msvmt 等响应字段。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/config/ExcelListener.java",
+      "description": "监听器不再跳过 currentRowNum 为 0 的记录；EasyExcel 默认已过滤表头，因此此前被丢弃的首条数据行现在会被收集并参与导入。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysOfficeController.java",
+      "description": "单位导入由仅读取并返回空成功结果改为校验后逐条写入单位表，并返回成功数量；导入现在会产生持久化业务变更。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsRuleActServiceImpl.java",
+      "description": "规则树保存、更新、删除改为事务操作；更新显式提供 children 时会删除旧后代并按 DTO 重建，删除节点会级联删除后代。"
+    },
+    {
+      "path": "water-business/src/main/resources/persistence/dao/sys/SysDataPolicyDao.xml",
+      "description": "数据策略预览查询中的 hnnm 由原列值改为 NULL AS hnnm，预览结果不再返回真实河流名称。"
+    }
+  ]
+}

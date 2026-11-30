@@ -4,7 +4,7 @@ import com.bixww.notify.api.v1.dto.NotifyResult;
 import com.bixww.notify.api.v1.dto.NotifyRuleRequest;
 import com.bixww.notify.api.v1.service.NotifyEscalationService;
 import com.bixww.notify.api.v1.service.NotifyMiddlewareService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

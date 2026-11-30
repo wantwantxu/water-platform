@@ -9,7 +9,7 @@ import com.bixww.notify.notifyRule.service.SsConfigNotifyRuleService;
 import com.bixww.notify.notifyRule.service.SsRelNotifyRuleRouteService;
 import com.bixww.notify.notifyRule.vo.ConfigNotifyRuleRouteVO;
 import com.bixww.notify.notifyRule.vo.ConfigNotifyRuleVO;
-import com.bixww.xcommon.constants.StatusEnum;
+import com.bixww.common.constants.StatusEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

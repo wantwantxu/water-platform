@@ -2,7 +2,7 @@ package com.bixww.video.ss.controller;
 import com.bixww.video.ss.model.SsVideoConfig;
 import com.bixww.video.ss.query.SsVideoQuery;
 import com.bixww.video.ss.service.SsVideoConfigService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;

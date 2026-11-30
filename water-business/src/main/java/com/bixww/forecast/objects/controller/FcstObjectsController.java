@@ -4,7 +4,7 @@ import com.bixww.forecast.objects.model.SsFcstObjects;
 import com.bixww.forecast.objects.service.SsFcstObjectsBoundaryService;
 import com.bixww.forecast.objects.service.SsFcstObjectsService;
 import com.bixww.forecast.giuh.vo.FcstObjectsBoundaryVo;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.geotools.api.referencing.FactoryException;

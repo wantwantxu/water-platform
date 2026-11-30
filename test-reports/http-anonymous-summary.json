@@ -1,0 +1,16 @@
+{
+  "total": 558,
+  "status_counts": {
+    "200": 1,
+    "424": 557
+  },
+  "non_424": [
+    {
+      "method": "GET",
+      "path": "/sysUser/info/{username}",
+      "status": 200,
+      "response_code": 500,
+      "message": "系统异常"
+    }
+  ]
+}

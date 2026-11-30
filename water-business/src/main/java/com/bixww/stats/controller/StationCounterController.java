@@ -1,7 +1,7 @@
 package com.bixww.stats.controller;
 
 import com.bixww.stats.service.StationCounterService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

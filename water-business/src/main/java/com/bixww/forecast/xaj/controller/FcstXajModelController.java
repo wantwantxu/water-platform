@@ -6,7 +6,7 @@ import com.bixww.forecast.objects.dto.FcstSaveContext;
 import com.bixww.forecast.objects.service.SsFcstPlanResultsService;
 import com.bixww.forecast.xaj.hydrologicalModel.RunoffConcentrationResult;
 import com.bixww.forecast.xaj.service.XajModelService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

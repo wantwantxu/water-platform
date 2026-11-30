@@ -7,7 +7,8 @@ import com.bixww.sl.model.StDayevR;
 import com.bixww.sl.model.StSoilR;
 import com.bixww.sl.query.StQuery;
 import com.bixww.sl.service.StDayevRService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.xcommon.util.StringUtils;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation; 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -36,6 +37,9 @@ public class StDayevRController {
     @ApiOperation("日蒸发量表删除信息")
     @RequestMapping(value = "/delete",method = RequestMethod.POST)
     public CommonResult<Integer> delete(@RequestBody StQuery query){
+        if (StringUtils.isBlank(query.getStcd()) || StringUtils.isBlank(query.getTm())) {
+            return CommonResult.failed(400, "测站编码和时间不能为空");
+        }
         int count = stDayevRService.deleteById(query);
         return CommonResult.success(count);
     }

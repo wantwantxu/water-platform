@@ -50,6 +50,10 @@ public class XajModel {
         return runoffConcentrationResult;
     }
 
+    public RunoffGenerationResult GetRunoffGenerationResult() {
+        return runoffGenerationResult;
+    }
+
     /**
      * 执行产流计算
      *

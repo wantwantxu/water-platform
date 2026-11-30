@@ -1,0 +1,14 @@
+[
+  "water-business/src/main/resources/persistence/dao/com/bixww/cms/dao/ArticleDao.xml",
+  "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageConfigDao.xml",
+  "water-business/src/main/java/com/bixww/iot/controller/SsIotThingModelController.java",
+  "water-business/src/main/java/com/bixww/iot/service/impl/SsIotThingModelServiceImpl.java",
+  "water-business/src/main/java/com/bixww/meteo/controller/MeteoApiController.java",
+  "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+  "water-business/src/main/java/com/bixww/video/controller/VideoOrgController.java",
+  "water-business/src/main/java/com/bixww/video/controller/VideoPlatformController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxAccountController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxQrCodeController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxMsgController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxController.java"
+]

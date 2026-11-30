@@ -4,7 +4,7 @@ import com.bixww.forecast.objects.dto.FcstPlanRelStationDto;
 import com.bixww.forecast.objects.dto.PlanRelModelAndStationRequest;
 import com.bixww.forecast.objects.model.SsFcstPlan;
 import com.bixww.forecast.objects.service.SsFcstPlanService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

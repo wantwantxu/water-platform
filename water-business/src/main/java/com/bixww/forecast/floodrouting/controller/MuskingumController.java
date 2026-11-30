@@ -6,7 +6,7 @@ import com.bixww.forecast.floodrouting.service.FloodRoutingService;
 import com.bixww.forecast.objects.config.ForecastModelType;
 import com.bixww.forecast.objects.model.SsFcstPlanResults;
 import com.bixww.forecast.objects.service.SsFcstPlanResultsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

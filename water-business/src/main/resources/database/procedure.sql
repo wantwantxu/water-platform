@@ -71,35 +71,4 @@ RAISE INFO '面雨量: %', mean_rainfall;
 END $$;
 
 
---mybatis调用
-package com.yourpackage.mapper;
-
-import com.yourpackage.entity.RainfallResult;
-import org.apache.ibatis.annotations.Param;
-
-import java.sql.Timestamp;
-import java.sql.Types;
-
-public interface RainfallMapper {
-    void calculateAreaRainfall(
-            @Param("startTime") Timestamp startTime,
-            @Param("endTime") Timestamp endTime,
-            @Param("areaGeometry") String areaGeometry,
-            @Param("result") RainfallResult result
-    );
-}
-
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.yourpackage.mapper.RainfallMapper">
-    <select id="calculateAreaRainfall" statementType="CALLABLE">
-        {call calculate_area_rainfall(
-            #{startTime, mode=IN, jdbcType=TIMESTAMP},
-            #{endTime, mode=IN, jdbcType=TIMESTAMP},
-            #{areaGeometry, mode=IN, jdbcType=VARCHAR},
-            #{result.meanRainfall, mode=OUT, jdbcType=DOUBLE}
-        )}
-    </select>
-</mapper>
+-- MyBatis CALLABLE 调用示例见 database-design.md。

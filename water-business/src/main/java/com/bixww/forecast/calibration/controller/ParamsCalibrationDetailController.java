@@ -2,7 +2,7 @@ package com.bixww.forecast.calibration.controller;
 
 import com.bixww.forecast.calibration.model.SsFcstParamsCalibrationDetail;
 import com.bixww.forecast.calibration.service.SsFcstParamsCalibrationDetailService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

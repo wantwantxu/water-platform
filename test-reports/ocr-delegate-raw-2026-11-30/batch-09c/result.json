@@ -1,0 +1,115 @@
+{
+  "batch_id": "09c",
+  "total_files": 30,
+  "reviewed_count": 30,
+  "skipped_count": 0,
+  "coverage_rate": 1.0,
+  "reviewed": [
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/SecurityMessageSourceConfiguration.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/dto/GetTokenDto.java", "status": "reviewed"},
+    {"path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuthClientException.java", "status": "reviewed"},
+    {"path": "scripts/audit_endpoints.py", "status": "reviewed"},
+    {"path": "test-reports/functional-action-cases-system.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-final-rules-5.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-second-files.json", "status": "reviewed"},
+    {"path": "test-reports/ocr-second-rules-04.json", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/auth/adapter/MobileUserDetailsAdapter.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/business/abac/engine/DefaultPolicyEvaluator.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/cms/model/SsArticle.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/notify/sms4j/controller/WechatWorkNotifyController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/controller/SsMessageDingController.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dao/SsStcdFilesDao.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SsMessageWechatDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/dto/SsPaStcdManageDto.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/mapper/SsHuananConfVideoMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageConfigMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/mapper/SsStcdDamageMapper.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsHuananConfSyq.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsHuananConfVideo.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsMessageWechat.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/model/SsPaBsnmStcd.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/ss/service/impl/SsHuananConfVideoServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/sys/service/SysUserService.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/video/org/model/SsVideoOrg.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyServiceImpl.java", "status": "reviewed"},
+    {"path": "water-business/src/main/java/com/bixww/xcommon/constants/Configuration.java", "status": "reviewed"}
+  ],
+  "skipped": [],
+  "findings": [
+    {
+      "path": "water-business/src/main/java/com/bixww/business/abac/engine/DefaultPolicyEvaluator.java",
+      "content": "单角色缓存刷新使用了错误的 Redis Key 模式，导致策略撤销/修改后其他实例仍继续使用旧权限。加载策略时写入的 Key 是 `abac:policy:<roleId>`，但 refreshCache 删除的是 `abac:policy:<roleId>:*`，永远匹配不到该 Key；本实例只清本地缓存，其他实例会继续从 Redis 读取旧策略直到 1 小时 TTL 到期。",
+      "start_line": 126,
+      "end_line": 132,
+      "category": "security",
+      "severity": "high",
+      "evidence": "本文件第 170 行定义 `cacheKey = CACHE_PREFIX + roleId`，第 202 行向该 Key 写入策略；第 129 行却查询 `CACHE_PREFIX + roleId + \":*\"`。PolicyCacheManager 通过 Pub/Sub 在各实例调用此方法，SysDataPolicyServiceImpl 的策略新增、修改、删除均依赖它完成跨实例刷新。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+      "content": "NC 解析配置和文件解析接口缺少权限控制，且允许调用方同时修改安全边界和待解析文件。任意已登录用户都可把 basePath/subPath 改为服务器任意目录，再调用 parse 读取该目录下 .nc 文件的变量名、维度、单位等元数据；原有的目录 containment 校验因此无法限制越权访问。",
+      "start_line": 47,
+      "end_line": 60,
+      "category": "security",
+      "severity": "high",
+      "evidence": "saveRule 无 @PreAuthorize 或等价注解，直接接受 basePath/subPath；parse 在第 84-91 行用同一用户可修改规则构造 root 后读取文件。SecurityConfig 第 66-70 行仅要求 authenticated，仓库内也未找到 DynamicSecurityService 实现为该路径补充授权。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+      "content": "批量 scan 对每个文件重复查询两次解析规则，形成随文件数线性增长的数据库 N+1 查询。文件较多时会在单次 HTTP 请求中执行 2N+1 次规则查询，并同步解析全部文件，容易造成请求超时和数据库压力。",
+      "start_line": 114,
+      "end_line": 123,
+      "category": "performance",
+      "severity": "medium",
+      "evidence": "scan 循环调用 parseFile；parseFile 第 146 行和第 160 行分别调用 getRule，而 getRule 每次都会执行 `SELECT ... FROM ss_meteo_nc_rule`（第 37-39 行）。规则在同一轮扫描中并未变化，无需按文件重复读取。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+      "content": "解析日志写入失败被静默吞掉，接口仍返回解析成功，造成解析结果与审计/历史记录不一致且无任何可诊断信息。",
+      "start_line": 199,
+      "end_line": 206,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "log 方法捕获 INSERT 异常后直接 `catch (Exception ignored) {}`；parse 和 scan 调用 log 后仍构造 CommonResult.success。数据库日志表不可写或字段不兼容时，用户无法得知日志已丢失。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsMessageDingController.java",
+      "content": "钉钉机器人配置的查询、新增、修改和删除接口只有登录要求，没有方法级或路径级权限校验，任意已认证用户都能管理通知渠道配置。",
+      "start_line": 17,
+      "end_line": 61,
+      "category": "security",
+      "severity": "high",
+      "evidence": "控制器所有映射均无 @PreAuthorize；service 直接调用 Mapper 完成 CRUD，没有额外授权检查。SecurityConfig 第 66-70 行只规定 anyRequest().authenticated()，且仓库内没有 DynamicSecurityService 实现补充 URL 权限。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyServiceImpl.java",
+      "content": "自动回复调度忽略 switchover 的返回值；当 appid 无对应配置时仍继续发送，可能使用线程残留的默认或其他公众号配置，导致回复从错误账号发出。",
+      "start_line": 61,
+      "end_line": 64,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "WxMpConfiguration 第 57-68 行注册支持多 appid 的共享 WxMpService；依赖 WxMpServiceImpl.switchover 在配置不存在时返回 false 并保留当前 ThreadLocal 配置。此处未检查返回值便调用 reply，而 replyText 等方法继续使用 getKefuService().sendKefuMessage。"
+    },
+    {
+      "path": "scripts/audit_endpoints.py",
+      "content": "无参数映射注解会被错误解析为后续注解的参数，生成虚假端点路径，污染接口清单和测试证据。",
+      "start_line": 43,
+      "end_line": 54,
+      "category": "test",
+      "severity": "medium",
+      "evidence": "annotation_paths 在 mapping 注解后直接查找第一个 `(`，没有确认它属于该注解。StPptnRController 第 102-103 行的 `@PostMapping` 后紧跟 `@ApiOperation(\"新增单条降雨记录\")`，现有 endpoint-inventory.json 第 5779 行因此生成 `/sl/stPptnR/新增单条降雨记录`，而真实路径应为 `/sl/stPptnR`；删除和更新端点也存在同样错误。"
+    },
+    {
+      "path": "scripts/audit_endpoints.py",
+      "content": "参数清单未正确反映 Spring 的 defaultValue 语义：带有 defaultValue 的 @RequestParam 即使未写 required=false，也不允许请求方省略该参数，脚本却将其标记为 required=true，产生错误的接口测试证据。",
+      "start_line": 80,
+      "end_line": 82,
+      "category": "test",
+      "severity": "medium",
+      "evidence": "required 仅检查 `required=false`，随后虽提取 defaultValue 却未据此调整 required。ContourController 第 181 行声明 `@RequestParam(name=\"hour\", defaultValue=\"24\") Integer hour`，但 endpoint-inventory.json 第 3453-3454 行标记 hour 为 required=true 且 default=24；SysDataPolicyController 的 limit 参数也出现同样矛盾。"
+    }
+  ],
+  "material_behavior_changes": []
+}

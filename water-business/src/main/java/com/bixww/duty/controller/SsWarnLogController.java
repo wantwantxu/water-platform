@@ -4,7 +4,7 @@ import com.bixww.duty.dto.StationWithWarnTypesDTO;
 import com.bixww.duty.dto.WarnLogAndStationInfoDTO;
 import com.bixww.duty.query.WarnLogQuery;
 import com.bixww.duty.service.SsWarnLogService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import com.bixww.xcommon.vo.IPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

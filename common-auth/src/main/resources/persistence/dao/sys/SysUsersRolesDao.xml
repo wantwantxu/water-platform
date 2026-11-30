@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.auth.sys.dao.SysUsersRolesDao">
+    <select id="listRoles" resultType="com.bixww.auth.sys.model.SysRole">
+        select r.*
+        from ss_sys_users_roles ar left join ss_sys_role r on ar.role_id = r.id
+        where ar.user_id = #{userId}
+    </select>
+
+    <select id="listRoleMenus" resultType="com.bixww.auth.sys.model.SysMenu">
+        select m.*
+        from ss_sys_users_roles ar left join ss_sys_role r on ar.role_id = r.id
+            left join ss_sys_roles_menus rm on r.id = rm.role_id
+            left join ss_sys_menu m on rm.menu_id = m.id
+            where ar.user_id = #{userId} and m.id is not null
+            order by m.sort
+    </select>
+
+    <insert id="insertList">
+        insert into ss_sys_users_roles
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test ='null != userId'>
+                user_id,
+            </if>
+            <if test ='null != roleId'>
+                role_id,
+            </if>
+            <if test ='null != id'>
+                id
+            </if>
+        </trim>
+        <foreach collection="list" item="item" separator="," index="index">
+            <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test ='null != userId'>
+                    #{userId},
+                </if>
+                <if test ='null != roleId'>
+                    #{roleId},
+                </if>
+                <if test ='null != id'>
+                    #{id}
+                </if>
+            </trim>
+        </foreach>
+    </insert>
+
+    <!-- oracle 批量删除
+    <insert id="insertList" parameterType="java.util.List">
+        INSERT INTO sys_users_roles<trim prefix="(" suffix=")" suffixOverrides=",">user_id,role_id,uuid_</trim>
+        <foreach collection="list" item="item" separator="UNION ALL">
+            SELECT <trim suffixOverrides=",">
+            <choose><when test="null != item.user_id">#{userId},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.role_id">#{roleId},</when><otherwise>null,</otherwise></choose>
+            <choose><when test="null != item.uuid_">#{uuid}</when><otherwise>null</otherwise></choose>
+            </trim> FROM DUAL
+        </foreach>
+    </insert>
+    -->
+</mapper>
+

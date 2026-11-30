@@ -9,7 +9,7 @@ import com.bixww.threshold.vo.PowerStationFlowOverThresholdVO;
 import com.bixww.threshold.vo.PowerStationFlowUpThresholdVO;
 import com.bixww.threshold.vo.PowerStationWaterOverThresholdVO;
 import com.bixww.duty.config.WarnType;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

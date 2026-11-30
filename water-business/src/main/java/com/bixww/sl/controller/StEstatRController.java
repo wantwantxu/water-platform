@@ -6,7 +6,7 @@ import com.bixww.sl.model.StEstatR;
 import com.bixww.sl.query.StQuery;
 import com.bixww.sl.service.StDayevRService;
 import com.bixww.sl.service.StEstatRService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

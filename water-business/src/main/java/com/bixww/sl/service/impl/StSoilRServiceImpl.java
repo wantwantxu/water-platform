@@ -5,6 +5,7 @@ import com.bixww.sl.dto.*;
 import com.bixww.sl.mapper.StSoilRMapper;
 import com.bixww.sl.query.StSoilRQuery;
 import com.bixww.sl.service.StSoilRService;
+import com.bixww.sl.util.SqlSortUtils;
 import com.bixww.xcommon.util.DateUtils;
 import com.bixww.xcommon.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,7 @@ public class StSoilRServiceImpl implements StSoilRService {
 		if(StringUtils.isBlank(endDate)){
 			query.setEndDate(DateUtils.formatDateTime(new Date()));
 		}
+		normalizeSort(query, true);
 		return stSoilRDao.listNew(query);
 	}
 
@@ -50,6 +52,18 @@ public class StSoilRServiceImpl implements StSoilRService {
 		if(StringUtils.isBlank(endDate)){
 			query.setEndDate(DateUtils.formatDateTime(new Date()));
 		}
+		normalizeSort(query, false);
 		return stSoilRDao.list(query);
+	}
+
+	private void normalizeSort(StSoilRQuery query, boolean latest) {
+		String stationPrefix = latest ? "c." : "stbprp.";
+		String valuePrefix = latest ? "n." : "soil.";
+		query.setOrderBy(SqlSortUtils.normalizeColumn(query.getOrderBy(),
+				stationPrefix + "stcd", stationPrefix + "stnm", stationPrefix + "sttp",
+				stationPrefix + "lgtd", stationPrefix + "lttd", valuePrefix + "tm",
+				valuePrefix + "slm10", valuePrefix + "slm20", valuePrefix + "slm30",
+				valuePrefix + "slm40", valuePrefix + "slm60", valuePrefix + "slm80"));
+		query.setOrderType(SqlSortUtils.normalizeDirection(query.getOrderType()));
 	}
 }

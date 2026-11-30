@@ -24,8 +24,14 @@ public class StPptnRDto {
     /** 日雨量（如果 SQL 没有查询可为 null） */
     private Double dyp;
 
+    /** 天气状况代码 */
+    private String wth;
+
     /** 时段长度（分钟或小时） */
     private Double intv;
+
+    /** 实际降雨历时（小时） */
+    private Double pdr;
 
     /** 河名 */
     private String rvnm;
@@ -84,12 +90,28 @@ public class StPptnRDto {
         this.dyp = dyp;
     }
 
+    public String getWth() {
+        return wth;
+    }
+
+    public void setWth(String wth) {
+        this.wth = wth;
+    }
+
     public Double getIntv() {
         return intv;
     }
 
     public void setIntv(Double intv) {
         this.intv = intv;
+    }
+
+    public Double getPdr() {
+        return pdr;
+    }
+
+    public void setPdr(Double pdr) {
+        this.pdr = pdr;
     }
 
     public String getRvnm() {

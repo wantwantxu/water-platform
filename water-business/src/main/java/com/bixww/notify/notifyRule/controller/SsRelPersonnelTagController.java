@@ -4,7 +4,7 @@ import com.bixww.notify.notifyRule.dto.RelPersonnelAndTagDTO;
 import com.bixww.notify.notifyRule.dto.TagWithPersonnelDTO;
 import com.bixww.notify.notifyRule.query.PersonnelTagQuery;
 import com.bixww.notify.notifyRule.service.SsRelPersonnelTagService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

@@ -2,7 +2,7 @@ package com.bixww.sl.dao;
 
 import com.bixww.sl.dto.*;
 import com.bixww.sl.query.*;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.stats.dto.StationRainDto;
 import org.apache.ibatis.annotations.Param;
 
@@ -19,16 +19,16 @@ public interface StPptnRDao {
 
     int insertBatch(List<StPptnRDto> list);
 
-    @DataScope
+    @DataScope(tableAlias = "a")
     List<StationRainDto> listLatestInstantRain(StationTimeSeriesQuery query);
 
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<StPptnRDto> listLatestRainByStation(StationTimeSeriesQuery query);
     @DataScope
     Integer countStationsExceedingThreshold(TopRainStationQuery query);
 
     /** 时段内雨量 TOP N 站点（超阈值/排行共用，按 drp 降序） */
-    @DataScope
+    @DataScope(tableAlias = "p")
     List<StPptnRDto> listTopRainStations(TopRainStationQuery query);
 
     @DataScope
@@ -43,7 +43,7 @@ public interface StPptnRDao {
     @DataScope
     int countByQuery(StationTimeSeriesQuery query);
 
-    @DataScope
+    @DataScope(tableAlias = "st")
     List<DailyRainPointDto> listDailyRainByDateRange(@Param("startTime") LocalDateTime startTime,
                                                      @Param("endTime") LocalDateTime endTime,
                                                      @Param("stnm") String stnm);
@@ -52,6 +52,6 @@ public interface StPptnRDao {
      * 查询最近 N 小时累计雨量，支持动态指定多小时窗口（如 1,3,6,9,12,24）
      * 每条结果为一个 (stcd, hours, cumulativeRain) 三元组
      */
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<CumulativeRainDto> getCumulativeRainByHours(CumulativeRainQuery query);
 }

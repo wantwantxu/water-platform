@@ -2,6 +2,8 @@ package com.bixww.sl.service.impl;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.listener.PageReadListener;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.bixww.xcommon.util.StringUtils;
 import com.bixww.sl.convert.StDayevRConvert;
 import com.bixww.sl.dto.StDayevRDto;
 import com.bixww.sl.mapper.StDayevRMapper;
@@ -34,7 +36,12 @@ public class StDayevRServiceImpl implements StDayevRService {
 
     @Override
     public int deleteById(StQuery queryParam) {
-        return stDayevRMapper.deleteById(queryParam.getStcd());
+        QueryWrapper<StDayevR> wrapper = new QueryWrapper<>();
+        wrapper.eq("stcd", queryParam.getStcd());
+        if (StringUtils.isNotBlank(queryParam.getTm())) {
+            wrapper.apply("tm = CAST({0} AS timestamp)", queryParam.getTm());
+        }
+        return stDayevRMapper.delete(wrapper);
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.bixww.video.hik.service.ResourceService;
 import com.bixww.video.ss.model.SsVideo;
 import com.bixww.video.ss.service.SsVideoService;
 import com.bixww.video.ys.utils.VideoParser;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

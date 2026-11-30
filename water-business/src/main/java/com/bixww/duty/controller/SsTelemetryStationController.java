@@ -3,7 +3,7 @@ package com.bixww.duty.controller;
 
 import com.bixww.duty.model.SsTelemetryStation;
 import com.bixww.duty.service.SsTelemetryStationService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

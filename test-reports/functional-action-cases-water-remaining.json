@@ -1,0 +1,812 @@
+[
+  {
+    "id": "rain-query-blocked",
+    "page": "/sl323/stpptn",
+    "action": "查询雨情（缺表阻塞）",
+    "path": "/sl/stPptnR/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rain-create-blocked",
+    "page": "/sl323/stpptn",
+    "action": "新增雨情（缺表阻塞）",
+    "method": "POST",
+    "path": "/sl/stPptnR",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "drp": 12.5, "intv": 1, "pdr": 1, "dyp": 0, "wth": 0 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rain-update-blocked",
+    "page": "/sl323/stpptn",
+    "action": "修改雨情（缺表阻塞）",
+    "method": "PUT",
+    "path": "/sl/stPptnR",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "drp": 15.5, "intv": 1, "pdr": 1, "dyp": 0, "wth": 0 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rain-delete-blocked",
+    "page": "/sl323/stpptn",
+    "action": "删除雨情（缺表阻塞）",
+    "method": "DELETE",
+    "path": "/sl/stPptnR",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rain-export-missing",
+    "page": "/sl323/stpptn",
+    "action": "确认雨情导出接口缺失",
+    "method": "POST",
+    "path": "/stPptnR/exportData",
+    "body": { "stcd": "A" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-query-blocked",
+    "page": "/sl323/strsvr",
+    "action": "查询水库水情（缺表阻塞）",
+    "path": "/sl/stRsvrR/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "reservoir-create-missing",
+    "page": "/sl323/strsvr",
+    "action": "确认水库水情新增接口缺失",
+    "method": "POST",
+    "path": "/stRsvrR/save",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "rz": 100, "inq": 10, "w": 1000, "blrz": 99, "otq": 0, "rwchrcd": "1", "rwptn": 1, "inqdr": 0, "msqmt": 1, "msamt": 10, "msvmt": 1 },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-update-missing",
+    "page": "/sl323/strsvr",
+    "action": "确认水库水情修改接口缺失",
+    "method": "POST",
+    "path": "/stRsvrR/update",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "rz": 101, "inq": 11 },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-delete-missing",
+    "page": "/sl323/strsvr",
+    "action": "确认水库水情删除接口缺失",
+    "method": "POST",
+    "path": "/stRsvrR/delete",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-export-missing",
+    "page": "/sl323/strsvr",
+    "action": "确认水库水情导出接口缺失",
+    "method": "POST",
+    "path": "/stRsvrR/exportData",
+    "body": { "stcd": "A" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "soil-query-blocked",
+    "page": "/sl323/stsoil",
+    "action": "查询土壤墒情（缺表阻塞）",
+    "path": "/sl/stSoilR/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-create-missing",
+    "page": "/sl323/stsoil",
+    "action": "确认土壤墒情新增接口缺失",
+    "method": "POST",
+    "path": "/stsoil/save",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "vtavslm": 20, "srlslm": 15, "slm10": 18, "slm20": 19, "slm30": 20, "slm40": 21, "slm60": 22, "slm80": 23, "slm100": 24, "crpty": "小麦", "crpgrwprd": "苗期", "hitrsn": 0, "slmmmt": 1 },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "soil-update-missing",
+    "page": "/sl323/stsoil",
+    "action": "确认土壤墒情修改接口缺失",
+    "method": "POST",
+    "path": "/stsoil/update",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00", "vtavslm": 21 },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "soil-delete-missing",
+    "page": "/sl323/stsoil",
+    "action": "确认土壤墒情删除接口缺失",
+    "method": "POST",
+    "path": "/stsoil/delete",
+    "body": { "stcd": "A", "tm": "2026-11-30 08:00:00" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "soil-export-missing",
+    "page": "/sl323/stsoil",
+    "action": "确认土壤墒情导出接口缺失",
+    "method": "POST",
+    "path": "/stsoil/exportData",
+    "body": { "stcd": "A" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "day-evaporation-query-blocked",
+    "page": "/sl323/stdayev",
+    "action": "查询日蒸发（缺表阻塞）",
+    "path": "/stdayev/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "day-evaporation-create-blocked",
+    "page": "/sl323/stdayev",
+    "action": "新增日蒸发（缺表阻塞）",
+    "method": "POST",
+    "path": "/stdayev/save",
+    "body": { "stcd": "A", "tm": "2026-11-30", "eptp": "E601", "dye": 5.2 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "day-evaporation-update-blocked",
+    "page": "/sl323/stdayev",
+    "action": "修改日蒸发（缺表阻塞）",
+    "method": "POST",
+    "path": "/stdayev/update",
+    "body": { "stcd": "A", "tm": "2026-11-30", "eptp": "E601", "dye": 6.2 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "day-evaporation-delete-blocked",
+    "page": "/sl323/stdayev",
+    "action": "删除日蒸发（缺表阻塞）",
+    "method": "POST",
+    "path": "/stdayev/delete",
+    "body": { "stcd": "A", "tm": "2026-11-30" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "day-evaporation-export-blocked",
+    "page": "/sl323/stdayev",
+    "action": "导出日蒸发（缺表阻塞）",
+    "method": "POST",
+    "path": "/stdayev/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "evaporation-stat-query-blocked",
+    "page": "/sl323/stestat",
+    "action": "查询蒸发统计（缺表阻塞）",
+    "path": "/stestat/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "evaporation-stat-create-blocked",
+    "page": "/sl323/stestat",
+    "action": "新增蒸发统计（缺表阻塞）",
+    "method": "POST",
+    "path": "/stestat/save",
+    "body": { "stcd": "A", "idtm": "2026-11-30", "sttdrcd": "1", "acce": 5.2 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "evaporation-stat-update-blocked",
+    "page": "/sl323/stestat",
+    "action": "修改蒸发统计（缺表阻塞）",
+    "method": "POST",
+    "path": "/stestat/update",
+    "body": { "stcd": "A", "idtm": "2026-11-30", "sttdrcd": "1", "acce": 6.2 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "evaporation-stat-delete-blocked",
+    "page": "/sl323/stestat",
+    "action": "删除蒸发统计（缺表阻塞）",
+    "method": "POST",
+    "path": "/stestat/delete",
+    "body": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "evaporation-stat-export-blocked",
+    "page": "/sl323/stestat",
+    "action": "导出蒸发统计（缺表阻塞）",
+    "method": "POST",
+    "path": "/stestat/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-character-query-blocked",
+    "page": "/datamng/stsoilch",
+    "action": "查询土壤特征值（缺表阻塞）",
+    "path": "/stsoilch/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-character-create-blocked",
+    "page": "/datamng/stsoilch",
+    "action": "新增土壤特征值（缺表阻塞）",
+    "method": "POST",
+    "path": "/stsoilch/save",
+    "body": { "stcd": "A", "sltp": "壤土", "sltx": "团粒", "sfbr": 1.2, "sspg": 1.3, "dsd": 1.1, "spor": 40, "shwc": 25, "fdcp": 30, "wlcp": 15, "comments": "AUDIT" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-character-update-blocked",
+    "page": "/datamng/stsoilch",
+    "action": "修改土壤特征值（缺表阻塞）",
+    "method": "POST",
+    "path": "/stsoilch/update",
+    "body": { "stcd": "A", "sltp": "黏土", "comments": "AUDIT_UPDATE" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-character-delete-blocked",
+    "page": "/datamng/stsoilch",
+    "action": "删除土壤特征值（缺表阻塞）",
+    "method": "POST",
+    "path": "/stsoilch/delete",
+    "body": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "soil-character-export-case-mismatch",
+    "page": "/datamng/stsoilch",
+    "action": "确认前端大写导出路由缺失",
+    "method": "POST",
+    "path": "/Stsoilch/exportData",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "river-flood-query-blocked",
+    "page": "/datamng/strvfcch",
+    "action": "查询河道防洪指标（缺表阻塞）",
+    "method": "POST",
+    "path": "/sl/stRvfcchB/list",
+    "body": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "river-flood-create-blocked",
+    "page": "/datamng/strvfcch",
+    "action": "新增河道防洪指标（缺表阻塞）",
+    "method": "POST",
+    "path": "/sl/stRvfcchB/save",
+    "body": { "stcd": "A", "wrz": 100, "wrq": 10, "grz": 101, "grq": 11, "ptnq": 12 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "river-flood-update-blocked",
+    "page": "/datamng/strvfcch",
+    "action": "修改河道防洪指标（缺表阻塞）",
+    "method": "POST",
+    "path": "/sl/stRvfcchB/update/A",
+    "body": { "stcd": "A", "wrz": 102, "wrq": 12 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "river-flood-delete-route-blocked",
+    "page": "/datamng/strvfcch",
+    "action": "删除河道防洪指标（路由参数阻塞）",
+    "method": "POST",
+    "path": "/sl/stRvfcchB/delete/A",
+    "query": { "stcd": "A" },
+    "body": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "river-flood-export-missing",
+    "page": "/datamng/strvfcch",
+    "action": "确认河道防洪指标导出接口缺失",
+    "method": "POST",
+    "path": "/sl/stRvfcchB/exportData",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-flood-query-blocked",
+    "page": "/datamng/strsvrfcch",
+    "action": "查询库站防洪指标（缺表阻塞）",
+    "path": "/sl/stRsvrfcchB/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "reservoir-flood-create-missing",
+    "page": "/datamng/strsvrfcch",
+    "action": "确认库站防洪指标新增接口缺失",
+    "method": "POST",
+    "path": "/sl/stRsvrfcchB/save",
+    "body": { "stcd": "A" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "reservoir-flood-export-missing",
+    "page": "/datamng/strsvrfcch",
+    "action": "确认库站防洪指标导出接口缺失",
+    "method": "POST",
+    "path": "/sl/stRsvrfcchB/exportData",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "flood-limit-query-blocked",
+    "page": "/datamng/strsvrfsrb",
+    "action": "查询汛限水位（缺表阻塞）",
+    "path": "/sl/stRsvrfsrB/list",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "flood-limit-create-missing",
+    "page": "/datamng/strsvrfsrb",
+    "action": "确认汛限水位新增接口缺失",
+    "method": "POST",
+    "path": "/sl/stRsvrfsrB/save",
+    "body": { "stcd": "A" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "flood-limit-export-missing",
+    "page": "/datamng/strsvrfsrb",
+    "action": "确认汛限水位导出接口缺失",
+    "method": "POST",
+    "path": "/sl/stRsvrfsrB/exportData",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "island-query-blocked",
+    "page": "/datamng/hexinzhou",
+    "action": "查询河心洲岛（缺表阻塞）",
+    "path": "/ssHexinzhouislandInfo/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "island-create-blocked",
+    "page": "/datamng/hexinzhou",
+    "action": "新增河心洲岛（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssHexinzhouislandInfo/save",
+    "body": { "id": "AUDIT_ISLAND", "name": "审计洲岛", "address": "审计地址", "contactUser": "审计人", "contactNumber": "13900000000", "lgtd": 114, "lttd": 30, "area": 10, "population": 100, "prepareTransfer": 90, "immediatelyTransfer": 80, "roadType": "公路", "addvcd": "420100", "addvnm": "演示区" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "island-update-blocked",
+    "page": "/datamng/hexinzhou",
+    "action": "修改河心洲岛（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssHexinzhouislandInfo/update",
+    "body": { "id": "AUDIT_ISLAND", "name": "审计洲岛已修改" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "island-delete-blocked",
+    "page": "/datamng/hexinzhou",
+    "action": "删除河心洲岛（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssHexinzhouislandInfo/delete",
+    "body": { "id": "AUDIT_ISLAND" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "island-export-blocked",
+    "page": "/datamng/hexinzhou",
+    "action": "导出河心洲岛（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssHexinzhouislandInfo/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "spare-parts-query-blocked",
+    "page": "/datamng/sparepartsInfo",
+    "action": "查询备品备件（缺表阻塞）",
+    "path": "/ssSparePartsInfo/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "spare-parts-create-blocked",
+    "page": "/datamng/sparepartsInfo",
+    "action": "新增备品备件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssSparePartsInfo/insert",
+    "body": { "name": "审计备件", "type": "水泵", "num": 2, "unit": "台", "status": 1, "comments": "AUDIT" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "spare-parts-update-blocked",
+    "page": "/datamng/sparepartsInfo",
+    "action": "修改备品备件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssSparePartsInfo/update",
+    "body": { "id": "AUDIT_PART", "name": "审计备件已修改", "num": 3 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "spare-parts-delete-blocked",
+    "page": "/datamng/sparepartsInfo",
+    "action": "删除备品备件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssSparePartsInfo/delete",
+    "body": { "id": "AUDIT_PART" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "spare-parts-export-blocked",
+    "page": "/datamng/sparepartsInfo",
+    "action": "导出备品备件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssSparePartsInfo/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "danger-query-blocked",
+    "page": "/floods/dangerArea",
+    "action": "查询危险区（缺表阻塞）",
+    "path": "/SsDangerAreaInfo/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "danger-create-blocked",
+    "page": "/floods/dangerArea",
+    "action": "新增危险区（缺表阻塞）",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/save",
+    "body": { "addvcd": "420100", "addvnm": "演示区", "ditchCode": "AUDIT_DITCH", "ditchName": "审计沟", "dangerAreaName": "审计危险区", "riskLevel": 1, "households": 10, "people": 30, "lgtd": 114, "lttd": 30, "rainfall1h": 20, "rainfall3h": 30, "rainfall6h": 40, "rainfall12h": 50, "rainfall24h": 60 },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "danger-update-blocked",
+    "page": "/floods/dangerArea",
+    "action": "修改危险区（缺表阻塞）",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/updateById",
+    "body": { "id": "AUDIT_DANGER", "dangerAreaName": "审计危险区已修改" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "danger-delete-blocked",
+    "page": "/floods/dangerArea",
+    "action": "删除危险区（缺表阻塞）",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/delete",
+    "body": { "id": "AUDIT_DANGER" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "danger-export-blocked",
+    "page": "/floods/dangerArea",
+    "action": "导出危险区（缺表阻塞）",
+    "method": "POST",
+    "path": "/SsDangerAreaInfo/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "emergency-query-blocked",
+    "page": "/floods/emergencyPlan",
+    "action": "查询应急预案（缺表阻塞）",
+    "path": "/emergencyplan/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "emergency-create-blocked",
+    "page": "/floods/emergencyPlan",
+    "action": "新增应急预案（缺表阻塞）",
+    "method": "POST",
+    "path": "/emergencyplan/insert",
+    "body": { "stnm": "A站", "area": "演示区", "addvcd": "420100", "issueDate": "2026-11-30", "emergencyPlanUrl": "/home/files/emergencyPlan/audit.pdf" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "emergency-update-blocked",
+    "page": "/floods/emergencyPlan",
+    "action": "修改应急预案（缺表阻塞）",
+    "method": "POST",
+    "path": "/emergencyplan/updateById",
+    "body": { "id": "AUDIT_PLAN", "stnm": "A站", "area": "演示区", "addvcd": "420100" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "emergency-delete-blocked",
+    "page": "/floods/emergencyPlan",
+    "action": "删除应急预案（缺表阻塞）",
+    "method": "POST",
+    "path": "/emergencyplan/delete",
+    "body": { "id": "AUDIT_PLAN" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "station-file-query-blocked",
+    "page": "/datamng/stationFile",
+    "action": "查询测站附件（缺表阻塞）",
+    "path": "/ss/stcdFiles/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "station-file-create-blocked",
+    "page": "/datamng/stationFile",
+    "action": "新增测站附件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/stcdFiles/insert",
+    "body": { "stcd": "A", "filePath": "/home/files/audit.pdf" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "station-file-update-blocked",
+    "page": "/datamng/stationFile",
+    "action": "修改测站附件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/stcdFiles/update",
+    "body": { "id": "AUDIT_FILE", "stcd": "A", "filePath": "/home/files/audit-updated.pdf" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "station-file-delete-blocked",
+    "page": "/datamng/stationFile",
+    "action": "删除测站附件（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/stcdFiles/deleteMultiple",
+    "body": ["AUDIT_FILE"],
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "reservoir-config-get-blocked",
+    "page": "/datamng/reservoir",
+    "action": "查询水库扩展配置（缺表阻塞）",
+    "path": "/ss/reservoir/getOne",
+    "query": { "stcd": "A" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "reservoir-config-delete-blocked",
+    "page": "/datamng/reservoir",
+    "action": "删除水库扩展配置（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/reservoir/deleteMultiple",
+    "body": ["A"],
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "reservoir-config-export-blocked",
+    "page": "/datamng/reservoir",
+    "action": "导出水库扩展配置（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/reservoir/exportData",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "duty-query-blocked",
+    "page": "/floods/dutyUser",
+    "action": "查询值班人员（缺表阻塞）",
+    "path": "/ssdutyuser/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "duty-create-blocked",
+    "page": "/floods/dutyUser",
+    "action": "新增值班人员（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssdutyuser/insert",
+    "body": { "fullName": "审计值班员", "tel": "13900000000", "dutyDate": "2026-11-30", "type": "白班", "shift": "08:00-16:00", "remark": "AUDIT" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "duty-update-blocked",
+    "page": "/floods/dutyUser",
+    "action": "修改值班人员（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssdutyuser/updateById",
+    "body": { "id": "1", "fullName": "审计值班员已修改" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "duty-batch-delete-blocked",
+    "page": "/floods/dutyUser",
+    "action": "批量删除值班人员（缺表阻塞）",
+    "method": "POST",
+    "path": "/ssdutyuser/deleteMultiple",
+    "body": ["1"],
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "duty-copy-missing",
+    "page": "/floods/dutyUser",
+    "action": "确认值班复制接口缺失",
+    "method": "POST",
+    "path": "/ssdutyuser/copyDay",
+    "body": { "fromDate": "2026-11-29", "toDate": "2026-11-30" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "duty-clear-missing",
+    "page": "/floods/dutyUser",
+    "action": "确认值班清空接口缺失",
+    "method": "POST",
+    "path": "/ssdutyuser/clearDay",
+    "body": { "dutyDate": "2026-11-30" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "duty-swap-missing",
+    "page": "/floods/dutyUser",
+    "action": "确认值班换班接口缺失",
+    "method": "POST",
+    "path": "/ssdutyuser/swap",
+    "body": { "fromId": 1, "toId": 2, "reason": "AUDIT", "operator": "admin" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "rule-query-blocked",
+    "page": "/datamng/inferFlowConfig",
+    "action": "查询流量规则（缺表阻塞）",
+    "path": "/ss/ruleAct/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rule-create-blocked",
+    "page": "/datamng/inferFlowConfig",
+    "action": "新增流量规则（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/ruleAct/save",
+    "body": { "stnm": "A站", "stcd": "A", "type": "flow", "opt": "add", "pid": "0" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rule-update-blocked",
+    "page": "/datamng/inferFlowConfig",
+    "action": "修改流量规则（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/ruleAct/update",
+    "body": { "id": "AUDIT_RULE", "stnm": "A站", "stcd": "A", "type": "flow", "opt": "add", "pid": "0" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "rule-delete-blocked",
+    "page": "/datamng/inferFlowConfig",
+    "action": "删除流量规则（缺表阻塞）",
+    "method": "POST",
+    "path": "/ss/ruleAct/delete",
+    "body": { "id": "AUDIT_RULE" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "legacy-rule-query-missing",
+    "page": "/datamng/slRule",
+    "action": "确认旧规则查询接口缺失",
+    "path": "/ssRule/list",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "data-reception-query-blocked",
+    "page": "/datamng/ssDataReceptionExp",
+    "action": "查询数据接收实验（缺表阻塞）",
+    "path": "/ssDataReceptionExp/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "flood-duty-legacy-query-missing",
+    "page": "/floods/floodDutyUser",
+    "action": "确认旧版防汛值班人员查询接口缺失",
+    "path": "/ssFloodDutyUser/list",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "flood-duty-legacy-create-missing",
+    "page": "/floods/floodDutyUser",
+    "action": "确认旧版防汛值班人员新增接口缺失",
+    "method": "POST",
+    "path": "/ssFloodDutyUser/insert",
+    "body": { "fullName": "审计防汛员", "tel": "13900000000", "areaAddvcd": "420100", "townAddvcd": "420101", "villageAddvcd": "42010101", "naturalVillageAddvcd": "4201010101", "job": "巡查", "unit": "审计单位", "inside": 1 },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "user-client-update-missing",
+    "page": "/sys/userClient",
+    "action": "确认用户客户端修改接口缺失",
+    "method": "POST",
+    "path": "/sysRolesClients/updateById",
+    "body": { "id": "AUDIT_CLIENT", "roleId": "role_viewer", "clientId": "AUDIT_CLIENT" },
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "menu-tree-delete-missing",
+    "page": "/sys/menu",
+    "action": "确认菜单树删除路由缺失",
+    "method": "DELETE",
+    "path": "/sysMenu/treeList/AUDIT_MENU",
+    "classification": "接口缺失",
+    "expect": { "status": 404 }
+  },
+  {
+    "id": "menu-tree-create-missing",
+    "page": "/sys/menu",
+    "action": "确认菜单树新增请求方法不支持",
+    "method": "POST",
+    "path": "/sysMenu/treeList",
+    "body": { "name": "AUDIT_MENU" },
+    "classification": "接口缺失",
+    "expect": { "status": 200, "business": 405 }
+  }
+]

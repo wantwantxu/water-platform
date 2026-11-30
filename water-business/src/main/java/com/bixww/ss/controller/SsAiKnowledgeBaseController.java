@@ -3,7 +3,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.model.SsAiKnowledgeBase;
 import com.bixww.ss.query.SsAiQuery;
 import com.bixww.ss.service.SsAiKnowledgeBaseService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

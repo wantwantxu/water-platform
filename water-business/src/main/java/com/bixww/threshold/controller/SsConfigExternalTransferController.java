@@ -3,7 +3,7 @@ package com.bixww.threshold.controller;
 import com.bixww.threshold.model.SsConfigExternalTransfer;
 import com.bixww.threshold.service.SsConfigExternalTransferService;
 import com.bixww.duty.query.ExternalTransferConfigQuery;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;

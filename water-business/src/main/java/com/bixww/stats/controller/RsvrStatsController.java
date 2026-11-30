@@ -3,7 +3,7 @@ package com.bixww.stats.controller;
 import com.bixww.sl.dto.StRsvrRDto;
 import com.bixww.sl.query.RsvrQueryParam;
 import com.bixww.stats.service.RsvrStatsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

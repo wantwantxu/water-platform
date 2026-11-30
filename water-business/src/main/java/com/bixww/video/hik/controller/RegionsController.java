@@ -5,7 +5,7 @@ import com.bixww.video.hik.query.CamerasPreviewQuery;
 import com.bixww.video.hik.query.RegionIndexCodeQuery;
 import com.bixww.video.hik.query.SubRegionsQuery;
 import com.bixww.video.hik.service.RegionsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

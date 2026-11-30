@@ -2,7 +2,7 @@ package com.bixww.sl.dao;
 
 import com.bixww.sl.dto.MixedWaterLevelDto;
 import com.bixww.sl.query.WaterQuery;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -13,6 +13,6 @@ import java.util.List;
  */
 public interface WaterDao {
 
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<MixedWaterLevelDto> listLatest(@Param("query") WaterQuery query);
 }

@@ -56,12 +56,13 @@ public class StPptnRServiceImpl implements StPptnRService {
         );
 
         String key = buildStationTimeSeriesKey(normalized);
-        return hotCacheService.getOrLoad(
+        List<StationRainDto> result = hotCacheService.getOrLoad(
             NS_RAIN_LATEST_INSTANT,
             key,
             new TypeReference<List<StationRainDto>>() {},
             () -> stPptnRDao.listLatestInstantRain(normalized)
         );
+        return result == null ? Collections.emptyList() : result;
     }
 
     @Override
@@ -98,12 +99,13 @@ public class StPptnRServiceImpl implements StPptnRService {
         );
 
         String key = buildStationTimeSeriesKey(normalized);
-        return hotCacheService.getOrLoad(
+        List<StPptnRDto> result = hotCacheService.getOrLoad(
             NS_RAIN_LATEST,
             key,
             new TypeReference<List<StPptnRDto>>() {},
             () -> stPptnRDao.listLatestRainByStation(normalized)
         );
+        return result == null ? Collections.emptyList() : result;
     }
 
     @Override
@@ -228,7 +230,8 @@ public class StPptnRServiceImpl implements StPptnRService {
 
     private String buildStationTimeSeriesKey(StationTimeSeriesQuery query) {
         String raw = new StringBuilder(128)
-                .append("stcd=").append(HotKeyUtils.sortedJoin(query.getStcdList()))
+                .append("scope=").append(HotKeyUtils.dataScope())
+                .append("|stcd=").append(HotKeyUtils.sortedJoin(query.getStcdList()))
                 .append("|sttp=").append(HotKeyUtils.sortedJoin(query.getSttpList()))
                 .append("|start=").append(HotKeyUtils.val(query.getStartDate()))
                 .append("|end=").append(HotKeyUtils.val(query.getEndDate()))

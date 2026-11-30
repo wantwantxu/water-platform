@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-11-30T09:47:13.112Z",
+  "checks": [
+    {
+      "name": "admin login",
+      "status": 200,
+      "code": 200,
+      "tokenReceived": true
+    },
+    {
+      "name": "admin auth echo",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    },
+    {
+      "name": "admin sys user info",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    },
+    {
+      "name": "admin sys user list",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    },
+    {
+      "name": "viewer login",
+      "status": 200,
+      "code": 200,
+      "tokenReceived": true
+    },
+    {
+      "name": "viewer sys user info",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    },
+    {
+      "name": "viewer forbidden sys user list",
+      "status": 403,
+      "code": 403,
+      "message": "Access is denied"
+    },
+    {
+      "name": "admin logout",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    },
+    {
+      "name": "viewer logout",
+      "status": 200,
+      "code": 200,
+      "message": "成功"
+    }
+  ],
+  "success": true
+}

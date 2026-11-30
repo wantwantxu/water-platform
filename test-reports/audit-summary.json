@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-11-27",
+  "review": {
+    "skill": "open-code-review-delegate",
+    "cli": "open-code-review v1.14.4 (d4f568f7)",
+    "mode": "delegate",
+    "workspace": {
+      "total_files": 472,
+      "reviewable_count": 370,
+      "excluded_count": 102,
+      "total_insertions": 80255,
+      "total_deletions": 798,
+      "preview": "test-reports/ocr-workspace-preview-final.json",
+      "exclude_patterns": [
+        "test-reports/**",
+        "scripts/**",
+        "**/target/**"
+      ]
+    },
+    "history": {
+      "first_pass_files": 308,
+      "first_pass_reviewed": 308,
+      "previous_final_recheck_findings": 86,
+      "previous_final_recheck_completed": 86,
+      "current_full_pass_reviewed_before_interruption": 61,
+      "current_full_pass_group_5": "61/61 reviewed",
+      "current_full_pass_groups_interrupted": 5,
+      "interruption_reason": "inference.remoteChat.stream failed (403): Billing daily count exceeded",
+      "latest_delta_rule_groups": 5,
+      "latest_delta_files_manually_reviewed": 31,
+      "latest_delta_rules": "test-reports/ocr-final-delta-rules.json"
+    },
+    "coverage_statement": "The complete 370-file workspace pass was not completed because five delegated review groups were interrupted by provider quota. No interrupted file is represented as reviewed."
+  },
+  "build": {
+    "command": "mvn clean test",
+    "jdk": "17.0.18",
+    "java_release": 8,
+    "final_log": "test-reports/maven-java8-clean-test-final.log",
+    "final_result": "failed due to a transient full-suite class-loading incident; not used as the final passing result",
+    "retest_command": "mvn test",
+    "retest_log": "test-reports/maven-full-retest-final.log",
+    "retest_result": "BUILD SUCCESS",
+    "targeted_retest_log": "test-reports/maven-targeted-retest.log",
+    "targeted_retest_tests": 26,
+    "targeted_retest_failures": 0,
+    "targeted_retest_errors": 0
+  },
+  "junit_suites": [
+    {"module":"water-auth","class":"com.bixww.auth.basic.BasicTokenLifecycleTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-auth","class":"com.bixww.auth.basic.component.DynamicSecurityMetadataSourceTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.ArticleAttachmentLinkTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.MessageConfigUpdateIntegrationTest","tests":3,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.MsgReplyValidationTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.RiverCacheKeyCollisionTest","tests":1,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.RiverOrderSqlInjectionIntegrationTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.RsvrCacheKeyCollisionTest","tests":1,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.RuleTreeUpdateTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.SsGridsetUploadTraversalTest","tests":1,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.SsMessageMailDeleteTest","tests":3,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.SsMessagePersonBatchTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.SsTagEndpointIntegrationTest","tests":8,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.SysUserDefectReproductionTest","tests":4,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.WxAccountSecurityTest","tests":3,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.audit.WxUserStationsQueryTest","tests":1,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.auth.basic.BasicRbacAbacIntegrationTest","tests":3,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.auth.oauth.config.MergedModulesCompatibilityTest","tests":3,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.platform.config.PlatformSchedulingConfigTest","tests":2,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.platform.scheduler.DailyStatsScheduleServiceTest","tests":1,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.platform.scheduler.SchedulerConditionsTest","tests":5,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.secure.abac.AbacPolicyEnforcementTest","tests":8,"failures":0,"errors":0,"skipped":0},
+    {"module":"water-business","class":"com.bixww.sl.service.CurveDataScopeServiceTest","tests":4,"failures":0,"errors":0,"skipped":0}
+  ],
+  "junit_totals": {
+    "tests": 65,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "junit_by_module": {
+    "water-auth": {"tests":4,"failures":0,"errors":0,"skipped":0},
+    "water-business": {"tests":61,"failures":0,"errors":0,"skipped":0}
+  },
+  "datax": {
+    "command": "bash test-reports/run-datax-audit.sh",
+    "log": "test-reports/datax-audit.log",
+    "scenarios": 3,
+    "passed": 3,
+    "results": [
+      "missing environment variables fail closed",
+      "success generates three valid jobs, preserves special-character passwords, advances state",
+      "failed job returns nonzero and does not advance state"
+    ]
+  },
+  "dependency_changes": {
+    "existing_versions_changed": false,
+    "added_test_scope": [
+      "org.springframework.security:spring-security-test",
+      "com.h2database:h2"
+    ],
+    "added_compile_scope": [
+      "io.minio:minio:7.1.4"
+    ],
+    "approval_status": "MinIO is required by pre-existing merged MinioConfig/MinioUtils source, but the compile-scope addition still requires explicit owner approval under the no-new-dependency constraint."
+  },
+  "unfixed_manual_confirmation": [
+    "SsDangerAreaInfoDao.xml warning-threshold time windows overlap and use MAX; business intent must be confirmed.",
+    "SsDangerareaWarnDao.xml only updates existing rows and skips null values; insert/clear semantics must be confirmed.",
+    "Multi-account WeChat Cookie appid membership behavior must be confirmed.",
+    "RBAC roles for newly merged weather, video and WeChat management endpoints must be assigned by the owner.",
+    "ss_wechat.sql uses PostgreSQL syntax while the default dev profile uses SQL Server; target database must be confirmed.",
+    "Real Java 8 JVM and GeoTools 32.3 runtime compatibility still require deployment-environment verification.",
+    "MQTT device-password handling must be confirmed with the device protocol owner.",
+    "Article list N+1 query behavior remains unchanged.",
+    "SsSparePartsInfoServiceImpl scans the full table for each paginated import and remains a performance risk.",
+    "SsHexinzhouislandInfoServiceImpl performs one mapper.list call per Excel row and remains an N+1 performance risk.",
+    "SsHexinzhouislandInfoServiceImpl result map lacks successCount; response structure was preserved as required.",
+    "WxUserStationsServiceImpl subscribe is check-then-insert and the table has no (user_id, stcd) unique constraint; schema change was not made.",
+    "DataX deployment must provide DATAX_HOME, SQLSERVER_JDBC_URL, SQLSERVER_USERNAME, SQLSERVER_PASSWORD, POSTGRESQL_JDBC_URL, POSTGRESQL_USERNAME and POSTGRESQL_PASSWORD.",
+    "Complete 370-file OCR workspace coverage remains incomplete because five delegated groups were interrupted by provider quota."
+  ]
+}

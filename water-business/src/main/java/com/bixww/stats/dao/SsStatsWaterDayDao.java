@@ -1,7 +1,7 @@
 package com.bixww.stats.dao;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.stats.model.SsStatsWaterDay;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

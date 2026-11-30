@@ -2,7 +2,7 @@ package com.bixww.forecast.objects.controller;
 
 import com.bixww.forecast.objects.model.SsFcstObjectsBoundary;
 import com.bixww.forecast.objects.service.SsFcstObjectsBoundaryService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

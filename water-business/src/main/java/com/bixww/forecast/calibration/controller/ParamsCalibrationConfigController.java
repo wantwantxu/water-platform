@@ -4,7 +4,7 @@ import com.bixww.forecast.calibration.dto.ParamsCalibrationConfigDTO;
 import com.bixww.forecast.calibration.service.CalibrationRunService;
 import com.bixww.forecast.calibration.service.SsFcstParamsCalibrationConfigService;
 import com.bixww.forecast.objects.dto.FcstRunRequest;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

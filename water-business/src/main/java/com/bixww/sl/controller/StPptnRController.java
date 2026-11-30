@@ -1,19 +1,25 @@
 package com.bixww.sl.controller;
 
+import com.bixww.sl.dto.CumulativeRainStationDto;
 import com.bixww.sl.dto.DailyRainRangeResultDto;
 import com.bixww.sl.dto.StPptnRDto;
+import com.bixww.sl.query.CumulativeRainQuery;
 import com.bixww.sl.query.DailyRainRangeQuery;
 import com.bixww.sl.query.RainfallDataQuery;
 import com.bixww.sl.query.StationTimeSeriesQuery;
 import com.bixww.sl.query.TopRainStationQuery;
 import com.bixww.sl.service.StPptnRService;
+import com.bixww.sl.util.StationAccessGuard;
 import com.bixww.stats.dto.StationRainDto;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/sl/stPptnR")
@@ -59,7 +65,9 @@ public class StPptnRController {
     /** 批量新增降雨记录 */
     @PostMapping("/insertBatch")
     @ApiOperation("批量新增降雨记录")
+    @PreAuthorize("hasAnyRole('role_admin', 'role_operator')")
     public CommonResult<Integer> insertBatch(@RequestBody List<StPptnRDto> list) {
+        StationAccessGuard.checkStations(list.stream().map(StPptnRDto::getStcd).collect(Collectors.toList()));
         int count = rainService.saveBatchRain(list);
         return CommonResult.success(count);
     }
@@ -70,6 +78,13 @@ public class StPptnRController {
     public CommonResult<List<StPptnRDto>> getLatestRain(StationTimeSeriesQuery query) {
         return CommonResult.success(rainService.getLatestRain(query));
     }
+
+    @GetMapping("/getCumulativeRainByHours")
+    @ApiOperation("查询各站指定小时窗口累计雨量")
+    public CommonResult<List<CumulativeRainStationDto>> getCumulativeRainByHours(CumulativeRainQuery query) {
+        return CommonResult.success(rainService.getCumulativeRainByHours(query));
+    }
+
     /** 雨量排行 TOP N（hydrolink 首页雨情面板） */
     @GetMapping("/listTopRainStation")
     @ApiOperation("时段内雨量最大站点排行")
@@ -101,21 +116,28 @@ public class StPptnRController {
     /** 新增单条降雨记录 */
     @PostMapping
     @ApiOperation("新增单条降雨记录")
+    @PreAuthorize("hasAnyRole('role_admin', 'role_operator')")
     public CommonResult<Integer> insertRain(@RequestBody StPptnRDto dto) {
+        StationAccessGuard.checkStations(Collections.singletonList(dto.getStcd()));
         return CommonResult.success(rainService.insertRain(dto));
     }
 
     /** 删除降雨记录 */
     @DeleteMapping
     @ApiOperation("删除降雨记录")
+    @PreAuthorize("hasAnyRole('role_admin', 'role_operator')")
     public CommonResult<Integer> deleteRain(StationTimeSeriesQuery query) {
+        StationAccessGuard.checkStations(query.getStcdList() != null && !query.getStcdList().isEmpty()
+                ? query.getStcdList() : Collections.singletonList(query.getStcd()));
         return CommonResult.success(rainService.deleteRain(query));
     }
 
     /** 更新降雨记录 */
     @PutMapping
     @ApiOperation("更新降雨记录")
+    @PreAuthorize("hasAnyRole('role_admin', 'role_operator')")
     public CommonResult<Integer> updateRain(@RequestBody StPptnRDto dto) {
+        StationAccessGuard.checkStations(Collections.singletonList(dto.getStcd()));
         return CommonResult.success(rainService.updateRain(dto));
     }
 

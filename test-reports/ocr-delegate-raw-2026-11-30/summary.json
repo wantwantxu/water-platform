@@ -1,0 +1,110 @@
+[
+  {
+    "batch_id": 1,
+    "file_count": 1,
+    "modified": 0,
+    "added": 1,
+    "changed_lines": 19483,
+    "diff_lines": 13679,
+    "bundle_lines": 19486
+  },
+  {
+    "batch_id": 2,
+    "file_count": 1,
+    "modified": 0,
+    "added": 1,
+    "changed_lines": 18947,
+    "diff_lines": 13679,
+    "bundle_lines": 18950
+  },
+  {
+    "batch_id": 3,
+    "file_count": 62,
+    "modified": 17,
+    "added": 45,
+    "changed_lines": 8698,
+    "diff_lines": 297,
+    "bundle_lines": 8814
+  },
+  {
+    "batch_id": 4,
+    "file_count": 69,
+    "modified": 22,
+    "added": 47,
+    "changed_lines": 8373,
+    "diff_lines": 603,
+    "bundle_lines": 8279
+  },
+  {
+    "batch_id": 5,
+    "file_count": 72,
+    "modified": 20,
+    "added": 52,
+    "changed_lines": 8223,
+    "diff_lines": 336,
+    "bundle_lines": 8334
+  },
+  {
+    "batch_id": 6,
+    "file_count": 72,
+    "modified": 24,
+    "added": 48,
+    "changed_lines": 8222,
+    "diff_lines": 765,
+    "bundle_lines": 8096
+  },
+  {
+    "batch_id": 7,
+    "file_count": 72,
+    "modified": 16,
+    "added": 56,
+    "changed_lines": 8198,
+    "diff_lines": 283,
+    "bundle_lines": 8344
+  },
+  {
+    "batch_id": 8,
+    "file_count": 73,
+    "modified": 21,
+    "added": 52,
+    "changed_lines": 8172,
+    "diff_lines": 506,
+    "bundle_lines": 8227
+  },
+  {
+    "batch_id": 9,
+    "file_count": 73,
+    "modified": 19,
+    "added": 54,
+    "changed_lines": 8172,
+    "diff_lines": 513,
+    "bundle_lines": 8198
+  },
+  {
+    "batch_id": 10,
+    "file_count": 73,
+    "modified": 16,
+    "added": 57,
+    "changed_lines": 8172,
+    "diff_lines": 210,
+    "bundle_lines": 8361
+  },
+  {
+    "batch_id": 11,
+    "file_count": 72,
+    "modified": 20,
+    "added": 52,
+    "changed_lines": 8171,
+    "diff_lines": 469,
+    "bundle_lines": 8242
+  },
+  {
+    "batch_id": 12,
+    "file_count": 73,
+    "modified": 21,
+    "added": 52,
+    "changed_lines": 8172,
+    "diff_lines": 431,
+    "bundle_lines": 8260
+  }
+]

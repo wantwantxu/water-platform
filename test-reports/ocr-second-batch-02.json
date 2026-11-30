@@ -1,0 +1,14 @@
+[
+  "water-business/src/main/resources/persistence/dao/sl/StSoilRDao.xml",
+  "water-business/src/main/java/com/bixww/ss/client/MQTTCilent.java",
+  "water-business/src/main/java/com/bixww/ss/client/OnMessageCallback.java",
+  "water-business/src/main/java/com/bixww/ss/mapper/SsStcdFilesMapper.java",
+  "water-business/src/main/java/com/bixww/ss/mapper/SsHuananLogMapper.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsRuleActServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageAudioServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageDingServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageWechatServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageConfigServiceImpl.java"
+]

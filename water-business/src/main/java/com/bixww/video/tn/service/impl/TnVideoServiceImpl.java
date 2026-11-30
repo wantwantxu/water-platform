@@ -6,7 +6,7 @@ import com.bixww.video.tn.service.TnVideoService;
 import com.bixww.video.tn.config.Api;
 import com.bixww.video.ys.config.ApiCode;
 import com.bixww.video.ys.utils.ApiResUtils;
-import com.bixww.xcommon.util.JsonUtils;
+import com.bixww.common.util.JsonUtils;
 import com.bixww.xcommon.util.StringUtils;
 import org.springframework.stereotype.Service;
 

@@ -19,6 +19,10 @@ spring:
       - classpath:notify-message.yml
   application:
     name: water-business
+  datasource:
+    dynamic:
+      primary: master
+      strict: true
   main:
     allow-bean-definition-overriding: true
   profiles:
@@ -52,6 +56,11 @@ mybatis-plus:
     - classpath*:persistence/mapper/**/*.xml
   type-aliases-package: com.bixww.syq.model
   type-handlers-package: com.bixww.xcommon.handler.LocalDateTimeTypeHandler
+
+# 源 datahub-admin 文件功能使用的顶层配置；与 platform.file 保持同一默认目录
+file:
+  download:
+    path: ${PLATFORM_DOWNLOAD_PATH:./data/download}
 
 # 项目自有配置；第三方框架或组件的配置仍保留在顶层
 platform:
@@ -117,6 +126,22 @@ platform:
       # 是否启用海康 Artemis 客户端；启用时需提供 host、key、secret
       enabled: false
 
+  # MQTT 音频设备配置；默认仅连接本地演示地址，生产环境通过环境变量注入
+  mqtt:
+    broker: ${MQTT_BROKER:tcp://127.0.0.1:1883}
+    pub-topic: ${MQTT_PUB_TOPIC:water-platform}
+    client-id: ${MQTT_CLIENT_ID:water-platform}
+    username: ${MQTT_USERNAME:}
+    password: ${MQTT_PASSWORD:}
+    device-host: ${MQTT_DEVICE_HOST:127.0.0.1}
+    device-port: ${MQTT_DEVICE_PORT:1883}
+    device-usr: ${MQTT_DEVICE_USR:}
+    device-pwd: ${MQTT_DEVICE_PWD:}
+    device-topic: ${MQTT_DEVICE_TOPIC:}
+    device-key: ${MQTT_DEVICE_KEY:}
+    device-sim-id: ${MQTT_DEVICE_SIM_ID:}
+    device-welcome: ${MQTT_DEVICE_WELCOME:}
+
   # 认证与授权配置
   auth:
     # ABAC 数据范围权限开关；启用后需要数据库权限策略和 Redis 支持
@@ -130,6 +155,8 @@ platform:
         - /actuator/**
         - /error
         - /v3/api-docs
+        - /websocket/**
+        - /auth/login
     # OAuth2 资源服务器额外放行的请求路径；内部接口由 @Inner 自动收集
     oauth2:
       # 资源服务器匿名访问路径配置
@@ -137,7 +164,7 @@ platform:
         # 除默认放行路径外额外增加的匿名访问路径
         urls: []
     # 鉴权模式：oauth2 使用资源服务器令牌内省，basic 使用项目 JWT
-    mode: oauth2
+    mode: basic
     # OAuth2 授权服务器配置，默认关闭，避免影响现有资源服务器安全链
     authorization-server:
       # 是否启用授权码、密码及令牌管理端点
@@ -145,17 +172,6 @@ platform:
       # 短信登录尚未接入验证码校验，保持关闭
       sms:
         enabled: false
-
-  # JWT 鉴权配置
-  jwt:
-    # JWT 所在的 HTTP 请求头
-    tokenHeader: Authorization
-    # JWT 加解密密钥，生产环境应通过环境变量或密钥管理服务注入
-    secret: ${JWT_SECRET:demo-jwt-secret-change-me}
-    # JWT 有效期，单位：秒；604800 表示 7 天
-    expiration: 604800
-    # JWT 请求头中令牌类型的前缀
-    tokenHead: Bearer
 
   # 旧版令牌配置，保留给现有鉴权模块使用
   token:
@@ -192,3 +208,14 @@ platform:
   upload:
     # 本地上传文件保存目录，需确保服务进程具有读写权限
     profile: ${PLATFORM_UPLOAD_PATH:./data/upload}
+
+# JWT 鉴权配置
+jwt:
+  # JWT 所在的 HTTP 请求头
+  tokenHeader: Authorization
+  # JWT 加解密密钥，生产环境应通过环境变量或密钥管理服务注入
+  secret: ${JWT_SECRET:demo-jwt-secret-change-me}
+  # JWT 有效期，单位：秒；604800 表示 7 天
+  expiration: 604800
+  # JWT 请求头中令牌类型的前缀
+  tokenHead: Bearer

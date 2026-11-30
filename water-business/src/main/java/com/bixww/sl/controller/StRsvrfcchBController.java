@@ -5,7 +5,7 @@ import com.bixww.sl.dto.StRsvrfcchBDto;
 import com.bixww.sl.model.StRsvrfcchB;
 import com.bixww.sl.query.StationTimeSeriesQuery;
 import com.bixww.sl.service.StRsvrfcchBService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -3,7 +3,7 @@ package com.bixww.sl.dao;
 import com.bixww.sl.dto.LatestRsvrDto;
 import com.bixww.sl.dto.StRsvrRDto;
 import com.bixww.sl.query.RsvrQueryParam;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDateTime;
@@ -19,7 +19,7 @@ public interface StRsvrRDao {
     void saveOrUpdateBatch(List<StRsvrRDto> list);
 
     // 最新水情列表（带站信息 + 特征值）
-    @DataScope
+    @DataScope(tableAlias = "s")
     List<LatestRsvrDto> getLatestByStation(RsvrQueryParam param);
 
     // 最新总蓄水量

@@ -3,7 +3,7 @@ package com.bixww.notify.sms4j.controller;
 import com.bixww.notify.api.v1.dto.NotifyResult;
 import com.bixww.notify.sendLog.vo.NotifySendLogQuery;
 import com.bixww.notify.sms4j.service.DingdingService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;

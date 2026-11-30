@@ -1,6 +1,6 @@
 package com.bixww.ss.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.ss.dto.SsBasinStationRainDto;
 import org.apache.ibatis.annotations.Param;
 

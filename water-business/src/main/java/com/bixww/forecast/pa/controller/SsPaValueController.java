@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bixww.forecast.pa.dto.SsPaValueDTO;
 import com.bixww.forecast.pa.query.SsPaValueQuery;
 import com.bixww.forecast.pa.service.SsPaValueService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

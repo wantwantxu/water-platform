@@ -6,7 +6,7 @@ import com.bixww.video.ys.config.ApiCode;
 import com.bixww.video.ys.dto.GetTokenDto;
 import com.bixww.video.ys.service.ConfigService;
 import com.bixww.video.ys.utils.ApiResUtils;
-import com.bixww.xcommon.util.JsonUtils;
+import com.bixww.common.util.JsonUtils;
 import com.bixww.xcommon.util.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.cache.annotation.Cacheable;

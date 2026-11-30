@@ -3,7 +3,7 @@ package com.bixww.stats.controller;
 import com.bixww.sl.dto.RiverStationAlertDto;
 import com.bixww.sl.query.RiverQueryParam;
 import com.bixww.stats.service.RiverStatsService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 

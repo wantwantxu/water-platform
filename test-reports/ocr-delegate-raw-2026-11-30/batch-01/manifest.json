@@ -1,0 +1,20 @@
+{
+  "batch_id": 1,
+  "repository": "D:/Work/Code/my/water-platform",
+  "mode": "workspace",
+  "preview_path": "D:\\Work\\Code\\my\\water-platform\\test-reports\\ocr-delegate-source-preview-2026-11-30-final.json",
+  "files": [
+    {
+      "path": "test-reports/endpoint-inventory.json",
+      "status": "added",
+      "insertions": 19483,
+      "deletions": 0
+    }
+  ],
+  "modified_paths": [],
+  "added_paths": [
+    "test-reports/endpoint-inventory.json"
+  ],
+  "tracked_diff": "C:\\Users\\11530\\AppData\\Local\\Temp\\ocr-delegate-batches-20261130-final\\batch-01\\tracked.diff",
+  "untracked_bundle": "C:\\Users\\11530\\AppData\\Local\\Temp\\ocr-delegate-batches-20261130-final\\batch-01\\untracked-bundle.txt"
+}

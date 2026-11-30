@@ -5,7 +5,7 @@ import com.bixww.video.ys.dto.VideoDeviceStcdDto;
 import com.bixww.video.ys.model.VideoDevice;
 import com.bixww.video.ys.query.VideoQuery;
 import com.bixww.video.ys.service.VideoDeviceService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -2,7 +2,7 @@ package com.bixww.sl.dao;
 
 import com.bixww.sl.dto.StRiverRDto;
 import com.bixww.sl.query.RiverQueryParam;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -17,7 +17,7 @@ public interface StRiverRDao {
      @DataScope
      List<StRiverRDto> listHistoricalData(RiverQueryParam param);
      // 多站最新水情
-     @DataScope
+     @DataScope(tableAlias = "s")
      List<StRiverRDto> listLatestWaterByStation(RiverQueryParam queryParam);
 
      // 批量插入或更新

@@ -4,7 +4,7 @@ import com.bixww.notify.notifyRule.dto.ConfigNotifyRuleAndRouteDTO;
 import com.bixww.notify.notifyRule.model.SsConfigNotifyRule;
 import com.bixww.notify.notifyRule.service.SsConfigNotifyRuleService;
 import com.bixww.notify.notifyRule.vo.ConfigNotifyRuleVO;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

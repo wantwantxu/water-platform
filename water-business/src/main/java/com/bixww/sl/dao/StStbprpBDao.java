@@ -1,7 +1,7 @@
 package com.bixww.sl.dao;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.sl.model.StStbprpB;
 import com.bixww.sl.query.StationQuery;
 import org.apache.ibatis.annotations.Param;
@@ -21,6 +21,9 @@ public interface StStbprpBDao extends BaseMapper<StStbprpB> {
 
     /** 批量新增测站 */
     int insertBatch(List<StStbprpB> list);
+
+    @DataScope
+    StStbprpB selectByStcd(@Param("stcd") String stcd);
 
     /** 根据站码删除测站 */
     int deleteByStcd(String stcd);

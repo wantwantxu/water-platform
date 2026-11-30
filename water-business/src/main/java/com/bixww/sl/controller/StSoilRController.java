@@ -3,7 +3,7 @@ package com.bixww.sl.controller;
 import com.bixww.sl.dto.*;
 import com.bixww.sl.query.StSoilRQuery;
 import com.bixww.sl.service.StSoilRService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -4,7 +4,7 @@ import com.bixww.sl.query.RainfallDataQuery;
 import com.bixww.sl.query.StationTimeSeriesQuery;
 import com.bixww.sl.query.StationTypeRainfallQuery;
 import com.bixww.sl.query.TopRainStationQuery;
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.stats.dto.AreaRainfallDto;
 import com.bixww.stats.dto.HourDrpDto;
 import com.bixww.stats.dto.StationDailyRainDto;

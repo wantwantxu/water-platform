@@ -2,7 +2,7 @@ package com.bixww.forecast.giuh.controller;
 
 import com.bixww.forecast.giuh.model.RiverNet;
 import com.bixww.forecast.giuh.service.RiverNetService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

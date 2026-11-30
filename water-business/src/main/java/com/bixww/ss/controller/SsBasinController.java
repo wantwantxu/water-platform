@@ -5,7 +5,7 @@ import com.bixww.ss.model.SsBasin;
 import com.bixww.ss.query.SsBasinAreaRainQuery;
 import com.bixww.ss.query.SsBasinQuery;
 import com.bixww.ss.service.SsBasinService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;

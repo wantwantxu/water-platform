@@ -1,0 +1,117 @@
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "system",
+      "pattern": "**/*.java",
+      "files": [
+        "common-auth-basic/src/main/java/com/bixww/auth/basic/component/JwtAuthenticationTokenFilter.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/component/SecurityInnerAspect.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/IgnoreUrlsConfig.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/endpoint/TokenEndpoint.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/service/RemoteRegisteredClientRepository.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/core/FormIdentityLoginConfigurer.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/password/OAuth2ResourceOwnerPasswordAuthenticationProvider.java",
+        "common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/SpringContextHolder.java",
+        "common-core/src/main/java/com/bixww/common/constants/Constants.java",
+        "common-core/src/main/java/com/bixww/common/exception/GlobalException.java",
+        "common-security/src/main/java/com/bixww/security/core/util/SecurityUtils.java",
+        "water-business/src/main/java/com/bixww/auth/adapter/AuthenticationAuditAdapter.java",
+        "water-business/src/main/java/com/bixww/business/abac/annotation/DataScope.java",
+        "water-business/src/main/java/com/bixww/business/abac/interceptor/DataScopeFilter.java",
+        "water-business/src/main/java/com/bixww/config/JdbcTemplateConfig.java",
+        "water-business/src/main/java/com/bixww/forecast/calibration/controller/ParamsCalibrationConfigController.java",
+        "water-business/src/main/java/com/bixww/forecast/objects/controller/FcstObjectsBoundaryController.java",
+        "water-business/src/main/java/com/bixww/forecast/pa/controller/SsPaPlanParamsController.java",
+        "water-business/src/main/java/com/bixww/iot/service/impl/SsIotThingModelServiceImpl.java",
+        "water-business/src/main/java/com/bixww/notify/notifyRule/controller/SsConfigChannelAccountController.java",
+        "water-business/src/main/java/com/bixww/notify/sms4j/controller/SmsNotifyController.java",
+        "water-business/src/main/java/com/bixww/sl/controller/StSoilRController.java",
+        "water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java",
+        "water-business/src/main/java/com/bixww/sl/dao/WaterDao.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StDayevRServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsStcdFilesController.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessageMailConvert.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsPaStcdManageConver.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsStationPushConfigDao.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsMessageDingDto.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsMessageHistoryDto.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsDangerAreaInfoMapper.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsPaMapper.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsPaNew.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsWarnConfig.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsStationKServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SysPortalConfigServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsHexinzhouislandInfoService.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageMailService.java",
+        "water-business/src/main/java/com/bixww/stats/dao/RsvrStatsDao.java",
+        "water-business/src/main/java/com/bixww/sys/controller/SysRolesClientsController.java",
+        "water-business/src/main/java/com/bixww/sys/service/impl/SysDataPolicyServiceImpl.java",
+        "water-business/src/main/java/com/bixww/sys/service/SysRolesMenusService.java",
+        "water-business/src/main/java/com/bixww/threshold/controller/ConfigRainThresholdController.java",
+        "water-business/src/main/java/com/bixww/video/platform/model/SsVideoPlatform.java",
+        "water-business/src/main/java/com/bixww/video/ss/controller/SsVideoController.java",
+        "water-business/src/main/java/com/bixww/weixin/config/MinioConfig.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/RsvrDto.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/WxQrCodeForm.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/WxUserStationsDto.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/MsgTemplateMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/WxMsgMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/model/TemplateMsgLog.java",
+        "water-business/src/main/java/com/bixww/weixin/query/WxPortalQuery.java",
+        "water-business/src/main/java/com/bixww/weixin/query/WxUserStationsQuery.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxAccountServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxMsgServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxQrCodeServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/MsgTemplateService.java",
+        "water-business/src/main/java/com/bixww/xcommon/exception/util/ServiceExceptionUtil.java",
+        "water-business/src/main/java/com/bixww/xcommon/handler/GlobalExceptionHandler.java",
+        "water-business/src/main/java/com/bixww/xcommon/vo/RetOps.java"
+      ],
+      "rule": "#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc."
+    },
+    {
+      "group_id": 2,
+      "source": "system",
+      "pattern": "**/*.{ftl,ftlh,ftlx}",
+      "files": [
+        "common-auth-oauth/src/main/resources/web/templates/ftl/login.ftl"
+      ],
+      "rule": "#### Obvious Typos or Spelling Errors\n- Spelling errors in macro names, assigned variable names, or user-facing text at their declaration sites; do not report at reference sites\n- Typos in `<#assign>`/`<#macro>`/`<#function>` names that surface only at render time (`InvalidReferenceException` / macro not found), or that are silently masked by `!` defaults and `??` guards\n\n#### Output Escaping and XSS\n- Interpolations (`${...}`) that reach HTML without escaping: flag only when auto-escaping is not already active — i.e. the template lacks `<#ftl output_format=\"HTML\">` (FreeMarker 2.3.24+) AND does not use the `.ftlh`/`.ftlx` extension (which auto-activate HTML/XML escaping via `recognize_standard_file_extensions`, on by default since 2.3.24) — and the value is not passed through `?html`/`?url`/`?js_string` appropriate to its sink (HTML body, attribute, URL, JS, CSS)\n- Explicit `?no_esc` or `<#noautoesc>` on values that carry user-controlled data — treat as a high-risk escape hatch; flag unless the source is clearly trusted or already sanitized\n- Escaping with the wrong context builtin (e.g. `?html` for a value placed inside a URL or inline `<script>`)\n- Do not report missing `?html` when auto-escaping is active for the file's output format and no override disables it\n\n#### Template Injection / RCE (SSTI)\n- User-controlled data concatenated into template source, or templates whose name/body derives from request input (`<#include>`, `<#import>`, `.get_optional_template(userValue)`) — enables server-side template injection\n- Use of the `?new()` builtin to instantiate `TemplateModel` classes, especially `freemarker.template.utility.Execute` or `ObjectConstructor` — arbitrary code execution; flag unless the class is a vetted internal type\n- `?api` / `?eval` on untrusted input, or exposing raw `Class`/`ClassLoader`/`ProcessBuilder`-reachable objects into the data model\n- Templates authored from untrusted input without a restricted `TemplateClassResolver` (e.g. `SAFER_RESOLVER`) — call it out as a hardening gap\n\n#### Null and Missing-Value Handling\n- Interpolations or directive arguments on possibly-absent values without `!` (default) or `??` (existence) — missing values raise `InvalidReferenceException` at render time\n- Overuse of a bare `!` that masks genuinely-required data with a silent empty string; prefer an explicit default (`value!\"fallback\"`) or an `<#if value??>` guard where absence is meaningful\n- `!` precedence mistakes in expressions (`a.b.c!` guards only the last step); confirm the intended nullable segment\n\n#### Logic-in-Template Smells\n- Business logic, data-access, or non-trivial computation embedded in templates that belongs in the controller/model layer\n- Deeply nested `<#if>`/`<#list>` or duplicated conditional blocks that indicate the view is doing the model's job\n- `<#assign>` used to build state that should have been prepared before rendering\n\n#### Macro and Include Hygiene\n- `<#include>` where `<#import>` (namespaced) is intended, causing global-namespace pollution or accidental variable shadowing\n- Macros/functions defined but never called, or duplicated across templates instead of shared via a common library template\n- Relative template names passed to `<#include>`/`.get_optional_template` without `?absolute_template_name` when resolution context is ambiguous\n- Missing-template failures not handled (`.get_optional_template(...).exists`) where the include is optional\n\n#### Internationalization and Locale-Sensitive Formatting\n- Numbers, dates, times, and currency emitted with locale-default formatting where a fixed machine format is required (e.g. `?string`/`?c` for numbers in URLs, JSON, or IDs) — `?c` (computer format) prevents locale-dependent thousands separators corrupting non-display output\n- Hard-coded user-facing strings that should come from a localized message/resource bundle\n- Date/number output relying on an implicit locale/timezone without confirming the render environment sets them intentionally"
+    },
+    {
+      "group_id": 3,
+      "source": "system",
+      "pattern": "**/pom.xml",
+      "files": [
+        "common-security/pom.xml"
+      ],
+      "rule": "In newly added code, the version must not contain the snapshot qualifier; any other version is allowed. Note: when no version is declared in the code, it is because the version is managed in the parent POM. Ignore this rule when the version number is not on a newly added line of code."
+    },
+    {
+      "group_id": 4,
+      "source": "system",
+      "pattern": "**/*.{json,json5,jsonc}",
+      "files": [
+        "test-reports/ocr-batch-07.json",
+        "test-reports/ocr-delegate-source-preview-2026-11-30.json",
+        "test-reports/ocr-java8-basin-rules.json",
+        "test-reports/ocr-review-chunks.json"
+      ],
+      "rule": "Check JSON files for spelling errors in json-keys; ignore the content of json-values."
+    },
+    {
+      "group_id": 5,
+      "source": "system",
+      "pattern": "**/*{mapper,dao}*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsDangerAreaInfoDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsDataReceptionExpDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageConfigDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageHistoryDao.xml"
+      ],
+      "rule": "#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports"
+    }
+  ]
+}

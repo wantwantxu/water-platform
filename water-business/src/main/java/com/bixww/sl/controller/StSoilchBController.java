@@ -4,7 +4,7 @@ import com.bixww.sl.dto.StSoilchBDto;
 import com.bixww.sl.model.StSoilchB;
 import com.bixww.sl.query.StQuery;
 import com.bixww.sl.service.StSoilchBService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

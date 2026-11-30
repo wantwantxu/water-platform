@@ -5,7 +5,7 @@ import com.bixww.video.ss.model.SsVideo;
 import com.bixww.video.ss.query.SsVideoQuery;
 import com.bixww.video.ss.service.SsVideoService;
 import com.bixww.video.ss.service.SsVideoStcdService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;

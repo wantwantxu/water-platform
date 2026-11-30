@@ -1,0 +1,24 @@
+{
+  "rules": [
+    {
+      "path": "**/*.java",
+      "rule": "项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.xml",
+      "rule": "检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.{vue,js,ts}",
+      "rule": "检查前端异步请求、组件状态、空值访问、内存泄漏、XSS、硬编码敏感信息和不兼容语法。保留现有页面行为与接口契约。",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.sql",
+      "rule": "检查 SQL 语法、注入风险、字段与现有 schema 不一致、危险 DDL/DML 和业务公式变更。不得擅自修改数据库结构。",
+      "merge_system_rule": true
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-11-30T11:19:01.204Z",
+  "accounts": {
+    "admin": {
+      "heartbeat": true,
+      "messages": {
+        "rbjointrain": {
+          "count": 2,
+          "stcds": [
+            "A",
+            "C"
+          ]
+        },
+        "water": {
+          "count": 3,
+          "stcds": [
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        "reservoir": {
+          "count": 1,
+          "stcds": [
+            "D"
+          ]
+        }
+      }
+    },
+    "operator": {
+      "heartbeat": true,
+      "messages": {
+        "rbjointrain": {
+          "count": 1,
+          "stcds": [
+            "A"
+          ]
+        },
+        "water": {
+          "count": 1,
+          "stcds": [
+            "A"
+          ]
+        },
+        "reservoir": {
+          "count": 0,
+          "stcds": []
+        }
+      }
+    },
+    "viewer": {
+      "heartbeat": true,
+      "messages": {
+        "rbjointrain": {
+          "count": 1,
+          "stcds": [
+            "A"
+          ]
+        },
+        "water": {
+          "count": 1,
+          "stcds": [
+            "A"
+          ]
+        },
+        "reservoir": {
+          "count": 0,
+          "stcds": []
+        }
+      }
+    }
+  },
+  "rejected": {
+    "missingToken": {
+      "connected": false,
+      "code": 1008,
+      "reason": "缺少 Token"
+    },
+    "invalidToken": {
+      "connected": false,
+      "code": 1008,
+      "reason": "Token 无效"
+    }
+  },
+  "failures": []
+}

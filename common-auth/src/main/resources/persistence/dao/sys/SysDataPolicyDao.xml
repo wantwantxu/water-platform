@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.auth.sys.dao.SysDataPolicyDao">
+
+    <select id="getList" resultType="com.bixww.auth.sys.dto.SysDataPolicyDto">
+        SELECT p.id, p.name, p.description, p.expression, p.priority, p.effect,
+               p.role_id, p.create_time, p.update_time,
+               r.name AS roleName
+        FROM ss_sys_data_policy p
+        LEFT JOIN ss_sys_role r ON p.role_id = r.id
+        <where>
+            <if test="queryParam.name != null and queryParam.name != ''">
+                AND p.name LIKE CONCAT('%', #{queryParam.name}, '%')
+            </if>
+            <if test="queryParam.roleId != null and queryParam.roleId != ''">
+                AND p.role_id = #{queryParam.roleId}
+            </if>
+            <if test="queryParam.effect != null and queryParam.effect != ''">
+                AND p.effect = #{queryParam.effect}
+            </if>
+        </where>
+        ORDER BY p.priority DESC, p.create_time DESC
+    </select>
+
+    <select id="listByRoleId" resultType="com.bixww.auth.sys.model.SysDataPolicy">
+        SELECT id, name, description, expression, priority, effect, role_id,
+               create_time, update_time
+        FROM ss_sys_data_policy
+        WHERE role_id = #{roleId}
+        ORDER BY priority DESC
+    </select>
+
+    <select id="listByRoleIds" resultType="com.bixww.auth.sys.model.SysDataPolicy">
+        SELECT id, name, description, expression, priority, effect, role_id,
+               create_time, update_time
+        FROM ss_sys_data_policy
+        WHERE role_id IN
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+        ORDER BY priority DESC
+    </select>
+
+    <!-- 根据测站编码集合查询站点信息（策略预览用） -->
+    <select id="listStationsByStcds" resultType="com.bixww.auth.sys.dto.PolicyPreviewResult$StationItem">
+        SELECT stcd, stnm, sttp, bsnm, rvnm, NULL AS hnnm, lgtd, lttd
+        FROM st_stbprp_b
+        WHERE stcd IN
+        <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+            #{stcd}
+        </foreach>
+        ORDER BY sttp, stcd
+    </select>
+
+    <!-- 通配符/全部数据权限时分页查询真实测站 -->
+    <select id="listStationsLimit" resultType="com.bixww.auth.sys.dto.PolicyPreviewResult$StationItem">
+        SELECT stcd, stnm, sttp, bsnm, rvnm, NULL AS hnnm, lgtd, lttd
+        FROM st_stbprp_b
+        ORDER BY sttp, stcd
+        LIMIT #{limit}
+    </select>
+
+    <select id="countAllStations" resultType="long">
+        SELECT COUNT(1) FROM st_stbprp_b
+    </select>
+
+    <!-- 根据测站编码集合统计匹配站点数 -->
+    <select id="countStationsByStcds" resultType="long">
+        SELECT COUNT(1)
+        FROM st_stbprp_b
+        WHERE stcd IN
+        <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+            #{stcd}
+        </foreach>
+    </select>
+
+</mapper>

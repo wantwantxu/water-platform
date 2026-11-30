@@ -8,7 +8,7 @@ import com.bixww.threshold.vo.RainfallThresholdVO;
 import com.bixww.threshold.converter.RainfallThresholdConverter;
 import com.bixww.duty.config.WarnType;
 import com.bixww.duty.query.ConfigWarnQuery;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;

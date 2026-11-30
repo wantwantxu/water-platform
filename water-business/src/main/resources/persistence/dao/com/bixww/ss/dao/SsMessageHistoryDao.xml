@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.ss.dao.SsMessageHistoryDao">
+
+    <select id="list" resultType="com.bixww.ss.dto.SsMessageHistoryDto">
+        SELECT
+            id,
+            msg_type,
+            message,
+            msg_info_type,
+            msg_info_phone,
+            tm,
+            name,
+            send_status,
+            receipt_status,
+            event_id,
+            event_type,
+            msg_id,
+            comments,
+            sms_tag,
+            auto,
+            warn_flow_id,
+            warn_type,
+            msg_group
+        FROM
+            ss_message_history
+        WHERE 1=1
+        <if test="null != queryParam.name and '' != queryParam.name">
+            AND name  like concat('%',#{queryParam.name},'%')
+        </if>
+        <if test="null != queryParam.msgType and '' != queryParam.msgType">
+            AND msg_type = #{queryParam.msgType}
+        </if>
+        <if test="null != queryParam.sendStatus and '' != queryParam.sendStatus">
+            AND send_status = #{queryParam.sendStatus}
+        </if>
+        AND tm &gt;= #{queryParam.startDate} and tm &lt;= #{queryParam.endDate}
+        ORDER BY
+         tm DESC
+    </select>
+
+
+    <select id="listTn" resultType="com.bixww.ss.dto.SsMessageHistoryDto">
+        SELECT
+        ID,
+        msg_type,
+        message,
+        msg_info_type,
+        msg_info_phone,
+        tm,
+        NAME,
+        send_status,
+        receipt_status,
+        event_id,
+        event_type,
+        msg_id,
+        comments,
+        warn_flow_id,
+        send_type,
+        dis_id
+        FROM
+        SS_MESSAGE_HISTORY
+        WHERE 1=1
+        <if test="null != queryParam.name and '' != queryParam.name">
+            AND name  like concat('%',#{queryParam.name},'%')
+        </if>
+        <if test="null != queryParam.msgType and '' != queryParam.msgType">
+            AND msg_type = #{queryParam.msgType}
+        </if>
+        <if test="null != queryParam.sendStatus and '' != queryParam.sendStatus">
+            AND send_status = #{queryParam.sendStatus}
+        </if>
+        AND tm &gt;= #{queryParam.startDate} and tm &lt;= #{queryParam.endDate}
+        ORDER BY
+        tm DESC
+    </select>
+</mapper>

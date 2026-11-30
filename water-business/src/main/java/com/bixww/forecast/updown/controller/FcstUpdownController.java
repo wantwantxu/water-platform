@@ -7,7 +7,7 @@ import com.bixww.forecast.updown.dto.FcstResultDto;
 import com.bixww.forecast.updown.model.SsFcstUpdownRelation;
 import com.bixww.forecast.updown.query.FcstResultQuery;
 import com.bixww.forecast.updown.service.FcstUpdownCalculatorService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

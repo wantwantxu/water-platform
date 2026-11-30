@@ -12,7 +12,7 @@ import com.bixww.stats.dto.StationRainDto;
 import com.bixww.stats.query.AreaRainfallQuery;
 import com.bixww.stats.service.RainfallStatsService;
 import com.bixww.stats.vo.RainTotalVO;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -7,7 +7,7 @@ import com.bixww.notify.notifyRule.listener.DutyImportListener;
 import com.bixww.notify.notifyRule.model.SsDutySchedule;
 import com.bixww.notify.notifyRule.query.DutyScheduleQuery;
 import com.bixww.notify.notifyRule.service.SsDutyScheduleService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

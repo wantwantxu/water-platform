@@ -20,7 +20,7 @@ import com.bixww.notify.voicecall.service.AliyunVoiceService;
 import com.bixww.notify.weixin.config.WxMpProperties;
 import com.bixww.notify.weixin.service.WeixinService;
 import com.bixww.xcommon.constants.WarnTypeEnum;
-import com.bixww.xcommon.constants.StatusEnum;
+import com.bixww.common.constants.StatusEnum;
 import com.bixww.xcommon.util.CollectionUtils;
 import com.bixww.xcommon.util.StringUtils;
 import org.slf4j.Logger;

@@ -1,0 +1,356 @@
+{
+  "batch_id": 8,
+  "total_files": 73,
+  "reviewed_count": 73,
+  "skipped_count": 0,
+  "coverage_rate": 1,
+  "reviewed": [
+    {
+      "path": "common-auth-basic/src/main/java/com/bixww/auth/basic/service/LoginTokenRedisService.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/OAuthRegisteredClientRepository.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/endpoint/GetToken.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/handler/FormAuthenticationSuccessHandler.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationConverter.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationToken.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/JwtTokenUtil.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-auth-oauth/src/main/resources/web/static/css/login.css",
+      "status": "reviewed"
+    },
+    {
+      "path": "common-core/src/main/java/com/bixww/common/vo/CommonResult.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-cases-imports.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-cases-permissions-viewer.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-cases-water-remaining.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-results-core.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-results-permissions-viewer.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/functional-action-results-system.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-files.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-rules-2.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-rules.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-final-source-preview.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-second-batch-02.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-second-rules-03.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/ocr-second-rules-06.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "test-reports/opencodereview-rules.json",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/auth/controller/BasicLoginController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/business/abac/engine/PolicyEvaluator.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/business/abac/interceptor/DataScopeInterceptor.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/cms/model/SsArticleFiles.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/duty/controller/SsTelemetryMessageController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/api/controller/SsFcstPRController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/giuh/controller/RiverNetController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/forecast/objects/service/impl/SsFcstObjectsServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/geosuite/dao/SsForecastGridsetDao.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/iot/mapper/SsIotThingPropertyMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/iot/model/SsIotThingModel.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsConfigNotifyRuleServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StRsvrfcchBController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/controller/StZvarlBController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/dao/StRiverRDao.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sl/service/impl/StZqrlBServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsGridsetController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsHuananLogController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/controller/SsRuleTriggerController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/convert/SsHexinzhouislandInfoConvert.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/dto/SsHuananConfVideoDto.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/dto/SsMessageCallDto.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/dto/SsMessageConfigDto.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsHuananConfSyqMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsMessageTagMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsStationPushConfigMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/mapper/SsWarnMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/model/SsConfigMapLayer.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/model/SsPaStcdManage.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageHistoryServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/ss/service/SsSparePartsInfoServive.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/stats/controller/StationCounterController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysMenuController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/controller/SysUsersRolesController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/service/impl/SysRolesMenusServiceImpl.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/threshold/controller/ConfigMissingThresholdController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/hik/controller/ResourceController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/ss/convert/SsVideoStcdConvert.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/video/ys/controller/VideoDeviceController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/controller/WxMenuController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/controller/WxMsgController.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/dto/MaterialFileDeleteForm.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/mapper/WxFansMapper.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/model/WxQrCode.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/query/MsgTemplateQuery.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/query/WxQrCodeQuery.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/weixin/util/TimeUtil.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/xcommon/util/HotKeyUtils.java",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsSparePartsInfoDao.xml",
+      "status": "reviewed"
+    },
+    {
+      "path": "water-business/src/main/resources/persistence/dao/sys/SysRolesMenusDao.xml",
+      "status": "reviewed"
+    }
+  ],
+  "skipped": [],
+  "findings": [
+    {
+      "path": "water-business/src/main/java/com/bixww/business/abac/interceptor/DataScopeInterceptor.java",
+      "content": "数据范围 SQL 通过查找文本中第一个 ORDER BY/GROUP BY/HAVING 等关键字来定位插入点，没有识别 SQL 层级，会把嵌套查询或窗口函数中的子句当成外层查询子句，导致非超级管理员查询生成错误 SQL。",
+      "start_line": 159,
+      "end_line": 177,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "RsvrStatsDao.xml 的 getSumWOfLatest 在子查询 SELECT 列表之后、窗口表达式 ROW_NUMBER() OVER (... ORDER BY r.tm DESC) 中含有 ORDER BY；当前算法会在 SELECT r.stcd, r.w, 后插入 WHERE stcd IN (...)，形成语法错误。RainfallStatsDao.xml 的面雨量查询也会把首个 GROUP BY（位于 CTE 内）作为插入点，产生 GROUP BY ... AND stcd IN (...) 或在 stcd 列不明确时插入到 CTE。DataScopeAutoConfiguration 默认启用并注册该拦截器，因此这些带 @DataScope 的查询会对所有受限用户失败。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/geosuite/dao/SsForecastGridsetDao.java",
+      "content": "getListByTimeList 标注了默认按 stcd 过滤的 @DataScope，但目标表和查询结果均没有 stcd 列；启用数据范围后必然生成不存在的列引用。",
+      "start_line": 17,
+      "end_line": 18,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "SsForecastGridsetDao.xml 的查询为 SELECT lon,lat,data,tm,period FROM Eis_SNDT_RainForecast，表字段清单只有 tm/lon/lat/data/period。DataScopeInterceptor.buildStationField 默认返回 stcd，并向该 SQL 追加 AND stcd IN (...)，PostgreSQL 会报列不存在。"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/endpoint/GetToken.java",
+      "content": "授权码换令牌请求使用 multipart/form-data，且 HTTP Basic 凭据采用 URL-safe Base64，不符合 OAuth2 令牌端点要求，会导致生产 SSO 登录无法交换令牌。",
+      "start_line": 37,
+      "end_line": 41,
+      "category": "bug",
+      "severity": "high",
+      "evidence": "SysUserController.ssoLogin 实际调用此 http 方法。方法用 MultipartEntityBuilder 发送 grant_type/code 等参数，而 AuthorizationServerConfiguration 使用 Spring Security OAuth2AuthorizationCodeAuthenticationConverter，其从表单 request parameter 读取这些参数；标准 OAuth2 要求 application/x-www-form-urlencoded。Basic 凭据应按 RFC 6749 使用标准 Base64，当前 Base64.getUrlEncoder() 会在需要 +/ 的凭据下产生服务端无法解码的值。"
+    },
+    {
+      "path": "common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/OAuthRegisteredClientRepository.java",
+      "content": "对所有授权码客户端无条件启用 PKCE，改变了既有授权码登录协议；未携带 code_challenge 的现有客户端会在授权阶段被拒绝。",
+      "start_line": 66,
+      "end_line": 68,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "ClientSettings.requireProofKey 的取值仅由是否包含 authorization_code 决定，没有按客户端配置或兼容模式控制。仓库内现有客户端表/SPI 没有 PKCE 开关，SysUserController.ssoLogin 使用的 GetToken 也不发送 code_challenge，后续也不发送 code_verifier。Spring Security 在 requireProofKey=true 时会拒绝不带 PKCE 的授权请求，因此存量授权码客户端无法沿用原流程。"
+    },
+    {
+      "path": "water-business/src/main/java/com/bixww/sys/service/impl/SysRolesMenusServiceImpl.java",
+      "content": "将公开 Service 方法 insertList 从单参数改为双参数，破坏了既有 Java API 的源码和二进制兼容性，与保持现有 API 的要求冲突。",
+      "start_line": 59,
+      "end_line": 61,
+      "category": "bug",
+      "severity": "medium",
+      "evidence": "tracked.diff 显示原签名为 int insertList(List<SysRolesMenus> sysRolesMenus)，当前接口和实现均仅保留 int insertList(List<SysRolesMenus>, String)。仓库外或按原接口编译的调用方将无法编译/链接；如需支持空列表清理角色菜单，应保留原单参数重载并增加兼容实现。"
+    }
+  ],
+  "material_behavior_changes": [
+    "新增 Basic /auth/login 与 /auth/logout，并通过 Redis 当前 JTI 实现单账号登录互踢。",
+    "ABAC 包迁移到 com.bixww.business.abac，并默认注册数据范围过滤器；受限 Web 请求缺少数据范围上下文时注解查询返回空结果。",
+    "StZqrlB 曲线读取切换到带 @DataScope 的 DAO，新增/编辑/删除/导入增加测站访问校验。",
+    "SysRolesMenusService.insertList 改为双参数；saveList 传入 roleId 且请求体为空时会删除该角色的全部菜单关联。",
+    "授权码客户端被无条件要求 PKCE；新增 SsGridset 上传路径安全校验和 StZvarlB 批量删除端点。"
+  ]
+}

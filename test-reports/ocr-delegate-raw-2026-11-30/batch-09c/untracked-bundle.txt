@@ -1,0 +1,2539 @@
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/SecurityMessageSourceConfiguration.java =====
+/*
+ * Copyright (c) 2020 pig4cloud Authors. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.bixww.auth.oauth.config;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.Locale;
+
+import static org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type.SERVLET;
+
+
+/**
+ * <p>
+ * 注入自定义错误处理,覆盖 org/springframework/security/messages 内置异常
+ */
+@AutoConfiguration
+@ConditionalOnWebApplication(type = SERVLET)
+public class SecurityMessageSourceConfiguration implements WebMvcConfigurer {
+
+	@Bean
+	public MessageSource securityMessageSource() {
+		ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+		messageSource.addBasenames("classpath:config/i18n/errors/messages");
+		messageSource.setDefaultLocale(Locale.CHINA);
+		return messageSource;
+	}
+
+	@Bean
+	public cn.hutool.extra.spring.SpringUtil hutoolSpringUtil() {
+		return new cn.hutool.extra.spring.SpringUtil();
+	}
+
+}
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/config/SecurityMessageSourceConfiguration.java =====
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/dto/GetTokenDto.java =====
+package com.bixww.auth.oauth.dto;
+
+public class GetTokenDto {
+    private String accessToken;
+    private String refreshToken;
+    private String scope;
+    private String tokenType;
+    private Long expiresIn;
+
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setScope(String scope) {
+        this.scope = scope;
+    }
+
+    public String getTokenType() {
+        return tokenType;
+    }
+
+    public void setTokenType(String tokenType) {
+        this.tokenType = tokenType;
+    }
+
+    public Long getExpiresIn() {
+        return expiresIn;
+    }
+
+    public void setExpiresIn(Long expiresIn) {
+        this.expiresIn = expiresIn;
+    }
+}
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/dto/GetTokenDto.java =====
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuthClientException.java =====
+package com.bixww.auth.oauth.util;
+
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+
+/**
+ * @description OAuthClientException 异常信息
+ */
+public class OAuthClientException extends OAuth2AuthenticationException {
+
+	/**
+	 * Constructs a <code>ScopeException</code> with the specified message.
+	 * @param msg the detail message.
+	 */
+	public OAuthClientException(String msg) {
+		super(new OAuth2Error(msg), msg);
+	}
+
+	/**
+	 * Constructs a {@code ScopeException} with the specified message and root cause.
+	 * @param msg the detail message.
+	 * @param cause root cause
+	 */
+	public OAuthClientException(String msg, Throwable cause) {
+		super(new OAuth2Error(msg), cause);
+	}
+
+}
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuthClientException.java =====
+
+===== UNTRACKED FILE: scripts/audit_endpoints.py =====
+#!/usr/bin/env python3
+"""Build a reproducible inventory of HTTP, WebSocket and scheduled Java entry points."""
+import argparse
+import csv
+import json
+import re
+from pathlib import Path
+
+MAPPING = re.compile(r"@(Get|Post|Put|Delete|Patch|Request|Message)Mapping\b")
+SCHEDULE = re.compile(r"@(Scheduled|XxlJob)\b")
+METHOD = re.compile(r"(?m)^\s*(?:public|protected|private)\s+(?:static\s+|final\s+|synchronized\s+)*[\w<>?,.\[\] ]+\s+(\w+)\s*\(")
+BLOCK_END = re.compile(r"(?m)^[ \t]*}[ \t]*;?[ \t]*(?:\r?\n|$)")
+
+
+def mask(text):
+    pattern = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+    def replace(match):
+        value = match.group()
+        if value.startswith('/*'):
+            return ''.join('\n' if ch == '\n' else ' ' for ch in value)
+        if value.startswith('//'):
+            return ' ' * len(value)
+        return ''.join(' ' for ch in value)
+    return pattern.sub(replace, text)
+
+
+def matching(text, start, opening='(', closing=')'):
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == opening:
+            depth += 1
+        elif text[i] == closing:
+            depth -= 1
+            if depth == 0:
+                return i
+    raise ValueError('Unbalanced source')
+
+
+def annotation_paths(block):
+    annotation = MAPPING.search(block)
+    if not annotation:
+        return []
+    opening = block.find('(', annotation.end())
+    if opening < 0:
+        return ['']
+    try:
+        end = matching(block, opening)
+    except ValueError:
+        return []
+    args = block[opening + 1:end]
+    preferred = re.search(r'\b(?:value|path)\s*=\s*(\[[^]]*\]|"(?:\\.|[^"\\])*")', args, re.S)
+    values = preferred.group(1) if preferred else args
+    paths = re.findall(r'"((?:\\.|[^"\\])*)"', values)
+    return paths or ['']
+
+
+def split_params(raw):
+    parts, start, depth = [], 0, 0
+    for i, ch in enumerate(raw):
+        if ch in '(<[':
+            depth += 1
+        elif ch in ')>]':
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            parts.append(raw[start:i].strip())
+            start = i + 1
+    if raw[start:].strip():
+        parts.append(raw[start:].strip())
+    result = []
+    for part in parts:
+        clean = re.sub(r'^\s*(?:@\w+(?:\([^)]*\))?\s*)+', '', part).strip()
+        tokens = clean.rsplit(None, 1)
+        if len(tokens) != 2:
+            continue
+        ptype, name = tokens
+        kind = 'query' if '@RequestParam' in part else 'path' if '@PathVariable' in part else 'body' if '@RequestBody' in part else 'other'
+        if kind == 'other':
+            required = None
+        else:
+            required = not bool(re.search(r'@RequestParam\([^)]*required\s*=\s*false', part, re.S))
+        default = re.search(r'@RequestParam\([^)]*defaultValue\s*=\s*"([^"]*)"', part, re.S)
+        result.append({'name': name, 'type': ptype, 'in': kind, 'required': required, 'default': default.group(1) if default else None})
+    return result
+
+
+def parse_file(path, root):
+    raw = path.read_text(encoding='utf-8-sig')
+    clean = mask(raw)
+    package = re.search(r'\bpackage\s+([\w.]+)\s*;', clean)
+    klass = re.search(r'\b(class|interface|enum)\s+(\w+)', clean)
+    if not klass:
+        return []
+    class_name = klass.group(2)
+    brace = clean.find('{', klass.end())
+    if brace < 0:
+        return []
+    try:
+        body_end = matching(clean, brace, '{', '}')
+    except ValueError as error:
+        raise ValueError(f'{path}: {error}') from error
+    body = clean[brace + 1:body_end]
+    header = clean[:brace]
+    bases = annotation_paths(raw[:brace])
+    entries = []
+    for match in METHOD.finditer(body):
+        opening = body.find('(', match.end() - 1)
+        closing = matching(body, opening)
+        before = clean[:brace + 1 + match.start()]
+        blocks = list(BLOCK_END.finditer(before))
+        boundary = max(before.rfind(';'), blocks[-1].end() if blocks else 0)
+        annotations = raw[boundary + 1:brace + 1 + match.start()]
+        if not MAPPING.search(annotations) and not SCHEDULE.search(annotations):
+            continue
+        prefix = body[max(0, match.start() - 300):match.start()]
+        signature_start = max(prefix.rfind('\n'), prefix.rfind(';'), prefix.rfind('}')) + 1
+        signature = raw[brace + 1 + signature_start:brace + 2 + closing]
+        return_type = re.search(r'([\w<>?,.\[\] ]+)\s+' + re.escape(match.group(1)) + r'\s*\(', signature)
+        ret = return_type.group(1).strip().split()[-1] if return_type else ''
+        line = raw.count('\n', 0, brace + 1 + match.start()) + 1
+        rel = path.relative_to(root).as_posix()
+        if SCHEDULE.search(annotations):
+            cron = re.search(r'@Scheduled\s*\(([^)]*)\)', annotations, re.S)
+            entries.append({'kind': 'scheduled', 'class': class_name, 'method': match.group(1), 'path': cron.group(1).strip() if cron else '', 'line': line, 'file': rel})
+            continue
+        paths = annotation_paths(annotations) if MAPPING.search(annotations) else ['']
+        mapping = MAPPING.search(annotations)
+        annotation_name = mapping.group(1) if mapping else 'Request'
+        method_block = re.search(r'\b(?:method|requestMethod)\s*=\s*(?:RequestMethod\.)?(\w+)', annotations)
+        http_methods = re.findall(r'RequestMethod\.(\w+)', annotations)
+        if annotation_name != 'Request' and not http_methods:
+            http_methods = [annotation_name.upper()]
+        if method_block:
+            http_methods = [method_block.group(1).upper()]
+        if not http_methods:
+            http_methods = ['ANY']
+        method_body_start = body.find('{', closing)
+        calls = []
+        if method_body_start >= 0:
+            try:
+                method_body_end = matching(body, method_body_start, '{', '}')
+                method_body = body[method_body_start:method_body_end]
+                fields = {name: ftype.strip() for ftype, name in re.findall(r'\bprivate\s+(?:final\s+)?([\w<>?,.\[\] ]+)\s+(\w+)\s*[;=]', body)}
+                invoked = []
+                for receiver, called in re.findall(r'\b(\w+)\s*\.\s*(\w+)\s*\(', method_body):
+                    target = fields.get(receiver)
+                    if target and target != 'CommonResult':
+                        invoked.append(target + '.' + called)
+                    elif receiver[:1].isupper() and receiver not in ('CommonResult', 'System'):
+                        invoked.append(receiver + '.' + called)
+                calls = sorted(set(invoked))
+            except ValueError:
+                pass
+        security = sorted(set(re.findall(r'@(PreAuthorize|Secured|RolesAllowed|DataScope|Permission|SaCheckPermission|Inner)\b', annotations)))
+        description_match = re.search(r'@ApiOperation\s*\(\s*(?:value\s*=\s*)?"((?:\\.|[^"\\])*)"', annotations, re.S)
+        description = description_match.group(1) if description_match else ''
+        for base in bases or ['']:
+            for child in paths:
+                for verb in http_methods:
+                    entries.append({'kind': 'websocket' if annotation_name == 'Message' else 'http', 'class': class_name, 'package': package.group(1) if package else '', 'method': match.group(1), 'http_method': verb, 'path': '/' + (base.rstrip('/') + '/' + child.lstrip('/')).strip('/'), 'params': split_params(raw[brace + 2 + opening:brace + 1 + closing]), 'return_type': ret, 'line': line, 'file': rel, 'calls': calls, 'security': security, 'description': description, 'test_status': 'not-executed'})
+    return entries
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument('--out', type=Path, default=Path(__file__).resolve().parents[1] / 'test-reports')
+    args = parser.parse_args()
+    roots = [args.root / 'water-business/src/main/java', args.root / 'common-auth-oauth/src/main/java']
+    entries = []
+    for source_root in roots:
+        for path in sorted(source_root.rglob('*.java')):
+            entries.extend(parse_file(path, args.root))
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / 'endpoint-inventory.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding='utf-8')
+    fields = ['kind', 'http_method', 'path', 'class', 'method', 'description', 'params', 'return_type', 'calls', 'security', 'line', 'file', 'test_status']
+    with (args.out / 'endpoint-inventory.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for entry in entries:
+            row = dict(entry)
+            for key in ('params', 'calls', 'security'):
+                row[key] = json.dumps(row.get(key, []), ensure_ascii=False)
+            writer.writerow({key: row.get(key, '') for key in fields})
+    counts = {}
+    for entry in entries:
+        counts[entry['kind']] = counts.get(entry['kind'], 0) + 1
+    print(json.dumps({'total': len(entries), 'counts': counts, 'controllers_or_entry_classes': len({e['class'] for e in entries})}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
+
+===== END FILE: scripts/audit_endpoints.py =====
+
+===== UNTRACKED FILE: test-reports/functional-action-cases-system.json =====
+[
+  {
+    "id": "user-query-no-password",
+    "page": "/sys/user",
+    "action": "查询用户且响应不包含密码哈希",
+    "path": "/sysUser/list",
+    "query": { "username": "admin" },
+    "expect": { "status": 200, "business": 200 },
+    "responseNotContains": ["\"password\":", "$2a$", "$2b$"]
+  },
+  {
+    "id": "user-create",
+    "page": "/sys/user",
+    "action": "新增用户",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_MAIN", "password": "Audit123456", "name": "审计用户", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer", "phone": "13900000001" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT u.username,u.name,u.phone,d.dept_id,r.role_id FROM ss_sys_user u LEFT JOIN ss_sys_users_depts d ON d.user_id=u.id LEFT JOIN ss_sys_users_roles r ON r.user_id=u.id WHERE u.username='AUDIT_USER_MAIN'",
+    "verifyContains": ["AUDIT_USER_MAIN", "审计用户", "13900000001", "dept_demo", "role_viewer"]
+  },
+  {
+    "id": "user-create-batch-one",
+    "page": "/sys/user",
+    "action": "新增批量用户一",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_BATCH1", "password": "Audit123456", "name": "批量用户一", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "user-create-batch-two",
+    "page": "/sys/user",
+    "action": "新增批量用户二",
+    "method": "POST",
+    "path": "/sysUser/save",
+    "body": { "username": "AUDIT_USER_BATCH2", "password": "Audit123456", "name": "批量用户二", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "user-update",
+    "page": "/sys/user",
+    "action": "修改用户",
+    "method": "POST",
+    "path": "/sysUser/updateById",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}", "username": "AUDIT_USER_MAIN", "name": "审计用户已修改", "status": 1, "deptId": "dept_demo", "roleId": "role_viewer", "phone": "13900000002" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT u.name,u.phone,d.dept_id,r.role_id FROM ss_sys_user u LEFT JOIN ss_sys_users_depts d ON d.user_id=u.id LEFT JOIN ss_sys_users_roles r ON r.user_id=u.id WHERE u.username='AUDIT_USER_MAIN'",
+    "verifyContains": ["审计用户已修改", "13900000002", "dept_demo", "role_viewer"]
+  },
+  {
+    "id": "user-clear-field",
+    "page": "/sys/user",
+    "action": "清空用户手机号",
+    "method": "POST",
+    "path": "/sysUser/clearField",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}", "field": "phone" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_user WHERE id='{id}' AND phone IS NULL",
+    "verifyContains": ["1"]
+  },
+  {
+    "id": "user-admin-delete-denied",
+    "page": "/sys/user",
+    "action": "拒绝删除管理员",
+    "method": "POST",
+    "path": "/sysUser/delete",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='admin' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "user-admin-batch-delete-denied",
+    "page": "/sys/user",
+    "action": "拒绝批量删除管理员",
+    "method": "POST",
+    "path": "/sysUser/deleteMultiple",
+    "body": ["user_admin"],
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "user-delete-multiple",
+    "page": "/sys/user",
+    "action": "批量删除用户及关联",
+    "method": "POST",
+    "path": "/sysUser/deleteMultiple",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2') ORDER BY username",
+    "bodyFromLookup": true,
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE username IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE dept_id='dept_demo' AND user_id IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE role_id='role_viewer' AND user_id IN ('AUDIT_USER_BATCH1','AUDIT_USER_BATCH2')) AS roles",
+    "verifyContains": ["0|0|0"],
+    "verifyLookupIdsSql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE id IN ({lookupIds})) AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE user_id IN ({lookupIds})) AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE user_id IN ({lookupIds})) AS roles"
+  },
+  {
+    "id": "user-delete",
+    "page": "/sys/user",
+    "action": "删除用户及关联",
+    "method": "POST",
+    "path": "/sysUser/delete",
+    "lookupSql": "SELECT id FROM ss_sys_user WHERE username='AUDIT_USER_MAIN' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT (SELECT count(*) FROM ss_sys_user WHERE username='AUDIT_USER_MAIN') AS users,(SELECT count(*) FROM ss_sys_users_depts WHERE user_id='{id}') AS depts,(SELECT count(*) FROM ss_sys_users_roles WHERE user_id='{id}') AS roles",
+    "verifyContains": ["0|0|0"],
+    "cleanupSql": ["DELETE FROM ss_sys_users_depts WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%')", "DELETE FROM ss_sys_users_roles WHERE user_id IN (SELECT id FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%')", "DELETE FROM ss_sys_user WHERE username LIKE 'AUDIT_USER_%'"]
+  },
+  {
+    "id": "dept-query",
+    "page": "/sys/dept",
+    "action": "查询部门树",
+    "path": "/sysDept/tree",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "dept-create",
+    "page": "/sys/dept",
+    "action": "新增部门",
+    "method": "POST",
+    "path": "/sysDept/save",
+    "body": { "name": "AUDIT_审计部门", "pid": "dept_demo", "status": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,pid,status FROM ss_sys_dept WHERE name='AUDIT_审计部门'",
+    "verifyContains": ["AUDIT_审计部门", "dept_demo", "1"]
+  },
+  {
+    "id": "dept-update",
+    "page": "/sys/dept",
+    "action": "修改部门",
+    "method": "POST",
+    "path": "/sysDept/update",
+    "lookupSql": "SELECT id FROM ss_sys_dept WHERE name='AUDIT_审计部门' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计部门已修改", "pid": "dept_demo", "status": 0 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,status FROM ss_sys_dept WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计部门已修改", "0"]
+  },
+  {
+    "id": "dept-delete",
+    "page": "/sys/dept",
+    "action": "删除部门",
+    "method": "POST",
+    "path": "/sysDept/delete",
+    "lookupSql": "SELECT id FROM ss_sys_dept WHERE name='AUDIT_审计部门已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_dept WHERE id='{id}'",
+    "verifyContains": ["0"]
+  },
+  {
+    "id": "role-query",
+    "page": "/sys/role",
+    "action": "查询角色",
+    "path": "/sysRole/list",
+    "query": { "name": "AUDIT" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "role-create",
+    "page": "/sys/role",
+    "action": "新增角色",
+    "method": "POST",
+    "path": "/sysRole/save",
+    "body": { "name": "AUDIT_审计角色", "description": "审计描述", "dataScope": "CUSTOM" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,description,data_scope FROM ss_sys_role WHERE name='AUDIT_审计角色'",
+    "verifyContains": ["AUDIT_审计角色", "审计描述", "CUSTOM"]
+  },
+  {
+    "id": "role-update",
+    "page": "/sys/role",
+    "action": "修改角色",
+    "method": "POST",
+    "path": "/sysRole/update",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计角色已修改", "description": "审计描述已修改", "dataScope": "ALL" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,description,data_scope FROM ss_sys_role WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计角色已修改", "审计描述已修改", "ALL"]
+  },
+  {
+    "id": "role-menu-assign",
+    "page": "/sys/role",
+    "action": "分配角色菜单",
+    "method": "POST",
+    "path": "/sysRolesMenus/saveList",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "body": [{ "roleId": "{id}", "menuId": "curve_zqrl" }],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_roles_menus WHERE role_id='{id}' AND menu_id='curve_zqrl'",
+    "verifyContains": ["1"]
+  },
+  {
+    "id": "role-menu-clear-empty",
+    "page": "/sys/role",
+    "action": "清空角色全部菜单",
+    "method": "POST",
+    "path": "/sysRolesMenus/saveList",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "query": { "roleId": "{id}" },
+    "body": [],
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_roles_menus WHERE role_id='{id}'",
+    "verifyContains": ["0"]
+  },
+  {
+    "id": "role-delete",
+    "page": "/sys/role",
+    "action": "删除角色",
+    "method": "POST",
+    "path": "/sysRole/delete",
+    "lookupSql": "SELECT id FROM ss_sys_role WHERE name='AUDIT_审计角色已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_role WHERE id='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_roles_menus WHERE role_id IN (SELECT id FROM ss_sys_role WHERE name LIKE 'AUDIT_%')", "DELETE FROM ss_sys_role WHERE name LIKE 'AUDIT_%'"]
+  },
+  {
+    "id": "role-admin-delete-denied",
+    "page": "/sys/role",
+    "action": "拒绝删除管理员角色",
+    "method": "POST",
+    "path": "/sysRole/delete",
+    "body": { "id": "role_admin" },
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "role-admin-batch-delete-denied",
+    "page": "/sys/role",
+    "action": "拒绝批量删除管理员角色",
+    "method": "POST",
+    "path": "/sysRole/deleteMultiple",
+    "body": ["role_admin"],
+    "expect": { "status": 200, "business": 403 },
+    "blocked": true
+  },
+  {
+    "id": "menu-query",
+    "page": "/sys/menu",
+    "action": "查询菜单树",
+    "path": "/sysMenu/treeList",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "menu-create",
+    "page": "/sys/menu",
+    "action": "新增菜单",
+    "method": "POST",
+    "path": "/sysMenu/save",
+    "body": { "id": "AUDIT_MENU", "name": "审计菜单", "pid": "menu_sys", "sort": 99, "isShow": 0, "type": 4, "permission": "audit:menu:view", "sysId": "0" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,pid,is_show,permission FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["审计菜单", "menu_sys", "0", "audit:menu:view"]
+  },
+  {
+    "id": "menu-update",
+    "page": "/sys/menu",
+    "action": "修改菜单",
+    "method": "POST",
+    "path": "/sysMenu/update",
+    "body": { "id": "AUDIT_MENU", "name": "审计菜单已修改", "pid": "menu_sys", "sort": 100, "isShow": 0, "type": 4, "permission": "audit:menu:edit", "sysId": "0" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,sort,permission FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["审计菜单已修改", "100", "audit:menu:edit"]
+  },
+  {
+    "id": "menu-delete",
+    "page": "/sys/menu",
+    "action": "删除菜单",
+    "method": "POST",
+    "path": "/sysMenu/delete",
+    "body": { "id": "AUDIT_MENU" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_menu WHERE id='AUDIT_MENU'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_roles_menus WHERE menu_id='AUDIT_MENU'", "DELETE FROM ss_sys_menu WHERE id='AUDIT_MENU'"]
+  },
+  {
+    "id": "system-query",
+    "page": "/sys/system",
+    "action": "查询系统",
+    "path": "/sysSystem/listAll",
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "system-create",
+    "page": "/sys/system",
+    "action": "新增系统",
+    "method": "POST",
+    "path": "/sysSystem/save",
+    "body": { "name": "AUDIT_审计系统", "code": "AUDIT_SYSTEM", "icon": "icon-shouye", "description": "审计系统", "sort": 99, "status": 1 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,code,sort,status FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["AUDIT_审计系统", "AUDIT_SYSTEM", "99", "1"]
+  },
+  {
+    "id": "system-update",
+    "page": "/sys/system",
+    "action": "修改系统",
+    "method": "POST",
+    "path": "/sysSystem/update",
+    "lookupSql": "SELECT id FROM ss_sys_system WHERE code='AUDIT_SYSTEM' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计系统已修改", "code": "AUDIT_SYSTEM", "description": "审计系统已修改", "sort": 100, "status": 0 },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,sort,status FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["AUDIT_审计系统已修改", "100", "0"]
+  },
+  {
+    "id": "system-delete",
+    "page": "/sys/system",
+    "action": "删除系统",
+    "method": "POST",
+    "path": "/sysSystem/delete",
+    "lookupSql": "SELECT id FROM ss_sys_system WHERE code='AUDIT_SYSTEM' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_system WHERE code='AUDIT_SYSTEM'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_system WHERE code='AUDIT_SYSTEM'"]
+  },
+  {
+    "id": "policy-query",
+    "page": "/sys/dataPolicy",
+    "action": "查询数据策略",
+    "path": "/sysDataPolicy/list",
+    "query": { "name": "AUDIT" },
+    "expect": { "status": 200, "business": 200 }
+  },
+  {
+    "id": "policy-create",
+    "page": "/sys/dataPolicy",
+    "action": "新增数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/save",
+    "body": { "name": "AUDIT_审计策略", "description": "审计策略", "expression": "region_code:420100", "priority": 99, "effect": "ALLOW", "roleId": "role_viewer" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,expression,priority,effect,role_id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略'",
+    "verifyContains": ["AUDIT_审计策略", "region_code:420100", "99", "ALLOW", "role_viewer"]
+  },
+  {
+    "id": "policy-detail",
+    "page": "/sys/dataPolicy",
+    "action": "查询数据策略详情",
+    "path": "/sysDataPolicy/{id}",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略' LIMIT 1",
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["AUDIT_审计策略", "region_code:420100"]
+  },
+  {
+    "id": "policy-preview",
+    "page": "/sys/dataPolicy",
+    "action": "预览数据策略",
+    "path": "/sysDataPolicy/preview",
+    "query": { "expression": "region_code:420100", "limit": 10 },
+    "expect": { "status": 200, "business": 200 },
+    "responseContains": ["\"valid\":true", "\"count\":1", "\"stcd\":\"A\""]
+  },
+  {
+    "id": "policy-update",
+    "page": "/sys/dataPolicy",
+    "action": "修改数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/update",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略' LIMIT 1",
+    "body": { "id": "{id}", "name": "AUDIT_审计策略已修改", "description": "审计策略已修改", "expression": "stcd:*", "priority": 100, "effect": "DENY", "roleId": "" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT name,expression,priority,effect,role_id FROM ss_sys_data_policy WHERE id='{id}'",
+    "verifyContains": ["AUDIT_审计策略已修改", "stcd:*", "100", "DENY"]
+  },
+  {
+    "id": "policy-delete",
+    "page": "/sys/dataPolicy",
+    "action": "删除数据策略",
+    "method": "POST",
+    "path": "/sysDataPolicy/delete",
+    "lookupSql": "SELECT id FROM ss_sys_data_policy WHERE name='AUDIT_审计策略已修改' LIMIT 1",
+    "body": { "id": "{id}" },
+    "expect": { "status": 200, "business": 200 },
+    "verifySql": "SELECT count(*) FROM ss_sys_data_policy WHERE id='{id}'",
+    "verifyContains": ["0"],
+    "cleanupSql": ["DELETE FROM ss_sys_data_policy WHERE name LIKE 'AUDIT_%'"]
+  },
+  {
+    "id": "office-query-blocked",
+    "page": "/sys/office",
+    "action": "查询单位（缺表阻塞）",
+    "path": "/sysOffice/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-create-blocked",
+    "page": "/sys/office",
+    "action": "新增单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/save",
+    "body": { "name": "AUDIT_审计单位" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-update-blocked",
+    "page": "/sys/office",
+    "action": "修改单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/update",
+    "body": { "id": "AUDIT_OFFICE", "name": "AUDIT_审计单位已修改" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-export-blocked",
+    "page": "/sys/office",
+    "action": "导出单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/exportExcel",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "office-delete-blocked",
+    "page": "/sys/office",
+    "action": "删除单位（缺表阻塞）",
+    "method": "POST",
+    "path": "/sysOffice/delete",
+    "body": { "id": "AUDIT_OFFICE" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "dict-query-blocked",
+    "page": "/sys/dict",
+    "action": "查询字典（缺表阻塞）",
+    "path": "/sysDict/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "oauth-client-query-blocked",
+    "page": "/sys/oauthClient",
+    "action": "查询OAuth客户端（缺表阻塞）",
+    "path": "/sysOauthClientDetails/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-station-query-blocked",
+    "page": "/sys/stationPermission",
+    "action": "查询测站权限（缺表阻塞）",
+    "path": "/sysRolesStations/list",
+    "query": { "roleId": "role_viewer" },
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-layer-query-blocked",
+    "page": "/sys/layerPermission",
+    "action": "查询图层权限（缺表阻塞）",
+    "path": "/sysRolesLayers/listByRole/role_viewer",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "role-base-layer-query-blocked",
+    "page": "/sys/baseLayerPermission",
+    "action": "查询底图权限（缺表阻塞）",
+    "path": "/sysRolesBaseLayers/listByRole/role_viewer",
+    "expect": { "status": 200 },
+    "blocked": true
+  },
+  {
+    "id": "operation-log-query-blocked",
+    "page": "/sys/log",
+    "action": "查询操作日志（缺表阻塞）",
+    "path": "/sysLog/list",
+    "expect": { "status": 200 },
+    "blocked": true
+  }
+]
+
+===== END FILE: test-reports/functional-action-cases-system.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-final-rules-5.json =====
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "system",
+      "pattern": "default",
+      "files": [
+        "water-business/src/main/resources/scripts/shell/datax_incremental_sync.sh"
+      ],
+      "rule": "#### Correctness\nIs the logic correct? Are there missing boundary conditions?\nAre exceptions handled properly?\nIs it thread-safe in concurrent scenarios?\n\n#### Security\nAre there security vulnerabilities such as SQL injection or XSS?\nIs sensitive information handled correctly?\nIs permission validation complete?\n\n#### Performance\nAre there obvious performance issues (e.g., N+1 queries, unnecessary loops)?\nAre resources properly released?\n\n#### Maintainability\nIs the code clear and easy to understand?\nDo names accurately express intent?\nDoes it follow the project’s existing code style and architecture patterns?\n\n#### Test Coverage\nDo critical logic paths have corresponding test cases?\nDo test cases cover boundary conditions?"
+    },
+    {
+      "group_id": 2,
+      "source": "custom",
+      "pattern": "**/*.java",
+      "files": [
+        "water-business/src/main/java/com/bixww/weixin/utils/MinioUtils.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsMessageHistory.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsSparePartsInfoController.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxUserStationsServiceImpl.java",
+        "water-business/src/main/java/com/bixww/video/org/model/SsVideoOrg.java",
+        "water-business/src/main/java/com/bixww/iot/controller/SsIotThingModelController.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsPaDto.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsBpbjQuery.java",
+        "water-business/src/main/java/com/bixww/cms/dto/ArticleList.java",
+        "water-business/src/main/java/com/bixww/weixin/service/MsgReplyService.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SysPortalConfigController.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageDingServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsAiRagStrategyController.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsConfigMapBaseLayerController.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageWechatServiceImpl.java",
+        "water-business/src/main/java/com/bixww/iot/model/SsIotThingModel.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsAiKnowledgeBaseController.java",
+        "water-business/src/main/java/com/bixww/sys/controller/SysUserController.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsWarnConfig.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageHistoryServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsConfigMapBaseLayerQuery.java",
+        "water-business/src/main/java/com/bixww/auth/controller/AuthTestController.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/WxMessageDto.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsHuananConfVideoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/model/WxUserStations.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsPaMapper.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsStcdKMapper.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsDataReceptionExpController.java",
+        "water-business/src/main/java/com/bixww/ss/model/SspaArea.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/MsgReplyRuleMapper.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageMailMapper.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsHexinzhouislandInfoDao.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageAudioService.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageHistoryMapper.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageCallService.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsMessageHistoryDao.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/RiverDto.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessageConfigConvert.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsWarnConfigConvert.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageDingService.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessageTagConvert.java",
+        "water-business/src/main/java/com/bixww/weixin/dto/RsvrDto.java",
+        "water-business/src/main/java/com/bixww/notify/notifyRule/service/impl/SsTagServiceImpl.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StStbprpBServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsHuananConfSyqService.java",
+        "water-business/src/main/java/com/bixww/weixin/service/MsgTemplateService.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsHuananConfVideoConvert.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsDataReceptionExpDao.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsSparePartsInfoDao.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsWarnMapper.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StRiverRServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsHuananLogService.java",
+        "water-business/src/main/java/com/bixww/weixin/enums/WxUserStationStatus.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageTagMapper.java",
+        "water-business/src/main/java/com/bixww/cms/service/TemplateMsgService.java",
+        "water-business/src/main/java/com/bixww/weixin/model/WxAuth.java"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。"
+    },
+    {
+      "group_id": 3,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/weixin/dao/WxUserStationsDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsStcdFilesDao.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    },
+    {
+      "group_id": 4,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "pom.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\nIn newly added code, the version must not contain the snapshot qualifier; any other version is allowed. Note: when no version is declared in the code, it is because the version is managed in the parent POM. Ignore this rule when the version number is not on a newly added line of code.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    }
+  ]
+}
+
+===== END FILE: test-reports/ocr-final-rules-5.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-second-files.json =====
+[
+  "water-business/pom.xml",
+  "water-business/src/main/resources/application.yml",
+  "water-business/src/main/java/com/bixww/sl/dao/StZqrlBDao.java",
+  "water-business/src/main/java/com/bixww/sl/dao/StZvarlBDao.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StRiverRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StRsvrRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/service/impl/StSoilRServiceImpl.java",
+  "water-business/src/main/java/com/bixww/sl/util/SqlSortUtils.java",
+  "water-business/src/main/resources/persistence/dao/sl/StZqrlBDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StZvarlBDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StRiverRDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StRsvrRDao.xml",
+  "water-business/src/main/resources/persistence/dao/sl/StSoilRDao.xml",
+  "water-business/src/main/java/com/bixww/ss/client/MQTTCilent.java",
+  "water-business/src/main/java/com/bixww/ss/client/OnMessageCallback.java",
+  "water-business/src/main/java/com/bixww/ss/mapper/SsStcdFilesMapper.java",
+  "water-business/src/main/java/com/bixww/ss/mapper/SsHuananLogMapper.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsRuleActServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageAudioServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageDingServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageWechatServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageConfigServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsSparePartsInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsDangerAreaInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsStcdFilesServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapLayerServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapBaseLayerServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SysPortalConfigServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/controller/SsStcdFilesController.java",
+  "water-business/src/main/java/com/bixww/ss/query/SsConfigMapLayerQuery.java",
+  "water-business/src/main/java/com/bixww/cms/controller/ArticleFilesController.java",
+  "water-business/src/main/java/com/bixww/cms/mapper/ArticleMapper.java",
+  "water-business/src/main/java/com/bixww/cms/service/impl/ArticleServiceImpl.java",
+  "water-business/src/main/resources/persistence/dao/com/bixww/cms/dao/ArticleDao.xml",
+  "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageConfigDao.xml",
+  "water-business/src/main/java/com/bixww/iot/controller/SsIotThingModelController.java",
+  "water-business/src/main/java/com/bixww/iot/service/impl/SsIotThingModelServiceImpl.java",
+  "water-business/src/main/java/com/bixww/meteo/controller/MeteoApiController.java",
+  "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+  "water-business/src/main/java/com/bixww/video/controller/VideoOrgController.java",
+  "water-business/src/main/java/com/bixww/video/controller/VideoPlatformController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxAccountController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxQrCodeController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxMsgController.java",
+  "water-business/src/main/java/com/bixww/weixin/controller/WxController.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxAccountServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxAssetsServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyRuleServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/MsgTemplateServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/service/impl/WxUserStationsServiceImpl.java",
+  "water-business/src/main/java/com/bixww/weixin/mapper/MsgReplyRuleMapper.java",
+  "water-business/src/main/java/com/bixww/weixin/mapper/WxUserStationsMapper.java",
+  "water-business/src/main/java/com/bixww/weixin/service/MsgReplyService.java",
+  "water-business/src/main/java/com/bixww/weixin/utils/MinioUtils.java",
+  "water-business/src/main/resources/database/sql/ss_wechat.sql",
+  "water-business/src/main/resources/persistence/dao/com/bixww/weixin/dao/WxUserStationsDao.xml",
+  "water-business/src/test/java/com/bixww/audit/RiverCacheKeyCollisionTest.java",
+  "water-business/src/test/java/com/bixww/audit/RiverOrderSqlInjectionIntegrationTest.java",
+  "water-business/src/test/java/com/bixww/audit/SsGridsetUploadTraversalTest.java",
+  "water-business/src/test/java/com/bixww/audit/SsTagEndpointIntegrationTest.java",
+  "water-business/src/test/java/com/bixww/audit/SysUserDefectReproductionTest.java",
+  "water-business/src/test/java/com/bixww/auth/oauth/config/MergedModulesCompatibilityTest.java",
+  "water-business/src/test/java/com/bixww/platform/config/PlatformSchedulingConfigTest.java",
+  "water-business/src/test/java/com/bixww/platform/scheduler/DailyStatsScheduleServiceTest.java",
+  "water-business/src/test/java/com/bixww/platform/scheduler/SchedulerConditionsTest.java",
+  "water-business/src/test/resources/application-audit.yml",
+  "water-business/src/test/resources/audit-schema.sql"
+]
+===== END FILE: test-reports/ocr-second-files.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-second-rules-04.json =====
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/cms/dao/ArticleDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageConfigDao.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    },
+    {
+      "group_id": 2,
+      "source": "custom",
+      "pattern": "**/*.java",
+      "files": [
+        "water-business/src/main/java/com/bixww/iot/controller/SsIotThingModelController.java",
+        "water-business/src/main/java/com/bixww/iot/service/impl/SsIotThingModelServiceImpl.java",
+        "water-business/src/main/java/com/bixww/meteo/controller/MeteoApiController.java",
+        "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+        "water-business/src/main/java/com/bixww/video/controller/VideoOrgController.java",
+        "water-business/src/main/java/com/bixww/video/controller/VideoPlatformController.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxAccountController.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxQrCodeController.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxMsgController.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxController.java"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。"
+    }
+  ]
+}
+
+===== END FILE: test-reports/ocr-second-rules-04.json =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/business/abac/engine/DefaultPolicyEvaluator.java =====
+package com.bixww.business.abac.engine;
+
+import com.bixww.business.abac.model.PolicyExpression;
+import com.bixww.business.abac.model.StationAttribute;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+/**
+ * 策略求值默认实现
+ *
+ * 核心流程：
+ * 1. 根据角色ID列表从缓存/数据库加载策略
+ * 2. 解析策略表达式为 AST
+ * 3. 求值每个表达式得到 stcd 集合（利用 Redis 缓存）
+ * 4. 合并所有策略结果（ALLOW 取并集，DENY 取差集）
+ *
+ * 注意：此类不标注 @Component，由 DataScopeAutoConfiguration 统一注册，
+ * 通过构造器注入 JdbcTemplate 和 StringRedisTemplate。
+ */
+public class DefaultPolicyEvaluator implements PolicyEvaluator {
+
+    private static final Logger log = LoggerFactory.getLogger(DefaultPolicyEvaluator.class);
+
+    /** Redis 缓存 Key 前缀 */
+    private static final String CACHE_PREFIX = "abac:policy:";
+    private static final String EXPRESSION_CACHE_PREFIX = "abac:expr:";
+    private static final long CACHE_TTL_HOURS = 1;
+
+    private final JdbcTemplate jdbcTemplate;
+    private final StringRedisTemplate redisTemplate;
+
+    /** 本地策略缓存（角色ID -> 策略列表，含 effect） */
+    private final ConcurrentHashMap<String, List<PolicyInfo>> localPolicyCache = new ConcurrentHashMap<>();
+
+    /**
+     * 构造器注入
+     */
+    public DefaultPolicyEvaluator(JdbcTemplate jdbcTemplate, StringRedisTemplate redisTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.redisTemplate = redisTemplate;
+    }
+
+    @Override
+    public Set<String> evaluate(List<String> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        // 收集所有角色的策略表达式（含 ALLOW/DENY effect）
+        List<PolicyInfo> allPolicies = new ArrayList<>();
+        for (String roleId : roleIds) {
+            allPolicies.addAll(getPolicies(roleId));
+        }
+
+        if (allPolicies.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        boolean allowWildcard = false;
+        boolean denyWildcard = false;
+        List<PolicyInfo> validPolicies = new ArrayList<>();
+        for (PolicyInfo policy : allPolicies) {
+            PolicyExpression ast;
+            try {
+                ast = PolicyExpressionParser.parse(policy.expression);
+            } catch (IllegalArgumentException e) {
+                log.error("角色存在无效数据策略，按无权限处理: {}", e.getMessage());
+                return Collections.emptySet();
+            }
+            if (ast.isWildcard()) {
+                if ("ALLOW".equalsIgnoreCase(policy.effect)) {
+                    allowWildcard = true;
+                } else {
+                    denyWildcard = true;
+                }
+            } else {
+                validPolicies.add(policy);
+            }
+        }
+
+        if (denyWildcard) {
+            return Collections.emptySet();
+        }
+
+        Set<String> allowedStcds = new HashSet<>();
+        Set<String> deniedStcds = new HashSet<>();
+        for (PolicyInfo policy : validPolicies) {
+            Set<String> matchedStcds = evaluateExpression(policy.expression);
+            if (matchedStcds == null) {
+                matchedStcds = Collections.emptySet();
+            }
+            if ("ALLOW".equalsIgnoreCase(policy.effect)) {
+                allowedStcds.addAll(matchedStcds);
+            } else {
+                deniedStcds.addAll(matchedStcds);
+            }
+        }
+
+        if (allowWildcard) {
+            if (deniedStcds.isEmpty()) {
+                return null;
+            }
+            try {
+                Set<String> allStcds = new HashSet<>(jdbcTemplate.queryForList(
+                        "SELECT stcd FROM st_stbprp_b", String.class));
+                allStcds.removeAll(deniedStcds);
+                return allStcds;
+            } catch (Exception e) {
+                log.error("查询全部站点失败，按无权限处理", e);
+                return Collections.emptySet();
+            }
+        }
+
+        allowedStcds.removeAll(deniedStcds);
+        return allowedStcds;
+    }
+
+    @Override
+    public void refreshCache(String roleId) {
+        localPolicyCache.remove(roleId);
+        // 清除 Redis 中该角色的策略缓存
+        Set<String> keys = redisTemplate.keys(CACHE_PREFIX + roleId + ":*");
+        if (keys != null && !keys.isEmpty()) {
+            redisTemplate.delete(keys);
+        }
+        log.info("刷新角色策略缓存: roleId={}", roleId);
+    }
+
+    @Override
+    public void refreshAllCache() {
+        localPolicyCache.clear();
+        Set<String> keys = redisTemplate.keys(CACHE_PREFIX + "*");
+        if (keys != null && !keys.isEmpty()) {
+            redisTemplate.delete(keys);
+        }
+        keys = redisTemplate.keys(EXPRESSION_CACHE_PREFIX + "*");
+        if (keys != null && !keys.isEmpty()) {
+            redisTemplate.delete(keys);
+        }
+        log.info("刷新全部策略缓存");
+    }
+
+    @Override
+    public Set<String> previewExpression(String expression) {
+        return evaluateExpression(expression);
+    }
+
+    // ---- 内部方法 ----
+
+    /**
+     * 获取角色对应的策略列表（含 effect，带本地缓存）
+     */
+    private List<PolicyInfo> getPolicies(String roleId) {
+        return localPolicyCache.computeIfAbsent(roleId, this::loadPoliciesFromDB);
+    }
+
+    /**
+     * 从数据库加载角色策略（保留 expression + effect）
+     */
+    private List<PolicyInfo> loadPoliciesFromDB(String roleId) {
+        try {
+            // 优先从 Redis 缓存读取（格式：expression||effect）
+            String cacheKey = CACHE_PREFIX + roleId;
+            List<String> cached = redisTemplate.opsForList().range(cacheKey, 0, -1);
+            if (cached != null && !cached.isEmpty()) {
+                List<PolicyInfo> result = new ArrayList<>();
+                for (String entry : cached) {
+                    int sep = entry.lastIndexOf("||");
+                    if (sep > 0) {
+                        result.add(new PolicyInfo(entry.substring(0, sep), entry.substring(sep + 2)));
+                    } else {
+                        result.add(new PolicyInfo(entry, "ALLOW"));
+                    }
+                }
+                return result;
+            }
+
+            // 查数据库（保留 effect 字段）
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT expression, effect FROM ss_sys_data_policy WHERE role_id = ? ORDER BY priority DESC",
+                    roleId
+            );
+
+            List<PolicyInfo> policies = rows.stream()
+                    .map(row -> new PolicyInfo(
+                            row.get("expression").toString(),
+                            row.get("effect") != null ? row.get("effect").toString() : "ALLOW"))
+                    .collect(Collectors.toList());
+
+            // 写入 Redis 缓存（expression||effect 格式）
+            if (!policies.isEmpty()) {
+                List<String> cacheValues = policies.stream()
+                        .map(p -> p.expression + "||" + p.effect)
+                        .collect(Collectors.toList());
+                redisTemplate.opsForList().rightPushAll(cacheKey, cacheValues);
+                redisTemplate.expire(cacheKey, CACHE_TTL_HOURS, TimeUnit.HOURS);
+            }
+
+            return policies;
+        } catch (Exception e) {
+            log.error("加载角色策略失败: roleId={}", roleId, e);
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * 求值单个策略表达式，返回匹配的 stcd 集合
+     */
+    private Set<String> evaluateExpression(String expression) {
+        PolicyExpression ast = PolicyExpressionParser.parse(expression);
+        return evaluateAST(ast);
+    }
+
+    /**
+     * 递归求值 AST
+     */
+    private Set<String> evaluateAST(PolicyExpression expr) {
+        if (expr == null || expr.isWildcard()) {
+            return null; // null 表示全部
+        }
+
+        switch (expr.getType()) {
+            case CONDITION:
+                return evaluateCondition(expr.getAttribute(), expr.getValue());
+            case AND:
+                return evaluateAnd(expr.getChildren());
+            case OR:
+                return evaluateOr(expr.getChildren());
+            default:
+                return Collections.emptySet();
+        }
+    }
+
+    /**
+     * 求值单条件：根据属性查站点
+     */
+    private Set<String> evaluateCondition(String attributeName, String value) {
+        StationAttribute attr = StationAttribute.fromName(attributeName);
+        if (attr == null) {
+            log.warn("未知的站点属性: {}", attributeName);
+            return Collections.emptySet();
+        }
+
+        String valueHash = org.springframework.util.DigestUtils.md5DigestAsHex(
+                value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        String cacheKey = EXPRESSION_CACHE_PREFIX + attributeName + ":" + valueHash;
+        String cachedStr = redisTemplate.opsForValue().get(cacheKey);
+        if (cachedStr != null) {
+            return cachedStr.isEmpty() ? Collections.emptySet()
+                    : new HashSet<>(Arrays.asList(cachedStr.split(",")));
+        }
+
+        // 查询数据库
+        try {
+            List<Object> args = new ArrayList<>();
+            String sql = buildConditionSql(attr, value, args);
+            List<String> stcds = jdbcTemplate.queryForList(sql, args.toArray(), String.class);
+
+            Set<String> result = new HashSet<>(stcds);
+
+            // 写入 Redis 缓存
+            redisTemplate.opsForValue().set(cacheKey, String.join(",", result), CACHE_TTL_HOURS, TimeUnit.HOURS);
+
+            return result;
+        } catch (Exception e) {
+            log.error("查询站点条件失败: {}={}", attributeName, value, e);
+            return Collections.emptySet();
+        }
+    }
+
+    /**
+     * 构建条件查询 SQL
+     */
+    private String buildConditionSql(StationAttribute attr, String value, List<Object> args) {
+        String column = attr.getColumnName();
+        // 支持 LIKE 查询（值中包含 %）
+        if (value.contains("%")) {
+            args.add(value);
+            return "SELECT stcd FROM st_stbprp_b WHERE " + column + " LIKE ?";
+        }
+        // 支持 IN 查询（逗号分隔多值）
+        if (value.contains(",")) {
+            List<String> values = Arrays.stream(value.split(","))
+                    .map(String::trim)
+                    .filter(v -> !v.isEmpty())
+                    .collect(Collectors.toList());
+            if (values.isEmpty()) {
+                return "SELECT stcd FROM st_stbprp_b WHERE 1 = 0";
+            }
+            String placeholders = values.stream().map(v -> "?").collect(Collectors.joining(","));
+            args.addAll(values);
+            return "SELECT stcd FROM st_stbprp_b WHERE " + column + " IN (" + placeholders + ")";
+        }
+        args.add(value);
+        return "SELECT stcd FROM st_stbprp_b WHERE " + column + " = ?";
+    }
+
+    /**
+     * 求值 AND：取交集
+     */
+    private Set<String> evaluateAnd(List<PolicyExpression> children) {
+        if (children == null || children.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        Set<String> result = null;
+        for (PolicyExpression child : children) {
+            Set<String> childResult = evaluateAST(child);
+            if (childResult == null) {
+                // 通配符，不影响交集
+                continue;
+            }
+            if (result == null) {
+                result = new HashSet<>(childResult);
+            } else {
+                result.retainAll(childResult);
+            }
+        }
+
+        return result != null ? result : Collections.emptySet();
+    }
+
+    /**
+     * 求值 OR：取并集
+     */
+    private Set<String> evaluateOr(List<PolicyExpression> children) {
+        if (children == null || children.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        Set<String> result = new HashSet<>();
+        for (PolicyExpression child : children) {
+            Set<String> childResult = evaluateAST(child);
+            if (childResult == null) {
+                // 通配符，返回 null 表示全部
+                return null;
+            }
+            result.addAll(childResult);
+        }
+
+        return result;
+    }
+
+    // ---- 内部类 ----
+
+    private static class PolicyInfo {
+        String expression;
+        String effect;
+
+        PolicyInfo(String expression, String effect) {
+            this.expression = expression;
+            this.effect = effect;
+        }
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/business/abac/engine/DefaultPolicyEvaluator.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/cms/model/SsArticle.java =====
+package com.bixww.cms.model;
+
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.io.Serializable;
+
+@TableName("ss_article")
+public class SsArticle implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String id;
+    private String categoryId;
+    private String title;
+    private String source;
+    private String descr;
+    private String createBy;
+    private String createTime;
+    private String updateBy;
+    private String updateTime;
+    private String modelId;
+
+    public static long getSerialVersionUID() {
+        return serialVersionUID;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(String categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getDescr() {
+        return descr;
+    }
+
+    public void setDescr(String descr) {
+        this.descr = descr;
+    }
+
+    public String getCreateBy() {
+        return createBy;
+    }
+
+    public void setCreateBy(String createBy) {
+        this.createBy = createBy;
+    }
+
+    public String getUpdateBy() {
+        return updateBy;
+    }
+
+    public void setUpdateBy(String updateBy) {
+        this.updateBy = updateBy;
+    }
+
+    public String getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(String createTime) {
+        this.createTime = createTime;
+    }
+
+    public String getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(String updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    public String getModelId() {
+        return modelId;
+    }
+
+    public void setModelId(String modelId) {
+        this.modelId = modelId;
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/cms/model/SsArticle.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java =====
+package com.bixww.meteo.controller;
+
+import com.bixww.common.vo.CommonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.Data;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.io.File;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 降雨网格：本地 NetCDF(.nc) 文件解析引擎。
+ * <p>
+ * 规则（目录/命名正则/变量/时间维度）持久化于 ss_meteo_nc_rule；
+ * 解析基于 ucar cdm-core 读取文件元信息与网格规模，结果落 ss_meteo_nc_log。
+ * 支持目录扫描批量解析与单文件立即解析。
+ * </p>
+ */
+@Api(tags = "降雨网格-本地NC解析")
+@RestController
+@RequestMapping("/meteo/nc")
+public class MeteoNcController {
+
+    @Resource
+    private JdbcTemplate jdbcTemplate;
+
+    // ================= 规则 =================
+
+    @ApiOperation("读取解析规则（单行）")
+    @GetMapping("/rule")
+    public CommonResult<Map<String, Object>> getRule() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT enabled, base_path, sub_path, file_regex, var_name, time_dim, crs, resample, update_time"
+                        + " FROM ss_meteo_nc_rule WHERE id='default'");
+        if (rows.isEmpty()) {
+            jdbcTemplate.update("INSERT INTO ss_meteo_nc_rule (id) VALUES ('default')");
+            return getRule();
+        }
+        return CommonResult.success(rows.get(0));
+    }
+
+    @ApiOperation("保存解析规则")
+    @PostMapping("/rule")
+    public CommonResult<Integer> saveRule(@RequestBody Map<String, Object> rule) {
+        jdbcTemplate.update(
+                "UPDATE ss_meteo_nc_rule SET enabled=?, base_path=?, sub_path=?, file_regex=?, var_name=?, time_dim=?, crs=?, resample=?, update_time=now()"
+                        + " WHERE id='default'",
+                intVal(rule.get("enabled"), 1),
+                str(rule.getOrDefault("basePath", "/data/meteo/")),
+                str(rule.getOrDefault("subPath", "grid_rainfall/cma/")),
+                str(rule.getOrDefault("fileRegex", "^Z_NAFP_C_BABJ_(\\d{8})(\\d{6})_P_.*\\.nc$")),
+                str(rule.getOrDefault("varName", "tp")),
+                str(rule.getOrDefault("timeDim", "time")),
+                str(rule.getOrDefault("crs", "4326")),
+                str(rule.getOrDefault("resample", "nearest")));
+        return CommonResult.success(1);
+    }
+
+    // ================= 解析 =================
+
+    @Data
+    public static class ParseResult {
+        private String fileName;
+        private Long gridCount;
+        private Boolean status;
+        private String message;
+        private String dataTime;
+        private Map<String, Object> meta = new LinkedHashMap<>();
+    }
+
+    @ApiOperation("立即解析单个文件（服务端绝对路径）")
+    @PostMapping("/parse")
+    public CommonResult<ParseResult> parse(@RequestBody Map<String, String> body) {
+        String path = body == null ? null : body.get("path");
+        if (path == null || path.trim().isEmpty()) {
+            return CommonResult.failed("请提供文件路径");
+        }
+        try {
+            Map<String, Object> rule = getRule().getResult();
+            File root = new File(str(rule.get("base_path")) + str(rule.get("sub_path"))).getCanonicalFile();
+            File file = new File(path.trim()).getCanonicalFile();
+            if (!file.getPath().startsWith(root.getPath() + File.separator)
+                    || !file.getName().toLowerCase(Locale.ROOT).endsWith(".nc") || !file.isFile()) {
+                return CommonResult.failed("文件不在解析目录内或不是有效的NC文件");
+            }
+            ParseResult result = parseFile(file);
+            log(result);
+            return CommonResult.success(result);
+        } catch (Exception e) {
+            return CommonResult.failed("文件路径校验失败: " + e.getMessage());
+        }
+    }
+
+    @ApiOperation("扫描规则目录并解析全部匹配的 .nc 文件")
+    @PostMapping("/scan")
+    public CommonResult<List<ParseResult>> scan() {
+        Map<String, Object> rule = getRule().getResult();
+        String dir = str(rule.get("base_path")) + str(rule.get("sub_path"));
+        File root = new File(dir);
+        if (!root.isDirectory()) {
+            return CommonResult.failed("目录不存在: " + dir);
+        }
+        Pattern pattern;
+        try {
+            pattern = Pattern.compile(str(rule.get("file_regex")));
+        } catch (Exception e) {
+            return CommonResult.failed("文件名正则非法: " + e.getMessage());
+        }
+        List<ParseResult> results = new ArrayList<>();
+        File[] files = root.listFiles((d, n) -> n.toLowerCase().endsWith(".nc"));
+        if (files != null) {
+            for (File f : files) {
+                if (!pattern.matcher(f.getName()).matches()) {
+                    continue;
+                }
+                ParseResult r = parseFile(f);
+                log(r);
+                results.add(r);
+            }
+        }
+        return CommonResult.success(results);
+    }
+
+    @ApiOperation("解析日志列表")
+    @GetMapping("/logs")
+    public CommonResult<List<Map<String, Object>>> logs() {
+        return CommonResult.success(jdbcTemplate.queryForList(
+                "SELECT id, file_name, grid_count, status, message, data_time, parse_time"
+                        + " FROM ss_meteo_nc_log ORDER BY parse_time DESC LIMIT 100"));
+    }
+
+    // ================= 内部：ucar 解析 =================
+
+    private ParseResult parseFile(File file) {
+        ParseResult result = new ParseResult();
+        result.setFileName(file.getName());
+        ucar.nc2.NetcdfFile nc = null;
+        try {
+            nc = ucar.nc2.NetcdfFile.open(file.getAbsolutePath());
+            // 命名正则提取时间戳
+            String regex = str(getRule().getResult().get("file_regex"));
+            try {
+                Matcher m = Pattern.compile(regex).matcher(file.getName());
+                if (m.find()) {
+                    StringBuilder ts = new StringBuilder();
+                    for (int i = 1; i <= m.groupCount(); i++) {
+                        if (m.group(i) != null) {
+                            ts.append(m.group(i));
+                        }
+                    }
+                    result.setDataTime(ts.length() >= 14 ? ts.substring(0, 14) : ts.toString());
+                }
+            } catch (Exception ignored) {
+            }
+            String varName = str(getRule().getResult().get("var_name"));
+            ucar.nc2.Variable var = nc.findVariable(varName);
+            if (var == null) {
+                result.setStatus(false);
+                StringBuilder vars = new StringBuilder();
+                for (ucar.nc2.Variable v : nc.getVariables()) { vars.append(v.getShortName()).append(" "); }
+                result.setMessage("变量 [" + varName + "] 不存在；文件变量: " + vars.toString().trim());
+                return result;
+            }
+            // 网格规模 = 各维度乘积（时间步 × y × x）
+            long total = 1;
+            List<String> dims = new ArrayList<>();
+            for (ucar.nc2.Dimension d : var.getDimensions()) {
+                dims.add(d.getName() + ":" + d.getLength());
+                total *= d.getLength();
+            }
+            result.setGridCount(total);
+            result.setStatus(true);
+            result.setMessage("解析成功");
+            result.getMeta().put("dimensions", dims);
+            result.getMeta().put("dataType", String.valueOf(var.getDataType()));
+            ucar.nc2.Attribute unitsAttr = nc.findGlobalAttribute(varName + ":units");
+            if (unitsAttr == null) {
+                unitsAttr = var.findAttribute("units");
+            }
+            result.getMeta().put("units", unitsAttr == null ? "" : String.valueOf(unitsAttr.getValue(0)));
+            result.getMeta().put("fileSize", file.length());
+            return result;
+        } catch (Throwable e) {
+            result.setStatus(false);
+            result.setMessage("NetCDF 打开失败: " + e.getMessage());
+            return result;
+        } finally {
+            if (nc != null) {
+                try { nc.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    private void log(ParseResult r) {
+        try {
+            jdbcTemplate.update(
+                    "INSERT INTO ss_meteo_nc_log (file_name, grid_count, status, message, data_time) VALUES (?,?,?,?,?)",
+                    r.getFileName(), r.getGridCount(), Boolean.TRUE.equals(r.getStatus()) ? 1 : 0,
+                    r.getMessage(), r.getDataTime());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String str(Object o) {
+        return o == null ? "" : String.valueOf(o);
+    }
+
+    private static int intVal(Object o, int def) {
+        try {
+            return o == null ? def : (Integer.parseInt(str(o)));
+        } catch (Exception e) {
+            return def;
+        }
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/controller/SsMessageDingController.java =====
+package com.bixww.ss.controller;
+
+import com.bixww.ss.dto.SsMessageDingDto;
+import com.bixww.ss.query.SsQuery;
+import com.bixww.ss.service.SsMessageDingService;
+import com.bixww.common.vo.CommonResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("/ss/messageDing")
+public class SsMessageDingController {
+
+    @Autowired
+    private SsMessageDingService service;
+
+
+    @ApiOperation("钉钉机器人查询")
+    @RequestMapping(value = "/list",method = RequestMethod.GET)
+    @ResponseBody
+    private CommonResult<List<SsMessageDingDto>> list(SsQuery query) {
+        return CommonResult.success(service.list(query));
+    }
+
+    @ApiOperation("钉钉机器人删除信息")
+    @RequestMapping(value = "/delete",method = RequestMethod.POST)
+    public CommonResult<Integer> delete(@RequestBody SsQuery query){
+        int count = service.deleteByID(query);
+        return CommonResult.success(count);
+    }
+
+    @PostMapping("/deleteMultiple")
+    @ApiOperation(value = "批量删除")
+    @ResponseBody
+    public CommonResult<Integer> deleteMultiple(@RequestBody ArrayList<String> idList){
+        try {
+            return CommonResult.success(service.deleteMultiple(idList));
+        } catch (Exception e) {
+            return CommonResult.failed();
+        }
+    }
+
+    @ApiOperation("钉钉机器人修改信息")
+    @RequestMapping(value = "/update",method = RequestMethod.POST)
+    public CommonResult<Integer> update(@RequestBody SsMessageDingDto ssMessageDingDto){
+        int count = service.update(ssMessageDingDto);
+        return CommonResult.success(count);
+    }
+
+    @ApiOperation("钉钉机器人新增信息")
+    @RequestMapping(value = "/save",method = RequestMethod.POST)
+    public CommonResult<Integer> insert(@RequestBody SsMessageDingDto ssMessageDingDto){
+        int count = service.insert(ssMessageDingDto);
+        return CommonResult.success(count);
+    }
+
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/controller/SsMessageDingController.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/dto/SsMessageWechatDto.java =====
+package com.bixww.ss.dto;
+
+import lombok.Data;
+
+@Data
+public class SsMessageWechatDto {
+
+    private Integer id;
+    private String name;
+    private String apiurl;
+    private String corpid;
+    private String agentid;
+    private String secret;
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/dto/SsMessageWechatDto.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/dto/SsPaStcdManageDto.java =====
+package com.bixww.ss.dto;
+
+public class SsPaStcdManageDto {
+    private String id;
+    /**
+     * 测站编码
+     */
+    private String stcd;
+    /**
+     * 测站名称
+     */
+    private String stnm;
+
+    /**
+     * 面PA系数
+     */
+    private String paCoefficiemnt;
+
+    /**
+     * 最大值
+     */
+    private String maxValue;
+
+    /**
+     * 月份
+     */
+    private String mayK;
+    private String junK;
+    private String juiK;
+    private String augK;
+    private String sepK;
+    private String octK;
+
+    //序号
+    private int order;
+    /**
+     * 方案名称
+     */
+    private String projectName;
+
+    private String projectId;
+
+    /**
+     * 流域ID
+     */
+    private String bsnmId;
+
+    //分区Id
+    private String areaId;
+
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getStcd() {
+        return stcd;
+    }
+
+    public void setStcd(String stcd) {
+        this.stcd = stcd;
+    }
+
+    public String getStnm() {
+        return stnm;
+    }
+
+    public void setStnm(String stnm) {
+        this.stnm = stnm;
+    }
+
+    public String getPaCoefficiemnt() {
+        return paCoefficiemnt;
+    }
+
+    public void setPaCoefficiemnt(String paCoefficiemnt) {
+        this.paCoefficiemnt = paCoefficiemnt;
+    }
+
+    public String getMaxValue() {
+        return maxValue;
+    }
+
+    public void setMaxValue(String maxValue) {
+        this.maxValue = maxValue;
+    }
+
+    public String getMayK() {
+        return mayK;
+    }
+
+    public void setMayK(String mayK) {
+        this.mayK = mayK;
+    }
+
+    public String getJunK() {
+        return junK;
+    }
+
+    public void setJunK(String junK) {
+        this.junK = junK;
+    }
+
+    public String getJuiK() {
+        return juiK;
+    }
+
+    public void setJuiK(String juiK) {
+        this.juiK = juiK;
+    }
+
+    public String getAugK() {
+        return augK;
+    }
+
+    public void setAugK(String augK) {
+        this.augK = augK;
+    }
+
+    public String getSepK() {
+        return sepK;
+    }
+
+    public void setSepK(String sepK) {
+        this.sepK = sepK;
+    }
+
+    public String getOctK() {
+        return octK;
+    }
+
+    public void setOctK(String octK) {
+        this.octK = octK;
+    }
+
+    public int getOrder() {
+        return order;
+    }
+
+    public void setOrder(int order) {
+        this.order = order;
+    }
+
+    public String getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(String projectId) {
+        this.projectId = projectId;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
+    }
+
+    public String getBsnmId() {
+        return bsnmId;
+    }
+
+    public void setBsnmId(String bsnmId) {
+        this.bsnmId = bsnmId;
+    }
+
+    public String getAreaId() {
+        return areaId;
+    }
+
+    public void setAreaId(String areaId) {
+        this.areaId = areaId;
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/dto/SsPaStcdManageDto.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SsHuananConfVideoMapper.java =====
+package com.bixww.ss.mapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SsHuananConfVideo;
+import com.bixww.ss.query.SsHuananConfVideoQuery;
+import com.bixww.xcommon.mybatis.query.QueryWrapperX;
+import com.bixww.xcommon.util.StringUtils;
+import java.util.List;
+
+public interface SsHuananConfVideoMapper  extends BaseMapper<SsHuananConfVideo> {
+
+    default List<SsHuananConfVideo> list(SsHuananConfVideoQuery query){
+        String type= query.getType();
+        QueryWrapperX queryWrapperX = new QueryWrapperX<SsHuananConfVideo>();
+        if (StringUtils.isNotBlank(type)) {
+            queryWrapperX.like("TYPE", type);
+        }
+
+        return selectList(queryWrapperX);
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SsHuananConfVideoMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SsMessageConfigMapper.java =====
+package com.bixww.ss.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SsMessageConfig;
+import com.bixww.ss.query.SsQuery;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public interface SsMessageConfigMapper extends BaseMapper<SsMessageConfig> {
+
+    default List<SsMessageConfig> list(SsQuery query) {
+        return selectList(new QueryWrapper<SsMessageConfig>());
+    }
+
+    default int deleteMultiple(ArrayList<String> idList){
+        if (idList != null && idList.size() >0){
+            return deleteBatchIds(idList);
+        } else {
+            return 1;
+        }
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SsMessageConfigMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SsStcdDamageMapper.java =====
+package com.bixww.ss.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SsStcdDamage;
+
+public interface SsStcdDamageMapper extends BaseMapper<SsStcdDamage> {
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SsStcdDamageMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananConfSyq.java =====
+package com.bixww.ss.model;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
+
+@Data
+public class SsHuananConfSyq {
+
+    @TableId(value = "id",type = IdType.AUTO)
+    private String id;
+    private String weStcd;
+    private String stcd;
+    private String startDate;
+    private String endDate;
+
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananConfSyq.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananConfVideo.java =====
+package com.bixww.ss.model;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
+
+@Data
+public class SsHuananConfVideo {
+
+    @TableId(value = "id",type = IdType.AUTO)
+    private String id;
+    private String weStcd;
+    private String facilityOrder;
+    private String type;
+
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananConfVideo.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/model/SsMessageWechat.java =====
+package com.bixww.ss.model;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+@TableName("SS_MESSAGE_WECHAT")
+public class SsMessageWechat {
+
+  @TableId(value = "id",type = IdType.AUTO)
+  private Integer id;
+
+  private String name;
+  private String apiurl;
+  private String corpid;
+  private String agentid;
+  private String secret;
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public Integer getId() {
+    return id;
+  }
+
+  public void setId(Integer id) {
+    this.id = id;
+  }
+
+  public String getApiurl() {
+    return apiurl;
+  }
+
+  public void setApiurl(String apiurl) {
+    this.apiurl = apiurl;
+  }
+
+
+  public String getCorpid() {
+    return corpid;
+  }
+
+  public void setCorpid(String corpid) {
+    this.corpid = corpid;
+  }
+
+
+  public String getAgentid() {
+    return agentid;
+  }
+
+  public void setAgentid(String agentid) {
+    this.agentid = agentid;
+  }
+
+
+  public String getSecret() {
+    return secret;
+  }
+
+  public void setSecret(String secret) {
+    this.secret = secret;
+  }
+
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/model/SsMessageWechat.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/model/SsPaBsnmStcd.java =====
+package com.bixww.ss.model;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+@TableName("SS_PA_BSNM_STCD")
+public class SsPaBsnmStcd {
+    @TableId(value ="id",type= IdType.AUTO)
+    private String id;
+    /**
+     * 测站编码
+     */
+    private String stcd;
+    /**
+     * 测站名称
+     */
+    private String stnm;
+    /**
+     * 最大值
+     */
+    private String maxValue;
+
+
+    //流域Id
+    private String bsnmId;
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getStcd() {
+        return stcd;
+    }
+
+    public void setStcd(String stcd) {
+        this.stcd = stcd;
+    }
+
+    public String getStnm() {
+        return stnm;
+    }
+
+    public void setStnm(String stnm) {
+        this.stnm = stnm;
+    }
+
+    public String getMaxValue() {
+        return maxValue;
+    }
+
+    public void setMaxValue(String maxValue) {
+        this.maxValue = maxValue;
+    }
+
+    public String getBsnmId() {
+        return bsnmId;
+    }
+
+    public void setBsnmId(String bsnmId) {
+        this.bsnmId = bsnmId;
+    }
+
+    @Override
+    public String toString() {
+        return "SsPaBsnmStcd{" +
+                "id='" + id + '\'' +
+                ", stcd='" + stcd + '\'' +
+                ", stnm='" + stnm + '\'' +
+                ", maxValue='" + maxValue + '\'' +
+                ", bsnmId='" + bsnmId + '\'' +
+                '}';
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/model/SsPaBsnmStcd.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsHuananConfVideoServiceImpl.java =====
+package com.bixww.ss.service.impl;
+import com.bixww.ss.mapper.SsHuananConfVideoMapper;
+import com.bixww.ss.model.SsHuananConfVideo;
+import com.bixww.ss.query.SsHuananConfVideoQuery;
+import com.bixww.ss.service.SsHuananConfVideoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class SsHuananConfVideoServiceImpl implements SsHuananConfVideoService {
+
+    @Autowired
+    private SsHuananConfVideoMapper mapper;
+
+
+    @Override
+    public List<SsHuananConfVideo> list(SsHuananConfVideoQuery query) {
+        return mapper.list(query);
+    }
+
+    @Override
+    public int deleteByID(SsHuananConfVideo ssHuananConfVideo) {
+        return mapper.deleteById(ssHuananConfVideo);
+    }
+
+    @Override
+    public int update(SsHuananConfVideo ssHuananConfVideo) {
+        return mapper.updateById(ssHuananConfVideo);
+    }
+
+    @Override
+    public int insert(SsHuananConfVideo ssHuananConfVideo) {
+        return mapper.insert(ssHuananConfVideo);
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsHuananConfVideoServiceImpl.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/video/org/model/SsVideoOrg.java =====
+package com.bixww.video.org.model;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 视频组织/设备树节点（机构与摄像机同表，node_type 区分）。
+ */
+@TableName("ss_video_org")
+public class SsVideoOrg {
+
+    @TableId
+    private String id;
+
+    @ApiModelProperty("父节点ID（根为空）")
+    private String parentId;
+
+    @ApiModelProperty("名称（机构名/设备名）")
+    private String name;
+
+    @ApiModelProperty("节点类型 org=机构 / device=摄像机")
+    private String nodeType;
+
+    @ApiModelProperty("来源平台 hikvision/ezviz/dahua/nvr/local")
+    private String platformType;
+
+    @ApiModelProperty("设备类型 枪机/球机(PTZ)/半球/热成像")
+    private String deviceType;
+
+    @ApiModelProperty("通道号")
+    private String channelNo;
+
+    @ApiModelProperty("IP")
+    private String ip;
+
+    @ApiModelProperty("状态 1=在线 0=离线")
+    private Integer status;
+
+    @ApiModelProperty("播放地址 rtsp/hls/flv")
+    private String streamUrl;
+
+    @ApiModelProperty("关联测站编码")
+    private String stcd;
+
+    private Integer sort;
+
+    private Date createTime;
+
+    @TableField(exist = false)
+    private List<SsVideoOrg> children = new java.util.ArrayList<>();
+
+    @TableField(exist = false)
+    private Long deviceCount;
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getParentId() { return parentId; }
+    public void setParentId(String parentId) { this.parentId = parentId; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getNodeType() { return nodeType; }
+    public void setNodeType(String nodeType) { this.nodeType = nodeType; }
+    public String getPlatformType() { return platformType; }
+    public void setPlatformType(String platformType) { this.platformType = platformType; }
+    public String getDeviceType() { return deviceType; }
+    public void setDeviceType(String deviceType) { this.deviceType = deviceType; }
+    public String getChannelNo() { return channelNo; }
+    public void setChannelNo(String channelNo) { this.channelNo = channelNo; }
+    public String getIp() { return ip; }
+    public void setIp(String ip) { this.ip = ip; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public String getStreamUrl() { return streamUrl; }
+    public void setStreamUrl(String streamUrl) { this.streamUrl = streamUrl; }
+    public String getStcd() { return stcd; }
+    public void setStcd(String stcd) { this.stcd = stcd; }
+    public Integer getSort() { return sort; }
+    public void setSort(Integer sort) { this.sort = sort; }
+    public Date getCreateTime() { return createTime; }
+    public void setCreateTime(Date createTime) { this.createTime = createTime; }
+    public List<SsVideoOrg> getChildren() { return children; }
+    public void setChildren(List<SsVideoOrg> children) { this.children = children; }
+    public Long getDeviceCount() { return deviceCount; }
+    public void setDeviceCount(Long deviceCount) { this.deviceCount = deviceCount; }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/video/org/model/SsVideoOrg.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyServiceImpl.java =====
+package com.bixww.weixin.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.bixww.weixin.config.TaskExcutor;
+import com.bixww.weixin.model.MsgReplyRule;
+import com.bixww.weixin.model.WxMsg;
+import com.bixww.weixin.service.MsgReplyRuleService;
+import com.bixww.weixin.service.MsgReplyService;
+import com.bixww.weixin.service.WxMsgService;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import me.chanjar.weixin.common.error.WxErrorException;
+import me.chanjar.weixin.mp.api.WxMpService;
+import me.chanjar.weixin.mp.bean.kefu.WxMpKefuMessage;
+import me.chanjar.weixin.mp.builder.kefu.ImageBuilder;
+import me.chanjar.weixin.mp.builder.kefu.MiniProgramPageBuilder;
+import me.chanjar.weixin.mp.builder.kefu.MpNewsBuilder;
+import me.chanjar.weixin.mp.builder.kefu.MusicBuilder;
+import me.chanjar.weixin.mp.builder.kefu.NewsBuilder;
+import me.chanjar.weixin.mp.builder.kefu.TextBuilder;
+import me.chanjar.weixin.mp.builder.kefu.VideoBuilder;
+import me.chanjar.weixin.mp.builder.kefu.VoiceBuilder;
+import me.chanjar.weixin.mp.builder.kefu.WxCardBuilder;
+import me.chanjar.weixin.mp.builder.kefu.WxMsgMenuBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MsgReplyServiceImpl implements MsgReplyService {
+   private static final Logger log = LoggerFactory.getLogger(MsgReplyServiceImpl.class);
+   @Autowired
+   MsgReplyRuleService msgReplyRuleService;
+   @Autowired
+   WxMpService wxMpService;
+   @Value("${wx.mp.autoReplyInterval:1000}")
+   Long autoReplyInterval;
+   @Autowired
+   WxMsgService wxMsgService;
+
+   public boolean tryAutoReply(String appid, boolean exactMatch, String toUser, String keywords) {
+      try {
+         List<MsgReplyRule> rules = this.msgReplyRuleService.getMatchedRules(appid, exactMatch, keywords);
+         if (rules.isEmpty()) {
+            return false;
+         } else {
+            for (MsgReplyRule rule : rules) {
+               if (!isSupportedReplyType(rule.getReplyType())) {
+                  throw new IllegalArgumentException("不支持的回复类型: " + rule.getReplyType());
+               }
+            }
+            long delay = 0L;
+
+            for(Iterator var8 = rules.iterator(); var8.hasNext(); delay += this.autoReplyInterval) {
+               MsgReplyRule rule = (MsgReplyRule)var8.next();
+               TaskExcutor.schedule(() -> {
+                  this.wxMpService.switchover(appid);
+                  this.reply(toUser, rule.getReplyType(), rule.getReplyContent());
+               }, delay, TimeUnit.MILLISECONDS);
+            }
+
+            return true;
+         }
+      } catch (Exception var10) {
+         log.error("自动回复出错：", var10);
+         return false;
+      }
+   }
+
+   public void replyText(String toUser, String content) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((TextBuilder)WxMpKefuMessage.TEXT().toUser(toUser)).content(content).build());
+      JSONObject json = (new JSONObject()).fluentPut("content", content);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("text", toUser, json));
+   }
+
+   public void replyImage(String toUser, String mediaId) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((ImageBuilder)WxMpKefuMessage.IMAGE().toUser(toUser)).mediaId(mediaId).build());
+      JSONObject json = (new JSONObject()).fluentPut("mediaId", mediaId);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("image", toUser, json));
+   }
+
+   public void replyVoice(String toUser, String mediaId) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((VoiceBuilder)WxMpKefuMessage.VOICE().toUser(toUser)).mediaId(mediaId).build());
+      JSONObject json = (new JSONObject()).fluentPut("mediaId", mediaId);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("voice", toUser, json));
+   }
+
+   public void replyVideo(String toUser, String mediaId) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((VideoBuilder)WxMpKefuMessage.VIDEO().toUser(toUser)).mediaId(mediaId).build());
+      JSONObject json = (new JSONObject()).fluentPut("mediaId", mediaId);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("video", toUser, json));
+   }
+
+   public void replyMusic(String toUser, String musicInfoJson) throws WxErrorException {
+      JSONObject json = JSON.parseObject(musicInfoJson);
+      this.wxMpService.getKefuService().sendKefuMessage(((MusicBuilder)WxMpKefuMessage.MUSIC().toUser(toUser)).musicUrl(json.getString("musicurl")).hqMusicUrl(json.getString("hqmusicurl")).title(json.getString("title")).description(json.getString("description")).thumbMediaId(json.getString("thumb_media_id")).build());
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("music", toUser, json));
+   }
+
+   public void replyNews(String toUser, String newsInfoJson) throws WxErrorException {
+      final WxMpKefuMessage.WxArticle wxArticle = (WxMpKefuMessage.WxArticle)JSON.parseObject(newsInfoJson, WxMpKefuMessage.WxArticle.class);
+      List<WxMpKefuMessage.WxArticle> newsList = new ArrayList<WxMpKefuMessage.WxArticle>() {
+         {
+            this.add(wxArticle);
+         }
+      };
+      this.wxMpService.getKefuService().sendKefuMessage(((NewsBuilder)WxMpKefuMessage.NEWS().toUser(toUser)).articles(newsList).build());
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("news", toUser, JSON.parseObject(newsInfoJson)));
+   }
+
+   public void replyMpNews(String toUser, String mediaId) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((MpNewsBuilder)WxMpKefuMessage.MPNEWS().toUser(toUser)).mediaId(mediaId).build());
+      JSONObject json = (new JSONObject()).fluentPut("mediaId", mediaId);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("mpnews", toUser, json));
+   }
+
+   public void replyWxCard(String toUser, String cardId) throws WxErrorException {
+      this.wxMpService.getKefuService().sendKefuMessage(((WxCardBuilder)WxMpKefuMessage.WXCARD().toUser(toUser)).cardId(cardId).build());
+      JSONObject json = (new JSONObject()).fluentPut("cardId", cardId);
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("wxcard", toUser, json));
+   }
+
+   public void replyMiniProgram(String toUser, String miniProgramInfoJson) throws WxErrorException {
+      JSONObject json = JSON.parseObject(miniProgramInfoJson);
+      this.wxMpService.getKefuService().sendKefuMessage(((MiniProgramPageBuilder)WxMpKefuMessage.MINIPROGRAMPAGE().toUser(toUser)).title(json.getString("title")).appId(json.getString("appid")).pagePath(json.getString("pagepath")).thumbMediaId(json.getString("thumb_media_id")).build());
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("miniprogram", toUser, json));
+   }
+
+   public void replyMsgMenu(String toUser, String msgMenusJson) throws WxErrorException {
+      JSONObject json = JSON.parseObject(msgMenusJson);
+      List<WxMpKefuMessage.MsgMenu> msgMenus = JSON.parseArray(json.getString("list"), WxMpKefuMessage.MsgMenu.class);
+      this.wxMpService.getKefuService().sendKefuMessage(((WxMsgMenuBuilder)WxMpKefuMessage.MSGMENU().toUser(toUser)).headContent(json.getString("head_content")).tailContent(json.getString("tail_content")).msgMenus(msgMenus).build());
+      this.wxMsgService.addWxMsg(WxMsg.buildOutMsg("msgmenu", toUser, json));
+   }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyServiceImpl.java =====

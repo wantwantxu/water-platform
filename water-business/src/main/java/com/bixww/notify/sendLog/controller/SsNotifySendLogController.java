@@ -3,7 +3,7 @@ package com.bixww.notify.sendLog.controller;
 import com.bixww.notify.sendLog.model.SsNotifySendLog;
 import com.bixww.notify.sendLog.service.SsNotifySendLogService;
 import com.bixww.notify.sendLog.vo.NotifySendLogQuery;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

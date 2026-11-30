@@ -3,7 +3,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.model.SsBasinRainStationWeight;
 import com.bixww.ss.query.SsBasinRainStationWeightQuery;
 import com.bixww.ss.service.SsBasinRainStationWeightService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;

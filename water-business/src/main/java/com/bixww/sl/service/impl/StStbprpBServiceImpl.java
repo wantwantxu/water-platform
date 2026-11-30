@@ -1,12 +1,9 @@
 package com.bixww.sl.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.bixww.sl.dao.StStbprpBDao;
-import com.bixww.sl.mapper.StStbprpBMapper;
 import com.bixww.sl.model.StStbprpB;
 import com.bixww.sl.query.StationQuery;
 import com.bixww.sl.service.StStbprpBService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -15,18 +12,13 @@ public class StStbprpBServiceImpl implements StStbprpBService {
 
 	private final StStbprpBDao stStbprpBDao;
 
-	@Autowired
-	private StStbprpBMapper stStbprpBMapper;
-
 	public StStbprpBServiceImpl(StStbprpBDao stStbprpBDao) {
 		this.stStbprpBDao = stStbprpBDao;
 	}
 
 	@Override
 	public StStbprpB get(String stcd) {
-		LambdaQueryWrapper<StStbprpB> queryWrapper = new LambdaQueryWrapper<>();
-		queryWrapper.eq(StStbprpB::getStcd, stcd);
-		return stStbprpBMapper.selectOne(queryWrapper);
+		return stStbprpBDao.selectByStcd(stcd);
 	}
 
 	@Override
@@ -47,11 +39,17 @@ public class StStbprpBServiceImpl implements StStbprpBService {
 
 	@Override
 	public int deleteByStcd(String stcd) {
+		if (get(stcd) == null) {
+			return 0;
+		}
 		return stStbprpBDao.deleteByStcd(stcd);
 	}
 
 	@Override
 	public int update(StStbprpB record) {
+		if (get(record.getStcd()) == null) {
+			return 0;
+		}
 		return stStbprpBDao.update(record);
 	}
 

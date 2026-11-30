@@ -3,7 +3,7 @@ package com.bixww.forecast.floodrouting.controller;
 import com.bixww.forecast.cascade.dto.CascadeResultDTO;
 import com.bixww.forecast.floodrouting.query.FloodRoutingQuery;
 import com.bixww.forecast.floodrouting.service.FloodRoutingService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,7 +28,7 @@ public class FloodRoutingController {
      * @author 徐旺旺
      * @since 2026/4/15 10:00
      * @param query 查询参数（含 adjustParams、timeStepMinutes）
-     * @return com.bixww.xcommon.vo.CommonResult
+     * @return com.bixww.common.vo.CommonResult
      */
     @PostMapping("/engine/route")
     public CommonResult<List<CascadeResultDTO>> route(@RequestBody FloodRoutingQuery query) {

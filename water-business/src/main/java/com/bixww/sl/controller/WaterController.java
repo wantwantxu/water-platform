@@ -3,7 +3,7 @@ package com.bixww.sl.controller;
 import com.bixww.sl.dto.MixedWaterLevelDto;
 import com.bixww.sl.query.WaterQuery;
 import com.bixww.sl.service.WaterService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;

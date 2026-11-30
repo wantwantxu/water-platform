@@ -3,7 +3,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.query.SsRuleActQuery;
 import com.bixww.ss.service.SsRuleTriggerService;
 import com.bixww.xcommon.util.TreeUtils;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

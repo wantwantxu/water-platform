@@ -10,6 +10,7 @@ import com.bixww.sl.dto.StRsvrRDto;
 import com.bixww.sl.mapper.StRsvrRMapper;
 import com.bixww.sl.query.RsvrQueryParam;
 import com.bixww.sl.service.StRsvrRService;
+import com.bixww.sl.util.SqlSortUtils;
 import com.bixww.sl.util.TimeRangeDefaultUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,14 +38,18 @@ public class StRsvrRServiceImpl implements StRsvrRService {
 
     @Override
     public List<StRsvrRDto> listHistoricalData(RsvrQueryParam param) {
-        return stRsvrRDao.listHistoricalData(TimeRangeDefaultUtils.fillDefaultTimeRange(
+        RsvrQueryParam normalized = TimeRangeDefaultUtils.fillDefaultTimeRange(
                 param,
                 RsvrQueryParam::new,
                 RsvrQueryParam::getStartDate,
                 RsvrQueryParam::setStartDate,
                 RsvrQueryParam::getEndDate,
                 RsvrQueryParam::setEndDate
-        ));
+        );
+        normalized.setOrderBy(SqlSortUtils.normalizeColumn(normalized.getOrderBy(),
+                "stcd", "tm", "rz", "inq", "w", "blrz", "otq", "rwchrcd", "rwptn", "inqdr", "msqmt"));
+        normalized.setOrderType(SqlSortUtils.normalizeDirection(normalized.getOrderType()));
+        return stRsvrRDao.listHistoricalData(normalized);
     }
 
     /**
@@ -59,14 +64,20 @@ public class StRsvrRServiceImpl implements StRsvrRService {
                 RsvrQueryParam::getEndDate,
                 RsvrQueryParam::setEndDate
         );
+        normalized.setOrderBy(SqlSortUtils.normalizeColumn(normalized.getOrderBy(),
+                "stcd", "stnm", "sttp", "rvnm", "lgtd", "lttd", "phcd", "tm", "rz", "inq", "q", "w", "otq",
+                "s.stcd", "s.stnm", "s.sttp", "s.rvnm", "s.lgtd", "s.lttd", "s.phcd",
+                "r.tm", "r.rz", "r.inq", "r.w", "r.otq"));
+        normalized.setOrderType(SqlSortUtils.normalizeDirection(normalized.getOrderType()));
 
         String key = buildLatestKey(normalized);
-        return hotCacheService.getOrLoad(
+        List<LatestRsvrDto> result = hotCacheService.getOrLoad(
             NS_RSVR_LATEST,
             key,
             new TypeReference<List<LatestRsvrDto>>() {},
             () -> stRsvrRDao.getLatestByStation(normalized)
         );
+        return result == null ? Collections.emptyList() : result;
     }
 
 
@@ -94,13 +105,16 @@ public class StRsvrRServiceImpl implements StRsvrRService {
 
     private String buildLatestKey(RsvrQueryParam param) {
         String raw = new StringBuilder(128)
-                .append("stcd=").append(HotKeyUtils.sortedJoin(param.getStcdList()))
+                .append("scope=").append(HotKeyUtils.dataScope())
+                .append("|stcd=").append(HotKeyUtils.val(param.getStcd()))
+                .append("|stcdList=").append(HotKeyUtils.sortedJoin(param.getStcdList()))
                 .append("|sttp=").append(HotKeyUtils.sortedJoin(param.getSttpList()))
                 .append("|stnm=").append(HotKeyUtils.val(param.getStnm()))
                 .append("|addvcd=").append(HotKeyUtils.val(param.getAddvcd()))
                 .append("|start=").append(HotKeyUtils.val(param.getStartDate()))
                 .append("|end=").append(HotKeyUtils.val(param.getEndDate()))
                 .append("|orderBy=").append(HotKeyUtils.val(param.getOrderBy()))
+                .append("|orderType=").append(HotKeyUtils.val(param.getOrderType()))
                 .append("|limit=").append(HotKeyUtils.val(param.getLimit()))
                 .append("|offset=").append(HotKeyUtils.val(param.getOffset()))
                 .toString();

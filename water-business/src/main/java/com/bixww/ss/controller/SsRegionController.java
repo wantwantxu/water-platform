@@ -3,7 +3,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.model.SsRegion;
 import com.bixww.ss.query.SsRegionQuery;
 import com.bixww.ss.service.impl.SsRegionServiceImpl;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

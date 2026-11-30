@@ -3,7 +3,7 @@ package com.bixww.video.hik.controller;
 import cn.hutool.json.JSONObject;
 import com.bixww.video.hik.query.CamerasPreviewQuery;
 import com.bixww.video.hik.service.CamerasPreviewService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

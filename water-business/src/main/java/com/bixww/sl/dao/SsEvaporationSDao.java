@@ -1,6 +1,6 @@
 package com.bixww.sl.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.sl.dto.SsEvaporationDto;
 import com.bixww.sl.query.StationTimeSeriesQuery;
 import org.apache.ibatis.annotations.Param;

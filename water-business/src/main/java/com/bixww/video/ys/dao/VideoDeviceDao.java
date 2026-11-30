@@ -1,6 +1,6 @@
 package com.bixww.video.ys.dao;
 
-import com.bixww.secure.abac.annotation.DataScope;
+import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.video.ys.dto.VideoDeviceDto;
 import com.bixww.video.ys.model.VideoDevice;
 import com.bixww.video.ys.query.VideoQuery;

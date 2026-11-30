@@ -3,7 +3,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.dto.SsReservoirDto;
 import com.bixww.ss.query.SsReservoirQuery;
 import com.bixww.ss.service.SsReservoirService;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;

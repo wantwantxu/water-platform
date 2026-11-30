@@ -5,7 +5,7 @@ import com.bixww.stats.service.SsStatsWaterDayService;
 import com.bixww.stats.vo.DayavRiverVO;
 import com.bixww.stats.vo.FlowTableResponseVO;
 import com.bixww.stats.vo.WaterLevelTableResponseVO;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.stereotype.Controller;

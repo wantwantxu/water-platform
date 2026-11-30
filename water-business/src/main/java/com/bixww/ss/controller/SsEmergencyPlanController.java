@@ -2,7 +2,7 @@ package com.bixww.ss.controller;
 import com.bixww.ss.model.SsEmergencyPlan;
 import com.bixww.ss.query.SsEmergencyPlanQuery;
 import com.bixww.ss.service.impl.SsEmergencyPlanServiceImpl;
-import com.bixww.xcommon.vo.CommonResult;
+import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -18,7 +18,7 @@ public interface SsDutyUserService {
      */
     int delete(SsDutyUser query);
 
-    Integer deleteById(List<Integer> idList);
+    Integer deleteById(List<String> idList);
 
 
     void exportData(HttpServletResponse response, SsDutyQuery query);

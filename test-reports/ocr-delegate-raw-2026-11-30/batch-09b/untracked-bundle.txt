@@ -1,0 +1,2585 @@
+
+===== UNTRACKED FILE: common-auth-basic/src/main/java/com/bixww/auth/basic/config/SecurityConfig.java =====
+package com.bixww.auth.basic.config;
+
+import com.bixww.auth.basic.component.*;
+import com.bixww.auth.basic.util.JwtTokenUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.FilterSecurityInterceptor;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+
+/**
+ * JWT Basic 模式安全配置
+ * 当 platform.auth.mode=basic 时激活
+ * Bean 定义由 BasicSecurityAutoConfiguration 提供，此类仅负责 SecurityFilterChain
+ *
+ * @EnableGlobalMethodSecurity 从 @EnableBasicSecurity 迁移至此，
+ * 由 @ConditionalOnProperty 条件控制，避免与 Spring Boot 自动配置重复注册。
+ */
+@Configuration
+@EnableGlobalMethodSecurity(prePostEnabled = true)
+@ConditionalOnProperty(name = "platform.auth.mode", havingValue = "basic")
+public class SecurityConfig {
+
+    @Autowired(required = false)
+    private DynamicSecurityService dynamicSecurityService;
+
+    @Autowired
+    private IgnoreUrlsConfig ignoreUrlsConfig;
+
+    @Autowired
+    private JwtAuthenticationTokenFilter jwtAuthenticationTokenFilter;
+
+    @Autowired
+    private RestfulAccessDeniedHandler restfulAccessDeniedHandler;
+
+    @Autowired
+    private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+
+    @Autowired(required = false)
+    private DynamicSecurityFilter dynamicSecurityFilter;
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry registry = http.authorizeRequests();
+        //不需要保护的资源路径允许访问
+        for (String url : ignoreUrlsConfig.getUrls()) {
+            registry.antMatchers(url).permitAll();
+        }
+        //允许跨域请求的OPTIONS请求
+        registry.antMatchers(HttpMethod.OPTIONS).permitAll();
+        // 任何请求需要身份认证
+        registry.and()
+                .authorizeRequests()
+                .anyRequest()
+                .authenticated()
+                // 关闭跨站请求防护及不使用session
+                .and()
+                .csrf()
+                .disable()
+                .sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                // 自定义权限拒绝处理类
+                .and()
+                .exceptionHandling()
+                .accessDeniedHandler(restfulAccessDeniedHandler)
+                .authenticationEntryPoint(restAuthenticationEntryPoint)
+                // 自定义权限拦截器JWT过滤器
+                .and()
+                .addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
+        //有动态权限配置时添加动态权限校验过滤器
+        if (dynamicSecurityService != null && dynamicSecurityFilter != null) {
+            http.addFilterBefore(dynamicSecurityFilter, FilterSecurityInterceptor.class);
+        }
+        return http.build();
+    }
+
+}
+
+===== END FILE: common-auth-basic/src/main/java/com/bixww/auth/basic/config/SecurityConfig.java =====
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationProvider.java =====
+package com.bixww.auth.oauth.support.sms;
+
+import com.bixww.auth.oauth.support.base.OAuth2ResourceOwnerBaseAuthenticationProvider;
+import com.bixww.auth.oauth.config.Constants;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
+import org.springframework.security.oauth2.core.OAuth2Token;
+import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenGenerator;
+
+import java.util.Map;
+
+/**
+ *
+ * 短信登录的核心处理
+ */
+@Slf4j
+public class OAuth2ResourceOwnerSmsAuthenticationProvider
+		extends OAuth2ResourceOwnerBaseAuthenticationProvider<OAuth2ResourceOwnerSmsAuthenticationToken> {
+
+	/**
+	 * Constructs an {@code OAuth2AuthorizationCodeAuthenticationProvider} using the
+	 * provided parameters.
+	 * @param authenticationManager
+	 * @param authorizationService the authorization service
+	 * @param tokenGenerator the token generator
+	 * @since 0.2.3
+	 */
+	public OAuth2ResourceOwnerSmsAuthenticationProvider(AuthenticationManager authenticationManager,
+			OAuth2AuthorizationService authorizationService,
+			OAuth2TokenGenerator<? extends OAuth2Token> tokenGenerator) {
+		super(authenticationManager, authorizationService, tokenGenerator);
+	}
+
+	@Override
+	public boolean supports(Class<?> authentication) {
+		boolean supports = OAuth2ResourceOwnerSmsAuthenticationToken.class.isAssignableFrom(authentication);
+		log.debug("supports authentication=" + authentication + " returning " + supports);
+		return supports;
+	}
+
+	@Override
+	public void checkClient(RegisteredClient registeredClient) {
+		assert registeredClient != null;
+		if (!registeredClient.getAuthorizationGrantTypes()
+				.contains(new AuthorizationGrantType(Constants.APP))) {
+			throw new OAuth2AuthenticationException(OAuth2ErrorCodes.UNAUTHORIZED_CLIENT);
+		}
+	}
+
+	@Override
+	public UsernamePasswordAuthenticationToken buildToken(Map<String, Object> reqParameters) {
+		String phone = (String) reqParameters.get(Constants.SMS_PARAMETER_NAME);
+		return new UsernamePasswordAuthenticationToken(phone, null);
+	}
+
+}
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/OAuth2ResourceOwnerSmsAuthenticationProvider.java =====
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/package-info.java =====
+/**
+ * 短信模式
+ */
+package com.bixww.auth.oauth.support.sms;
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/support/sms/package-info.java =====
+
+===== UNTRACKED FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuth2ErrorCodesExpand.java =====
+package com.bixww.auth.oauth.util;
+
+/**
+ * @description OAuth2 异常信息
+ */
+public interface OAuth2ErrorCodesExpand {
+
+	/** 用户名未找到 */
+	String USERNAME_NOT_FOUND = "username_not_found";
+
+	/** 错误凭证 */
+	String BAD_CREDENTIALS = "bad_credentials";
+
+	/** 用户被锁 */
+	String USER_LOCKED = "user_locked";
+
+	/** 用户禁用 */
+	String USER_DISABLE = "user_disable";
+
+	/** 用户过期 */
+	String USER_EXPIRED = "user_expired";
+
+	/** 证书过期 */
+	String CREDENTIALS_EXPIRED = "credentials_expired";
+
+	/** scope 为空异常 */
+	String SCOPE_IS_EMPTY = "scope_is_empty";
+
+	/**
+	 * 令牌不存在
+	 */
+	String TOKEN_MISSING = "token_missing";
+
+	/** 未知的登录异常 */
+	String UN_KNOW_LOGIN_ERROR = "un_know_login_error";
+
+	/**
+	 * 不合法的Token
+	 */
+	String INVALID_BEARER_TOKEN = "invalid_bearer_token";
+
+}
+
+===== END FILE: common-auth-oauth/src/main/java/com/bixww/auth/oauth/util/OAuth2ErrorCodesExpand.java =====
+
+===== UNTRACKED FILE: test-reports/browser-route-audit.json =====
+{
+  "generatedAt": "2026-11-27T09:20:28.739Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "routeCount": 65,
+  "pageErrorCount": 6,
+  "apiRequestCount": 203,
+  "routes": [
+    {
+      "path": "/index",
+      "name": "首页",
+      "hasError": false,
+      "title": "首页",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/device-management",
+      "name": "设备管理",
+      "hasError": false,
+      "title": "设备管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/striver",
+      "name": "实时水情",
+      "hasError": false,
+      "title": "实时水情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stRiverR/listHistoricalData",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/floods/dutyUser",
+      "name": "值班管理",
+      "hasError": false,
+      "title": "值班管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/staff",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssdutyuser/swapLogs",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/datamng/sparepartsInfo",
+      "name": "备品备件",
+      "hasError": false,
+      "title": "备品备件",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssSparePartsInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/user",
+      "name": "用户管理",
+      "hasError": false,
+      "title": "用户管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/device",
+      "name": "设备管理",
+      "hasError": false,
+      "title": "设备管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/org/tree",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/platform/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "video/platform/syncLogs",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/knowledge",
+      "name": "企业知识",
+      "hasError": false,
+      "title": "企业知识",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/users",
+      "name": "注册用户管理",
+      "hasError": false,
+      "title": "注册用户管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/user/list",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/sl323/stpptn",
+      "name": "实时雨情",
+      "hasError": false,
+      "title": "实时雨情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stPptnR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/groups",
+      "name": "用户分组管理",
+      "hasError": false,
+      "title": "用户分组管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/userTags/list",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/iot/message-management",
+      "name": "报文管理",
+      "hasError": false,
+      "title": "报文管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/ai-config",
+      "name": "智能分析配置",
+      "hasError": true,
+      "title": "智能分析配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/capabilities",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/floods/emergencyPlan",
+      "name": "应急预案",
+      "hasError": false,
+      "title": "应急预案",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "emergencyplan/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/dept",
+      "name": "部门管理",
+      "hasError": false,
+      "title": "部门管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDept/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stationFile",
+      "name": "测站档案",
+      "hasError": false,
+      "title": "测站档案",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/stcdFiles/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/strsvr",
+      "name": "水库水情",
+      "hasError": false,
+      "title": "水库水情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stRsvrR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stbprpb",
+      "name": "测站基本信息",
+      "hasError": false,
+      "title": "测站基本信息",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/remote-control",
+      "name": "召测管理",
+      "hasError": false,
+      "title": "召测管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ingestion/command/stats",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "ingestion/command/logs",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/columns",
+      "name": "栏目管理",
+      "hasError": false,
+      "title": "栏目管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/category/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/retrieval",
+      "name": "RAG检索",
+      "hasError": false,
+      "title": "RAG检索",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/video/dataset",
+      "name": "视觉数据集",
+      "hasError": true,
+      "title": "视觉数据集",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sys/role",
+      "name": "角色管理",
+      "hasError": false,
+      "title": "角色管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRole/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/floods/dangerArea",
+      "name": "山洪危险区",
+      "hasError": false,
+      "title": "山洪危险区",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "SsDangerAreaInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/annotate",
+      "name": "图像标注",
+      "hasError": true,
+      "title": "图像标注",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/ai/graph",
+      "name": "知识图谱推理",
+      "hasError": false,
+      "title": "知识图谱推理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/wechat-manage/articles",
+      "name": "文章发布",
+      "hasError": false,
+      "title": "文章发布",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/article/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/category/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/messages",
+      "name": "报文监控",
+      "hasError": false,
+      "title": "报文监控",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/stsoil",
+      "name": "土壤墒情",
+      "hasError": false,
+      "title": "土壤墒情",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stSoilR/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/station",
+      "name": "测站属性",
+      "hasError": false,
+      "title": "测站属性",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/reservoir",
+      "name": "水库扩展信息",
+      "hasError": false,
+      "title": "水库扩展信息",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/reservoir/getOne",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/menu-editor",
+      "name": "公众号菜单编辑",
+      "hasError": false,
+      "title": "公众号菜单编辑",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "wxadmin/menu/getMenu",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/agent",
+      "name": "Agent规划",
+      "hasError": false,
+      "title": "Agent规划",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/agent/config",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/tools",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/datamng/stzqrl",
+      "name": "水位流量关系",
+      "hasError": false,
+      "title": "水位流量关系",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stZqrlB/stations",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/train",
+      "name": "模型训练",
+      "hasError": true,
+      "title": "模型训练",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/datasets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sys/dataPolicy",
+      "name": "数据策略",
+      "hasError": false,
+      "title": "数据策略",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDataPolicy/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/stations",
+      "name": "站点管理",
+      "hasError": false,
+      "title": "站点管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sl323/stdayev",
+      "name": "日蒸发量",
+      "hasError": false,
+      "title": "日蒸发量",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stdayev/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/tools",
+      "name": "调用工具",
+      "hasError": false,
+      "title": "调用工具",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/tools",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/video/models",
+      "name": "模型仓库",
+      "hasError": true,
+      "title": "模型仓库",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/models",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/sl323/stestat",
+      "name": "蒸发量统计",
+      "hasError": false,
+      "title": "蒸发量统计",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stestat/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/userStation",
+      "name": "测站权限",
+      "hasError": false,
+      "title": "测站权限",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRole/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/wechat-manage/security-level",
+      "name": "等保配置",
+      "hasError": false,
+      "title": "等保配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stzvarl",
+      "name": "库容关系",
+      "hasError": false,
+      "title": "库容关系",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stZvarlB/stations",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/iot/protocols",
+      "name": "协议兼容",
+      "hasError": false,
+      "title": "协议兼容",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/strvfcch",
+      "name": "河道站防洪指标",
+      "hasError": false,
+      "title": "河道站防洪指标",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRvfcchB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/userClient",
+      "name": "应用权限",
+      "hasError": false,
+      "title": "应用权限",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysRolesClients/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/video/recognize",
+      "name": "在线识别",
+      "hasError": true,
+      "title": "在线识别",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "vision/models",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[App] route render error: AxiosError: Request failed with status code 404"
+      ]
+    },
+    {
+      "path": "/ai/chat",
+      "name": "生成结果",
+      "hasError": false,
+      "title": "生成结果",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/threads",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/databases",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/iot/thing-model",
+      "name": "物模型",
+      "hasError": false,
+      "title": "物模型",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/iotThingModel/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/strsvrfcch",
+      "name": "库(湖)站防洪指标",
+      "hasError": false,
+      "title": "库(湖)站防洪指标",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRsvrfcchB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/ops",
+      "name": "知识运营",
+      "hasError": false,
+      "title": "知识运营",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/ops/expiry",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/ops/audit",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/sys/client",
+      "name": "单点登录",
+      "hasError": false,
+      "title": "单点登录",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysOauthClientDetails/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/ai/eval",
+      "name": "质量评测",
+      "hasError": false,
+      "title": "质量评测",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "kbapi/kb/eval/sets",
+          "status": 404
+        }
+      ],
+      "errorTexts": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "path": "/datamng/strsvrfsrb",
+      "name": "库(湖)站汛限水位",
+      "hasError": false,
+      "title": "库(湖)站汛限水位",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "sl/stRsvrfsrB/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/menu",
+      "name": "菜单管理",
+      "hasError": false,
+      "title": "菜单管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysMenu/treeList",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/stsoilch",
+      "name": "土壤墒情特征值",
+      "hasError": false,
+      "title": "土壤墒情特征值",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "stsoilch/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/dict",
+      "name": "字典管理",
+      "hasError": false,
+      "title": "字典管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysDict/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/mapBaseLayer",
+      "name": "底图配置",
+      "hasError": false,
+      "title": "底图配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/config/mapBaseLayer/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/hexinzhou",
+      "name": "河心州岛",
+      "hasError": false,
+      "title": "河心州岛",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ssHexinzhouislandInfo/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/mapLayer",
+      "name": "图层配置",
+      "hasError": false,
+      "title": "图层配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/config/mapLayer/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/listAll",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/datamng/inferFlowConfig",
+      "name": "流量计算",
+      "hasError": false,
+      "title": "流量计算",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sl/stStbprpB/list",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/ruleAct/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/portalConfig",
+      "name": "门户参数配置",
+      "hasError": false,
+      "title": "门户参数配置",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "ss/portalConfig/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/system",
+      "name": "系统管理",
+      "hasError": false,
+      "title": "系统管理",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysSystem/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    },
+    {
+      "path": "/sys/operationLog",
+      "name": "操作日志",
+      "hasError": false,
+      "title": "操作日志",
+      "api": [
+        {
+          "method": "GET",
+          "path": "sysUser/getList",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysUser/listResource",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "sysLog/list",
+          "status": 200
+        }
+      ],
+      "errorTexts": []
+    }
+  ]
+}
+===== END FILE: test-reports/browser-route-audit.json =====
+
+===== UNTRACKED FILE: test-reports/functional-action-results-ai.json =====
+{
+  "generatedAt": "2026-11-30T00:54:54.789Z",
+  "baseUrl": "http://127.0.0.1:15010",
+  "summary": {
+    "skip": 14
+  },
+  "classifications": {
+    "无后端接口": 14
+  },
+  "results": [
+    {
+      "id": "ai-knowledge-list",
+      "page": "/ai/knowledge",
+      "action": "查询",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-knowledge-create",
+      "page": "/ai/knowledge",
+      "action": "新增",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-knowledge-update",
+      "page": "/ai/knowledge",
+      "action": "修改",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-knowledge-delete",
+      "page": "/ai/knowledge",
+      "action": "删除",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-knowledge-upload",
+      "page": "/ai/knowledge",
+      "action": "导入/上传",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-retrieval-search",
+      "page": "/ai/retrieval",
+      "action": "检索",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-graph-search",
+      "page": "/ai/graph",
+      "action": "检索",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-graph-build",
+      "page": "/ai/graph",
+      "action": "构建",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-agent-save",
+      "page": "/ai/agent",
+      "action": "保存配置",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-chat-send",
+      "page": "/ai/chat",
+      "action": "发送消息",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-tools-list",
+      "page": "/ai/tools",
+      "action": "查询",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-ops-query",
+      "page": "/ai/ops",
+      "action": "查询",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-ops-expire",
+      "page": "/ai/ops",
+      "action": "修改",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    },
+    {
+      "id": "ai-eval-run",
+      "page": "/ai/eval",
+      "action": "运行评测",
+      "classification": "无后端接口",
+      "result": "skip",
+      "reason": "知识库不对接，无对应后端接口，已按要求跳过。"
+    }
+  ]
+}
+===== END FILE: test-reports/functional-action-results-ai.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-final-delta-rules.json =====
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "pom.xml",
+        "water-business/pom.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\nIn newly added code, the version must not contain the snapshot qualifier; any other version is allowed. Note: when no version is declared in the code, it is because the version is managed in the parent POM. Ignore this rule when the version number is not on a newly added line of code.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    },
+    {
+      "group_id": 2,
+      "source": "custom",
+      "pattern": "**/*.java",
+      "files": [
+        "water-auth/src/main/java/com/bixww/auth/spi/LoginAuditRecord.java",
+        "water-auth/src/main/java/com/bixww/auth/spi/OAuthClientDetails.java",
+        "water-business/src/main/java/com/bixww/secure/abac/config/DataScopeAutoConfiguration.java",
+        "water-business/src/main/java/com/bixww/secure/abac/interceptor/DataScopeInterceptor.java",
+        "water-business/src/main/java/com/bixww/secure/abac/interceptor/DataScopeFilter.java",
+        "water-business/src/main/java/com/bixww/secure/abac/engine/DefaultPolicyEvaluator.java",
+        "water-business/src/main/java/com/bixww/secure/abac/engine/PolicyExpressionParser.java",
+        "water-business/src/main/java/com/bixww/sl/util/SqlSortUtils.java",
+        "water-business/src/main/java/com/bixww/sl/dao/StSoilRDao.java",
+        "water-business/src/main/java/com/bixww/sl/service/impl/StSoilRServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageMailMapper.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessagePersonServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsSparePartsInfoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsStcdFilesServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageConfigServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/WxAccountServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/MsgTemplateServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/service/MsgReplyService.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/MsgReplyServiceImpl.java",
+        "water-business/src/main/java/com/bixww/threshold/service/BasinStationCountService.java",
+        "water-business/src/main/java/com/bixww/meteo/controller/MeteoNcController.java",
+        "water-business/src/test/java/com/bixww/audit/WxUserStationsQueryTest.java",
+        "water-business/src/test/java/com/bixww/audit/SsMessagePersonBatchTest.java",
+        "water-business/src/test/java/com/bixww/audit/SsMessageMailDeleteTest.java"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。"
+    },
+    {
+      "group_id": 3,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/weixin/dao/WxUserStationsDao.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    },
+    {
+      "group_id": 4,
+      "source": "custom",
+      "pattern": "**/*.sql",
+      "files": [
+        "water-business/src/main/resources/database/sql/ss_wechat.sql"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n> Favor precision over recall: report only defects that are likely to cause incorrect results, data loss, integrity violations, security issues, or material production impact. Do not report formatting, identifier quoting, or keyword casing that `sqlfluff` or a project formatter already governs, and do not rewrite a dialect-legal construct into another dialect's idiom. This rule covers SQL source (`.sql`) files -- schema migrations, stored procedures, and hand-written queries. Establish the target dialect (PostgreSQL, MySQL, SQLite, SQL Server, or another engine named in the file or surrounding migration tooling) before raising a finding that is engine-specific; stay silent when the dialect is unclear.\n\n#### Destructive and Irreversible Migrations\n- `DROP TABLE`, `DROP COLUMN`, `TRUNCATE`, or a `DELETE` without a `WHERE` that removes production data, with no archive, backfill, or down-migration in the same change\n- Narrowing a column type, shortening a `VARCHAR`, or adding `NOT NULL` without a default or backfill that covers existing rows\n- Renaming a table or column that application SQL still references, with no lockstep code change in the diff\n- Do not flag a reversible additive migration (new nullable column, new table) whose down path is present or whose tooling records it\n\n#### Locking and Online-Migration Hazards\n- `CREATE INDEX` on a large table without `CONCURRENTLY` (PostgreSQL) or the online option the dialect provides, taking an `ACCESS EXCLUSIVE` or table-rewrite lock\n- `ALTER TABLE ... ADD COLUMN ... DEFAULT` on engines that rewrite the table for a non-nullable default (PostgreSQL before 11, older MySQL), or an `ALTER` that cannot run in place\n- A migration that holds an open transaction across a data backfill of a large table, or that mixes a schema change and long DML in one transaction\n- `lock_timeout` / `statement_timeout` absent on a lock-sensitive migration when sibling migrations in the repo set them; do not require them on empty or small lookup tables\n- Do not flag `CONCURRENTLY`, MySQL `ALGORITHM=INPLACE` / `LOCK=NONE`, or SQL Server `ONLINE` index operations that are already used\n\n#### NULL Semantics\n- `= NULL` or `!= NULL` instead of `IS NULL` / `IS NOT NULL`, which never matches\n- `NOT IN (subquery)` whose subquery can return `NULL`, making the predicate unknown for every row\n- Aggregates (`SUM`, `AVG`) or `UNIQUE` constraints over columns that contain `NULL` where the surrounding code treats `NULL` as zero or as a competing key\n- `COALESCE` / `NULLIF` / `IS DISTINCT FROM` used in a way that collapses a meaningful `NULL` into a sentinel the rest of the query does not expect\n\n#### Joins, Filters, and Result Correctness\n- A `JOIN` missing its predicate, producing an accidental cross join\n- A `LEFT` / `RIGHT JOIN` whose outer side is required in `WHERE`, turning it into an inner join\n- A tenant, org, or soft-delete filter present on sibling queries but omitted here, so rows leak across tenants or include deleted rows\n- `LIMIT` / `TOP` / `FETCH` without `ORDER BY` on a query whose caller needs a deterministic slice\n- `UNION` used where `UNION ALL` is intended (or the reverse) when duplicate rows change the result the caller relies on\n\n#### Constraints and Data Integrity\n- A column the application treats as required, unique, or a foreign key with no matching `NOT NULL`, `UNIQUE`, or `REFERENCES` in the schema change\n- `ON DELETE` / `ON UPDATE CASCADE` (or `SET NULL`) on a parent that will delete or null children the application does not expect\n- A `CHECK` or exclusion constraint that does not match the values the application writes, or a `UNIQUE` that existing rows will violate with no dedup step\n- Do not demand constraints that the dialect or an existing migration policy deliberately defers (SQLite foreign-key enforcement off, deferred PostgreSQL foreign keys)\n\n#### Performance and Index Use\n- A function or cast on an indexed column in `WHERE` / `JOIN` that makes the predicate non-sargable (wrapping a timestamp column in `DATE()`, applying `LOWER()` to a column that is not citext)\n- Leading-wildcard `LIKE ('%foo')` or a non-prefix pattern on a large table with no supporting trigram or full-text index\n- `SELECT *` in a view, materialized view, or hot query whose caller needs a stable column list, so adding a column later breaks consumers\n- An unbounded `SELECT` into application code with no `LIMIT` or pagination where the table size makes a full result material\n- Do not flag `SELECT *` in a one-off admin script or a migration that inspects rows locally\n\n#### Dynamic SQL and Privilege Boundaries\n- String-concatenated `EXECUTE` / `EXEC` / `sp_executesql` / `PREPARE` whose SQL text includes untrusted values instead of parameter placeholders\n- `SECURITY DEFINER` (PostgreSQL) or `SQL SECURITY DEFINER` (MySQL) routines that interpolate arguments into dynamic SQL, or that omit a fixed `search_path`, allowing privilege escalation\n- `GRANT ALL` or a routine running as a superuser / `dbo` when a narrower owner would do\n- Do not flag parameterized `sp_executesql`, `PREPARE` with bound parameters, or static SQL inside a definer routine whose `search_path` is pinned\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 SQL 语法、注入风险、字段与现有 schema 不一致、危险 DDL/DML 和业务公式变更。不得擅自修改数据库结构。"
+    },
+    {
+      "group_id": 5,
+      "source": "system",
+      "pattern": "default",
+      "files": [
+        "water-business/src/main/resources/scripts/shell/datax_incremental_sync.sh"
+      ],
+      "rule": "#### Correctness\nIs the logic correct? Are there missing boundary conditions?\nAre exceptions handled properly?\nIs it thread-safe in concurrent scenarios?\n\n#### Security\nAre there security vulnerabilities such as SQL injection or XSS?\nIs sensitive information handled correctly?\nIs permission validation complete?\n\n#### Performance\nAre there obvious performance issues (e.g., N+1 queries, unnecessary loops)?\nAre resources properly released?\n\n#### Maintainability\nIs the code clear and easy to understand?\nDo names accurately express intent?\nDoes it follow the project’s existing code style and architecture patterns?\n\n#### Test Coverage\nDo critical logic paths have corresponding test cases?\nDo test cases cover boundary conditions?"
+    }
+  ]
+}
+
+===== END FILE: test-reports/ocr-final-delta-rules.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-final-rules-1.json =====
+{
+  "schema_version": "1",
+  "groups": [
+    {
+      "group_id": 1,
+      "source": "custom",
+      "pattern": "**/*.java",
+      "files": [
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsDangerAreaInfoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsSparePartsInfoServiceImpl.java",
+        "water-business/src/main/java/com/bixww/cms/model/SsArticle.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsDutyUserController.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsPa.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsHexinzhouislandInfoController.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxController.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsPaBsnmStcd.java",
+        "water-business/src/main/java/com/bixww/cms/controller/ArticleController.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsYbjlQuery.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsConfigMapLayer.java",
+        "water-business/src/main/java/com/bixww/weixin/controller/WxUserStationsController.java",
+        "water-business/src/main/java/com/bixww/weixin/service/impl/MsgTemplateServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsMessageCallController.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java",
+        "water-business/src/main/java/com/bixww/secure/abac/interceptor/DataScopeInterceptor.java",
+        "water-business/src/main/java/com/bixww/cms/mapper/ArticleMapper.java",
+        "water-business/src/main/java/com/bixww/ss/controller/SsStcdDamageController.java",
+        "water-business/src/main/java/com/bixww/iot/model/SsIotThingEvent.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsStationPushConfigServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SspaAreaMapper.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsDangerAreaInfoService.java",
+        "water-business/src/main/java/com/bixww/iot/service/SsIotThingModelService.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/WxUserMapper.java",
+        "water-business/src/main/java/com/bixww/iot/dto/SsIotThingModelDTO.java",
+        "water-business/src/main/java/com/bixww/ss/model/SsMessageTag.java",
+        "water-business/src/main/java/com/bixww/ss/query/SysPortalConfigQuery.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessageCallMapper.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsMessagePersonMapper.java",
+        "water-business/src/main/java/com/bixww/secure/abac/engine/PolicyExpressionParser.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessagePersonService.java",
+        "water-business/src/main/java/com/bixww/cms/service/impl/CategoryServiceImpl.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/WxFansMapper.java",
+        "water-business/src/main/java/com/bixww/ss/service/impl/SsHuananLogServiceImpl.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsDataReceptionExpMapper.java",
+        "water-business/src/main/java/com/bixww/weixin/mapper/MsgTemplateMapper.java",
+        "water-business/src/main/java/com/bixww/ss/convert/SsMessageHistoryConvert.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SsHuananConfVideoMapper.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageWechatService.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsSysOfficeDto.java",
+        "water-business/src/main/java/com/bixww/cms/convert/ArticleFilesConvert.java",
+        "water-business/src/main/java/com/bixww/video/ss/convert/SsVideoStcdConvert.java",
+        "water-business/src/main/java/com/bixww/ss/dao/SsDangerareaWarnDao.java",
+        "water-business/src/main/java/com/bixww/weixin/dao/WxUserStationsDataDao.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsHuananConfSyqDto.java",
+        "water-business/src/main/java/com/bixww/weixin/service/WxQrCodeService.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsMessageWechatDto.java",
+        "water-business/src/main/java/com/bixww/ss/dto/SsMessageDingDto.java",
+        "water-business/src/main/java/com/bixww/ss/service/SsMessageHistoryService.java",
+        "water-business/src/main/java/com/bixww/ss/query/SsStcdDamageQuery.java",
+        "water-business/src/main/java/com/bixww/iot/mapper/SsIotThingPropertyMapper.java",
+        "water-business/src/main/java/com/bixww/video/platform/mapper/SsVideoPlatformMapper.java",
+        "water-auth/src/main/java/com/bixww/auth/basic/config/SecurityConfig.java",
+        "water-business/src/main/java/com/bixww/cms/mapper/CategoryMapper.java",
+        "water-business/src/main/java/com/bixww/ss/mapper/SysPortalConfigMapper.java",
+        "water-business/src/main/java/com/bixww/sys/service/impl/SysUserServiceImpl.java",
+        "water-business/src/main/java/com/bixww/secure/abac/config/DataScopeAutoConfiguration.java",
+        "water-auth/src/main/java/com/bixww/auth/basic/component/RestfulAccessDeniedHandler.java"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Typos or Spelling Errors\n- Spelling errors in variable names, method names, or class names at their declaration sites (confirm by searching for naming conventions of similar identifiers using `code_search`)\n- Strings in log messages or exception messages containing spelling errors that affect readability\n- Do not report spelling errors at reference sites, as these are typically determined by the declaration\n\n#### Dead Code\n- Code blocks that can never be reached (e.g., branches where the condition is always false, code after a return statement)\n- Variables that are declared but never read or referenced\n- Large blocks of commented-out code (with no apparent intent to preserve)\n\n#### Logic Error Detection\n- Incorrect if-condition logic (use `file_read` to examine surrounding context and confirm expected logic)\n- Boundary condition handling errors (pay special attention to index and array length checks)\n- Misuse of boolean logic operators (precedence and short-circuit evaluation issues)\n- Obvious infinite loops or recursion without termination conditions\n- Use of return/break/continue where exiting is not intended\n- Missing break statements in switch cases causing unintended fall-through\n- Intentional fall-through lacking explanatory comments\n- Code patterns that may cause NPE (confirm risk by inspecting the data source call chain using `file_read` and `code_search`)\n- Missing parentheses in logical expressions that may cause execution order to differ from intent\n\n#### Severe Performance Issues\n- Database queries executed inside loops (use `code_search` to confirm whether the method call involves database operations)\n- N+1 query problems (suggest batch query optimizations)\n- Processing large datasets without pagination (use `file_read` to understand data scale and processing context)\n- Inefficient algorithm implementations in nested loops (O(n^2) or higher complexity where a more optimal solution exists)\n\n#### Thread Safety Issue Detection\nOnly flag thread safety issues in the following cases:\n- **Race conditions**: A \"check-then-act\" pattern exists where intermediate state may be altered by another thread\n- **Non-atomic compound operations**: Multi-step operations that require atomicity but lack synchronization mechanisms\n- **Unsafe lazy initialization**: Double-checked locking defects in singleton patterns or cache implementations\n- **Concurrent writes to thread-unsafe collections**: Modifications to non-thread-safe collections such as ArrayList or HashMap in a multi-threaded environment\n\nDo not report in the following cases:\n- **Local variables within methods**: These are inherently thread-safe, as each thread has its own copy\n- **Single-threaded context usage**: No evidence of multi-threaded invocation (confirm by searching for relevant call contexts using `code_search`)\n- **Read-only operations**: Even with non-thread-safe data structures, if only read operations are performed\n- **Immutable objects**: References to final fields pointing to immutable objects\n- **Proper synchronization already in place**: Code already uses synchronized, Lock, atomic classes, or other correct synchronization mechanisms\n- **Components designed for single-threaded use**: Such as the building phase of a Builder pattern, temporary data transfer objects, etc.\n\n---\n\n## User-Specific Rules (Mandatory)\n\n项目必须兼容 Java 8、Spring Boot 2.7.8、MyBatis-Plus 3.5.3.1。禁止 Java 9+ 语法/API。重点检查空指针、集合越界、资源泄漏、事务边界、线程安全、异常吞噬、SQL 注入、越权、硬编码凭据和不规范日志。保留原有接口路径、方法参数与返回结构、数据库字段、权限控制、业务计算公式、预警阈值和调度规则；疑似水文或闸门业务逻辑问题只报告，不修改。"
+    },
+    {
+      "group_id": 2,
+      "source": "custom",
+      "pattern": "**/*.xml",
+      "files": [
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsMessageHistoryDao.xml",
+        "water-business/src/main/resources/persistence/dao/com/bixww/ss/dao/SsStationPushConfigDao.xml"
+      ],
+      "rule": "## System-Specific Rules (Mandatory)\n\n#### Obvious Spelling Error Detection\n- Spelling errors in SQL keywords\n- Spelling mismatches between mapper interface method names and XML `id` attributes\n- Spelling errors in attribute names within dynamic SQL tags (e.g., field names in `test` conditions)\n\n#### SQL Logic Error Detection\n- **Condition Errors**: Misuse of logical operators in WHERE conditions (AND/OR confusion)\n- **JOIN Condition Errors**: Incorrect fields used in join conditions or missing required join conditions\n- **Dynamic SQL Logic Errors**: Incorrect `<if test=\"\">` condition evaluation, such as null check errors or type check errors\n- **SQL Syntax Errors**: Obvious syntax errors such as missing commas or unmatched parentheses\n\n#### Critical Performance Issues\n- **Full Table Scan Risk**: Missing WHERE conditions\n- **Large Query Without Pagination**: Queries that may return large datasets without using LIMIT or pagination\n- **Repeated Subqueries**: The same subquery used in multiple places; recommend extracting to a temporary table or optimizing SQL structure\n\n#### SQL Injection Security Risk Detection\n\n**Real security risks that should be reported:**\n- **Direct String Concatenation**: Using `${}` to concatenate user input parameters into SQL statements poses SQL injection risks\n- **LIKE Query Concatenation**: Directly concatenating LIKE conditions instead of using safe parameter binding\n\n**Cases that should NOT be reported:**\n- **Proper Use of #{} Parameter Binding**: MyBatis automatically escapes parameters, ensuring security\n- **Static SQL Statements**: Fixed SQL statements that do not involve dynamic parameters\n\n**Review Principles:**\n- Focus on critical issues that may cause data corruption, performance problems, or security risks\n- Consider the actual execution efficiency of SQL statements and their impact on database performance\n- Prioritize identifying critical issues that could cause production failures\n- Exercise caution when context is unclear: when the full execution context of SQL cannot be determined, choose to ignore rather than report a false positive\n- Require sufficient evidence: only report issues when there is clear evidence of a problem\n- Prefer false negatives over false positives: maintain high-precision issue identification to avoid drowning real issues in excessive false reports\n\n---\n\n## User-Specific Rules (Mandatory)\n\n检查 MyBatis XML 的 SQL 注入、动态 SQL 条件错误、结果映射错误、重复语句、未闭合标签和数据库字段兼容性。不得修改数据库结构或水文计算公式。"
+    }
+  ]
+}
+
+===== END FILE: test-reports/ocr-final-rules-1.json =====
+
+===== UNTRACKED FILE: test-reports/ocr-second-batch-03.json =====
+[
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsSparePartsInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsDangerAreaInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsHexinzhouislandInfoServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsStcdFilesServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapLayerServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SsConfigMapBaseLayerServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/service/impl/SysPortalConfigServiceImpl.java",
+  "water-business/src/main/java/com/bixww/ss/controller/SsStcdFilesController.java",
+  "water-business/src/main/java/com/bixww/ss/query/SsConfigMapLayerQuery.java",
+  "water-business/src/main/java/com/bixww/cms/controller/ArticleFilesController.java",
+  "water-business/src/main/java/com/bixww/cms/mapper/ArticleMapper.java",
+  "water-business/src/main/java/com/bixww/cms/service/impl/ArticleServiceImpl.java"
+]
+===== END FILE: test-reports/ocr-second-batch-03.json =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/convert/SsMessageTagConvert.java =====
+package com.bixww.ss.convert;
+
+import com.bixww.ss.dto.SsMessageTagDto;
+import com.bixww.ss.model.SsMessageTag;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
+
+import java.util.List;
+
+@Mapper
+public interface SsMessageTagConvert {
+    SsMessageTagConvert INSTANCE = Mappers.getMapper(SsMessageTagConvert.class);
+
+    SsMessageTagDto convert(SsMessageTag bean);
+
+    SsMessageTag convert(SsMessageTagDto bean);
+
+    List<SsMessageTagDto> convert(List<SsMessageTag> list);
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/convert/SsMessageTagConvert.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SsDataReceptionExpMapper.java =====
+package com.bixww.ss.mapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SsDataReceptionExp;
+import com.bixww.ss.query.SsYbjlQuery;
+import com.bixww.xcommon.mybatis.query.QueryWrapperX;
+import com.bixww.xcommon.util.StringUtils;
+
+import java.util.List;
+
+
+public interface SsDataReceptionExpMapper extends BaseMapper<SsDataReceptionExp> {
+
+    default List<SsDataReceptionExp> list(SsYbjlQuery queryParam){
+        String stnm = queryParam.getStnm();
+        QueryWrapperX queryWrapperX = new QueryWrapperX<SsDataReceptionExp>();
+        if (StringUtils.isNotBlank(stnm)) {
+            queryWrapperX.like("stnm", stnm);
+        }
+        return selectList(queryWrapperX);
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SsDataReceptionExpMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SsMessageCallMapper.java =====
+package com.bixww.ss.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SsMessageCall;
+import com.bixww.ss.query.SsQuery;
+import com.bixww.xcommon.util.StringUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public interface SsMessageCallMapper extends BaseMapper<SsMessageCall> {
+
+
+    default List<SsMessageCall> list(SsQuery query) {
+        String name = query.getName();
+        return selectList(new QueryWrapper<SsMessageCall>().like(StringUtils.isNotBlank(name),"name",name));
+    }
+
+    default int deleteMultiple(ArrayList<String> idList){
+        if (idList != null && idList.size() >0){
+            return deleteBatchIds(idList);
+        } else {
+            return 1;
+        }
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SsMessageCallMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/mapper/SspaAreaMapper.java =====
+package com.bixww.ss.mapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.bixww.ss.model.SspaArea;
+import com.bixww.ss.query.SsPaQuery;
+import com.bixww.xcommon.util.StringUtils;
+import java.util.List;
+
+public interface SspaAreaMapper extends BaseMapper<SspaArea> {
+
+    default List<SspaArea> list(SsPaQuery query){
+
+        Integer id=query.getId();
+        //流域Id
+        String bsnmId= query.getBsnmId();
+        //方案id
+        String projectId=query.getProjectId();
+
+        QueryWrapper queryWrapper = new QueryWrapper<SspaArea>();
+
+        if (id!=null) {
+            queryWrapper.eq("ID",id);
+        }
+
+        if (StringUtils.isNotBlank(bsnmId)) {
+            queryWrapper.eq("BSNM_ID",bsnmId);
+        }
+        if (StringUtils.isNotBlank(projectId)) {
+            queryWrapper.eq("PROJECT_ID", projectId);
+        }
+
+        queryWrapper.orderByAsc("ID");
+
+        return selectList(queryWrapper);
+
+    }
+
+
+
+
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/mapper/SspaAreaMapper.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananLog.java =====
+package com.bixww.ss.model;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
+
+@Data
+public class SsHuananLog {
+    @TableId(value = "id",type = IdType.AUTO)
+    private String id;
+    private String createTime;
+    private String message;
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/model/SsHuananLog.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsDutyUserServiceImpl.java =====
+package com.bixww.ss.service.impl;
+import com.alibaba.excel.EasyExcel;
+import com.bixww.ss.dto.SsDutyUserDto;
+import com.bixww.ss.mapper.SsDutyUserMapper;
+import com.bixww.ss.model.SsDutyUser;
+import com.bixww.ss.query.SsDutyQuery;
+import com.bixww.ss.service.SsDutyUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+
+@Service
+public class SsDutyUserServiceImpl implements SsDutyUserService {
+
+    @Autowired
+    private SsDutyUserMapper mapper;
+
+
+    @Override
+    public List<SsDutyUser> list(SsDutyQuery query) {
+        return mapper.list(query);
+    }
+
+    @Override
+    public Integer insertDutyUser(SsDutyUser user) {
+        return mapper.insert(user);
+    }
+
+    @Override
+    public Integer updateDutyUser(SsDutyUser user) {
+        return mapper.updateById(user);
+    }
+
+    @Override
+    public int delete(SsDutyUser query) {
+        return mapper.deleteById(query.getId());
+    }
+
+    @Override
+    public Integer deleteById(List<String> list) {
+        return mapper.deleteBatchIds(list);
+    }
+
+    @Override
+    public void exportData(HttpServletResponse response, SsDutyQuery query) {
+        //设置下载信息
+        response.setContentType("application/vnd.ms-excel");
+        response.setCharacterEncoding("utf-8");
+        // 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
+        String fileName = "SsDutyUser";
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        //查询数据库
+        List<SsDutyUser> list= mapper.list(query);
+        //调用方法进行写操作
+        try {
+            EasyExcel.write(response.getOutputStream(), SsDutyUserDto.class).sheet("SsDutyUser")
+                    .doWrite(list);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsDutyUserServiceImpl.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java =====
+package com.bixww.ss.service.impl;
+
+import com.bixww.ss.convert.SsMessageMailConvert;
+import com.bixww.ss.dto.SsMessageMailDto;
+import com.bixww.ss.mapper.SsMessageMailMapper;
+import com.bixww.ss.model.SsMessageMail;
+import com.bixww.ss.query.SsQuery;
+import com.bixww.ss.service.SsMessageMailService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class SsMessageMailServiceImpl implements SsMessageMailService {
+
+    private static final String PASSWORD_MASK = "******";
+
+    @Autowired
+    private SsMessageMailMapper mapper;
+
+    @Override
+    public List<SsMessageMailDto> list(SsQuery query) {
+        List<SsMessageMailDto> result = SsMessageMailConvert.INSTANCE.convert(mapper.list(query));
+        for (SsMessageMailDto dto : result) {
+            if (dto.getPassword() != null) {
+                dto.setPassword(PASSWORD_MASK);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public int deleteMultiple(ArrayList<String> idList) {
+        return mapper.deleteMultiple(idList);
+    }
+
+    @Override
+    public int deleteByID(SsQuery query) {
+        return mapper.deleteById(query.getId());
+    }
+
+    @Override
+    public int update(SsMessageMailDto ssMessageMailDto) {
+        SsMessageMail entity = SsMessageMailConvert.INSTANCE.convert(ssMessageMailDto);
+        if (entity.getId() != null && (entity.getPassword() == null || PASSWORD_MASK.equals(entity.getPassword()))) {
+            SsMessageMail existing = mapper.selectById(entity.getId());
+            if (existing != null) {
+                entity.setPassword(existing.getPassword());
+            }
+        }
+        return mapper.updateById(entity);
+    }
+
+    @Override
+    public int insert(SsMessageMailDto ssMessageMailDto) {
+        return mapper.insert(SsMessageMailConvert.INSTANCE.convert(ssMessageMailDto));
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsMessageMailServiceImpl.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsStcdDamageServiceImpl.java =====
+package com.bixww.ss.service.impl;
+
+import com.bixww.ss.mapper.SsStcdDamageMapper;
+import com.bixww.ss.model.SsStcdDamage;
+import com.bixww.ss.query.SsStcdDamageQuery;
+import com.bixww.ss.service.SsStcdDamageService;
+import com.bixww.xcommon.mybatis.query.QueryWrapperX;
+import com.bixww.xcommon.util.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class SsStcdDamageServiceImpl implements SsStcdDamageService {
+    @Autowired
+    private SsStcdDamageMapper ssStcdDamageMapper;
+    @Override
+    public List<SsStcdDamage> list(SsStcdDamageQuery ssStcdDamageQuery) {
+        QueryWrapperX<SsStcdDamage> ssStcdDamageQueryWrapperX = new QueryWrapperX<>();
+        if (StringUtils.isNotBlank(ssStcdDamageQuery.getStnm())){
+            ssStcdDamageQueryWrapperX.like("stnm",ssStcdDamageQuery.getStnm());
+        }
+        if (StringUtils.isNotBlank(ssStcdDamageQuery.getStcd())){
+            ssStcdDamageQueryWrapperX.eq("stcd",ssStcdDamageQuery.getStcd());
+        }
+        if (StringUtils.isNotBlank(ssStcdDamageQuery.getDamageStatus())){
+            ssStcdDamageQueryWrapperX.eq("damage_status",ssStcdDamageQuery.getDamageStatus());
+        }
+        return ssStcdDamageMapper.selectList(ssStcdDamageQueryWrapperX);
+    }
+
+    @Override
+    public int insert(SsStcdDamageQuery ssStcdDamageQuery) {
+
+        SsStcdDamage ssStcdDamage = new SsStcdDamage();
+        ssStcdDamage.setStcd(ssStcdDamageQuery.getStcd());
+        ssStcdDamage.setStnm(ssStcdDamageQuery.getStnm());
+        ssStcdDamage.setDamageStatus(ssStcdDamageQuery.getDamageStatus());
+        int insert;
+        try {
+            insert = ssStcdDamageMapper.insert(ssStcdDamage);
+        }catch (DuplicateKeyException exception){
+            // 处理重复键异常
+            throw new RuntimeException("数据重复，插入失败。", exception);
+        }
+
+        return insert;
+    }
+
+    @Override
+    public int update(SsStcdDamageQuery ssStcdDamageQuery) {
+        String stcd = ssStcdDamageQuery.getStcd();
+        String stnm = ssStcdDamageQuery.getStnm();
+        String damageStatus = ssStcdDamageQuery.getDamageStatus();
+        SsStcdDamage ssStcdDamage = new SsStcdDamage();
+        ssStcdDamage.setStcd(stcd);
+        ssStcdDamage.setStnm(stnm);
+        ssStcdDamage.setDamageStatus(damageStatus);
+        return ssStcdDamageMapper.updateById(ssStcdDamage);
+
+    }
+
+    @Override
+    public int delete(SsStcdDamageQuery ssStcdDamageQuery) {
+        String stcd = ssStcdDamageQuery.getStcd();
+        String stnm = ssStcdDamageQuery.getStnm();
+        String damageStatus = ssStcdDamageQuery.getDamageStatus();
+        SsStcdDamage ssStcdDamage = new SsStcdDamage();
+        ssStcdDamage.setStcd(stcd);
+        ssStcdDamage.setStnm(stnm);
+        ssStcdDamage.setDamageStatus(damageStatus);
+        return ssStcdDamageMapper.deleteById(ssStcdDamage);
+    }
+
+    @Override
+    public int deleteMultiple(ArrayList<String> stcds) {
+
+        return  ssStcdDamageMapper.deleteBatchIds(stcds);
+    }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/ss/service/impl/SsStcdDamageServiceImpl.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/weixin/enums/WxUserStationStatus.java =====
+package com.bixww.weixin.enums;
+
+public enum WxUserStationStatus {
+    NOT_APPROVE("0"), APPROVED("1");
+    private String status;
+    private WxUserStationStatus(String status) { this.status = status; }
+    public String getStatus() { return this.status; }
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/weixin/enums/WxUserStationStatus.java =====
+
+===== UNTRACKED FILE: water-business/src/main/java/com/bixww/weixin/service/WxAssetsService.java =====
+package com.bixww.weixin.service;
+
+import java.io.IOException;
+import java.util.List;
+import me.chanjar.weixin.common.error.WxErrorException;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialArticleUpdate;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialCountResult;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialFileBatchGetResult;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialNews;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialNewsBatchGetResult;
+import me.chanjar.weixin.mp.bean.material.WxMpMaterialUploadResult;
+import me.chanjar.weixin.mp.bean.material.WxMpNewsArticle;
+import org.springframework.web.multipart.MultipartFile;
+
+public interface WxAssetsService {
+   WxMpMaterialCountResult materialCount(String var1) throws WxErrorException;
+
+   WxMpMaterialNews materialNewsInfo(String var1, String var2) throws WxErrorException;
+
+   WxMpMaterialFileBatchGetResult materialFileBatchGet(String var1, String var2, int var3) throws WxErrorException;
+
+   WxMpMaterialNewsBatchGetResult materialNewsBatchGet(String var1, int var2) throws WxErrorException;
+
+   WxMpMaterialUploadResult materialNewsUpload(String var1, List<WxMpNewsArticle> var2) throws WxErrorException;
+
+   void materialArticleUpdate(String var1, WxMpMaterialArticleUpdate var2) throws WxErrorException;
+
+   WxMpMaterialUploadResult materialFileUpload(String var1, String var2, String var3, MultipartFile var4) throws WxErrorException, IOException;
+
+   boolean materialDelete(String var1, String var2) throws WxErrorException;
+}
+
+===== END FILE: water-business/src/main/java/com/bixww/weixin/service/WxAssetsService.java =====
