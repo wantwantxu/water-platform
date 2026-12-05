@@ -52,6 +52,19 @@ class AbacPolicyEnforcementTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> PolicyExpressionParser.parse(" "))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> PolicyExpressionParser.parse("type:RR AND (region_code:420000 OR)"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void parenthesesMustGroupOrExpressionInsideAnd() {
+        com.bixww.business.abac.model.PolicyExpression ast =
+                PolicyExpressionParser.parse("type:RR AND (region_code:420000 OR type:PP)");
+
+        assertThat(ast.getType()).isEqualTo(com.bixww.business.abac.model.PolicyExpression.ExpressionType.AND);
+        assertThat(ast.getChildren()).hasSize(2);
+        assertThat(ast.getChildren().get(1).getType())
+                .isEqualTo(com.bixww.business.abac.model.PolicyExpression.ExpressionType.OR);
     }
 
     @Test
@@ -87,13 +100,16 @@ class AbacPolicyEnforcementTest {
     void allowWildcardWithDenyConditionMustExcludeDeniedStations() {
         DefaultPolicyEvaluator evaluator = evaluator(policy("ALLOW", "*"), policy("DENY", "type:RR"));
         when(redis.opsForValue().get(anyString())).thenReturn(null);
-        doReturn(Collections.singletonList("60105000"))
-                .when(jdbc).queryForList(anyString(), any(Object[].class), eq(String.class));
-        doReturn(Arrays.asList("60105000", "60105100"))
-                .when(jdbc).queryForList("SELECT stcd FROM st_stbprp_b", String.class);
+        doReturn(Collections.singletonList("60105100"))
+                .when(jdbc).queryForList(eq("SELECT stcd FROM st_stbprp_b WHERE NOT (sttp = ?)"),
+                        any(Object[].class), eq(String.class));
 
         assertThat(evaluator.evaluate(Collections.singletonList("2")))
                 .containsExactly("60105100");
+        org.mockito.ArgumentCaptor<Object[]> args = org.mockito.ArgumentCaptor.forClass(Object[].class);
+        org.mockito.Mockito.verify(jdbc).queryForList(
+                eq("SELECT stcd FROM st_stbprp_b WHERE NOT (sttp = ?)"), args.capture(), eq(String.class));
+        assertThat(args.getValue()).containsExactly("RR");
     }
 
     @Test

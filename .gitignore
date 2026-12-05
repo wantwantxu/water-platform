@@ -6,6 +6,13 @@ target/
 *.war
 *.ear
 
+scripts/*
+!scripts/benchmark/
+scripts/benchmark/.build/
+test-reports/
+.workbuddy/
+vibe_images/
+
 # Logs & runtime
 logs/
 **/logs/

@@ -39,6 +39,11 @@ public class StStbprpB implements Serializable {
     private String bsnm;
 
     /**
+     * 测站所属流域的编码（ABAC basin_code 属性对应列）。
+     */
+    private String bscd;
+
+    /**
      * 测站代表点所在地理位置的东经度，单位为度，保留6位小数。
      */
     private Double lgtd;
@@ -189,6 +194,14 @@ public class StStbprpB implements Serializable {
 
     public void setBsnm(String bsnm) {
         this.bsnm = bsnm;
+    }
+
+    public String getBscd() {
+        return bscd == null ? null : bscd.trim();
+    }
+
+    public void setBscd(String bscd) {
+        this.bscd = bscd;
     }
 
     public Double getLgtd() {

@@ -138,6 +138,7 @@ CREATE TABLE IF NOT EXISTS st_stbprp_b (
     stnm VARCHAR(255),
     sttp VARCHAR(32),
     bsnm VARCHAR(255),
+    bscd VARCHAR(32),
     addvcd VARCHAR(50),
     rvnm VARCHAR(255),
     lgtd DOUBLE PRECISION,
@@ -371,11 +372,11 @@ INSERT INTO ss_sys_data_policy (id, name, description, expression, priority, eff
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
     expression = EXCLUDED.expression, priority = EXCLUDED.priority, effect = EXCLUDED.effect, role_id = EXCLUDED.role_id;
 
-INSERT INTO st_stbprp_b (stcd, stnm, sttp, bsnm, addvcd, rvnm, lgtd, lttd) VALUES
-    ('A', '演示 A 站', 'RR', '演示流域', '420100', '演示河', 114.30, 30.55),
-    ('B', '演示 B 站', 'RR', '演示流域', '420200', '演示河', 114.40, 30.60)
+INSERT INTO st_stbprp_b (stcd, stnm, sttp, bsnm, bscd, addvcd, rvnm, lgtd, lttd) VALUES
+    ('A', '演示 A 站', 'RR', '演示流域', 'DEMO_BASIN', '420100', '演示河', 114.30, 30.55),
+    ('B', '演示 B 站', 'RR', '演示流域', 'DEMO_BASIN', '420200', '演示河', 114.40, 30.60)
 ON CONFLICT (stcd) DO UPDATE SET stnm = EXCLUDED.stnm, sttp = EXCLUDED.sttp, bsnm = EXCLUDED.bsnm,
-    addvcd = EXCLUDED.addvcd, rvnm = EXCLUDED.rvnm, lgtd = EXCLUDED.lgtd, lttd = EXCLUDED.lttd;
+    bscd = EXCLUDED.bscd, addvcd = EXCLUDED.addvcd, rvnm = EXCLUDED.rvnm, lgtd = EXCLUDED.lgtd, lttd = EXCLUDED.lttd;
 
 INSERT INTO st_zqrl_b (stcd, lnnm, bgtm, ptno, z, q, comments) VALUES
     ('A', '默认曲线', '2026-01-01 00:00:00', 1, 100.0, 10.0, 'A 站演示点'),
@@ -399,3 +400,26 @@ INSERT INTO ss_video_platform (id, name, platform_type, host, app_key, app_secre
     ('platform_demo', '演示视频平台', 'local', '127.0.0.1:9000', 'demo', 'demo-secret', 1)
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, platform_type = EXCLUDED.platform_type, host = EXCLUDED.host,
     app_key = EXCLUDED.app_key, app_secret = EXCLUDED.app_secret, enabled = EXCLUDED.enabled;
+
+-- ABAC 条件求值索引
+CREATE INDEX IF NOT EXISTS idx_st_stbprp_b_sttp ON st_stbprp_b(sttp);
+CREATE INDEX IF NOT EXISTS idx_st_stbprp_b_addvcd ON st_stbprp_b(addvcd);
+CREATE INDEX IF NOT EXISTS idx_st_stbprp_b_bsnm ON st_stbprp_b(bsnm);
+CREATE INDEX IF NOT EXISTS idx_st_stbprp_b_rvnm ON st_stbprp_b(rvnm);
+CREATE INDEX IF NOT EXISTS idx_st_stbprp_b_bscd ON st_stbprp_b(bscd);
+
+CREATE TABLE IF NOT EXISTS ss_sys_abac_scope (
+    scope_key VARCHAR(64) NOT NULL,
+    stcd      VARCHAR(32) NOT NULL,
+    PRIMARY KEY (scope_key, stcd)
+);
+CREATE INDEX IF NOT EXISTS idx_ss_sys_abac_scope_stcd ON ss_sys_abac_scope(stcd);
+
+CREATE TABLE IF NOT EXISTS ss_sys_abac_scope_binding (
+    scope_key   VARCHAR(64) PRIMARY KEY,
+    role_ids    VARCHAR(1000) NOT NULL,
+    policy_ver  VARCHAR(64),
+    station_ver VARCHAR(64),
+    update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ss_sys_abac_scope_binding_role ON ss_sys_abac_scope_binding(role_ids);

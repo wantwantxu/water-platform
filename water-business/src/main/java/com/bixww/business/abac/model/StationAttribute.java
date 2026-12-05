@@ -53,7 +53,7 @@ public enum StationAttribute {
             case TYPE:
                 return "sttp";
             case BASIN_CODE:
-                return "bsnm"; // st_stbprp_b 无 bscd 列，用 bsnm（流域名称）替代
+                return "bscd"; // 流域编码；未迁移的库由求值器回退到 bsnm
             case BASIN_NAME:
                 return "bsnm";
             case REGION_CODE:

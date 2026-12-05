@@ -3,6 +3,8 @@ package com.bixww.business.abac.config;
 import com.bixww.auth.abac.cache.PolicyCacheManager;
 import com.bixww.business.abac.engine.DefaultPolicyEvaluator;
 import com.bixww.auth.abac.engine.PolicyEvaluator;
+import com.bixww.auth.abac.engine.PolicyExpressionValidator;
+import com.bixww.business.abac.engine.PolicyExpressionParser;
 import com.bixww.business.abac.interceptor.DataScopeFilter;
 import com.bixww.business.abac.interceptor.DataScopeInterceptor;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -59,6 +61,15 @@ public class DataScopeAutoConfiguration {
     public PolicyEvaluator policyEvaluator(JdbcTemplate jdbcTemplate, StringRedisTemplate redisTemplate) {
         log.info("ABAC: 注册默认策略求值引擎 DefaultPolicyEvaluator");
         return new DefaultPolicyEvaluator(jdbcTemplate, redisTemplate);
+    }
+
+    /**
+     * 策略写入校验器：复用运行时解析器，非法表达式在保存阶段即被拒绝。
+     */
+    @Bean
+    @ConditionalOnMissingBean(PolicyExpressionValidator.class)
+    public PolicyExpressionValidator policyExpressionValidator() {
+        return expression -> PolicyExpressionParser.parse(expression);
     }
 
     @Bean

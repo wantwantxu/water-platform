@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.io.File;
 import java.io.IOException;
@@ -119,11 +118,7 @@ public class SsStcdFilesServiceImpl implements SsStcdFilesService {
         QueryWrapper<SsStcdFiles> query = new QueryWrapper<>();
         if (!DataScopeContext.isSuperAdmin()) {
             Set<String> allowed = DataScopeContext.getAllowedStcds();
-            if (allowed == null) {
-                if (RequestContextHolder.getRequestAttributes() != null) {
-                    query.apply("1 = 0");
-                }
-            } else if (allowed.isEmpty()) {
+            if (allowed == null || allowed.isEmpty()) {
                 query.apply("1 = 0");
             } else {
                 query.in("stcd", allowed);
@@ -137,10 +132,7 @@ public class SsStcdFilesServiceImpl implements SsStcdFilesService {
             return true;
         }
         Set<String> allowed = DataScopeContext.getAllowedStcds();
-        if (allowed == null) {
-            return RequestContextHolder.getRequestAttributes() == null;
-        }
-        return !allowed.isEmpty() && allowed.contains(stcd);
+        return allowed != null && !allowed.isEmpty() && allowed.contains(stcd);
     }
 
     private void deleteFile(String relativePath) {

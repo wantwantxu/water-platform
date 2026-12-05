@@ -79,22 +79,22 @@
 
     <insert id="insert" parameterType="com.bixww.sl.model.StStbprpB">
         INSERT INTO st_stbprp_b
-        (stcd, stnm, rvnm, hnnm, bsnm, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
+        (stcd, stnm, rvnm, hnnm, bsnm, bscd, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
          sttp, frgrd, esstym, bgfrym, atcunit, admauth, locality, stbk, stazt, dstrvm,
          drna, phcd, usfl, comments, moditime)
-        VALUES (#{stcd}, #{stnm}, #{rvnm}, #{hnnm}, #{bsnm}, #{lgtd}, #{lttd}, #{stlc}, #{addvcd}, #{dtmnm},
+        VALUES (#{stcd}, #{stnm}, #{rvnm}, #{hnnm}, #{bsnm}, #{bscd}, #{lgtd}, #{lttd}, #{stlc}, #{addvcd}, #{dtmnm},
                 #{dtmel}, #{dtpr}, #{sttp}, #{frgrd}, #{esstym}, #{bgfrym}, #{atcunit}, #{admauth}, #{locality},
                 #{stbk}, #{stazt}, #{dstrvm}, #{drna}, #{phcd}, #{usfl}, #{comments}, #{moditime})
     </insert>
 
     <insert id="insertBatch" parameterType="java.util.List">
         INSERT INTO st_stbprp_b
-        (stcd, stnm, rvnm, hnnm, bsnm, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
+        (stcd, stnm, rvnm, hnnm, bsnm, bscd, lgtd, lttd, stlc, addvcd, dtmnm, dtmel, dtpr,
         sttp, frgrd, esstym, bgfrym, atcunit, admauth, locality, stbk, stazt, dstrvm,
         drna, phcd, usfl, comments, moditime)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.stcd}, #{item.stnm}, #{item.rvnm}, #{item.hnnm}, #{item.bsnm}, #{item.lgtd}, #{item.lttd},
+            (#{item.stcd}, #{item.stnm}, #{item.rvnm}, #{item.hnnm}, #{item.bsnm}, #{item.bscd}, #{item.lgtd}, #{item.lttd},
             #{item.stlc}, #{item.addvcd}, #{item.dtmnm}, #{item.dtmel}, #{item.dtpr}, #{item.sttp}, #{item.frgrd},
             #{item.esstym}, #{item.bgfrym}, #{item.atcunit}, #{item.admauth}, #{item.locality}, #{item.stbk},
             #{item.stazt}, #{item.dstrvm}, #{item.drna}, #{item.phcd}, #{item.usfl}, #{item.comments}, #{item.moditime})
@@ -113,6 +113,7 @@
             rvnm     = #{rvnm},
             hnnm     = #{hnnm},
             bsnm     = #{bsnm},
+            bscd     = #{bscd},
             lgtd     = #{lgtd},
             lttd     = #{lttd},
             stlc     = #{stlc},
@@ -158,6 +159,7 @@
             <if test="rvnm != null">AND rvnm = #{rvnm}</if>
             <if test="hnnm != null">AND hnnm = #{hnnm}</if>
             <if test="bsnm != null">AND bsnm = #{bsnm}</if>
+            <if test="bscd != null">AND bscd = #{bscd}</if>
             <if test="usfl != null">AND usfl = #{usfl}</if>
         </where>
     </select>

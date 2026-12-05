@@ -54,6 +54,8 @@ public class PolicyCacheManager implements MessageListener {
      */
     public void notifyPolicyChange(String roleId) {
         log.info("通知策略变更: roleId={}", roleId);
+        // 版本只在发布方递增一次，所有实例通过 Pub/Sub 看到同一个版本。
+        policyEvaluator.bumpPolicyVersion();
         redisTemplate.convertAndSend(CHANNEL_POLICY_CHANGE, roleId);
     }
 
@@ -63,6 +65,7 @@ public class PolicyCacheManager implements MessageListener {
      */
     public void notifyStationChange() {
         log.info("通知站点属性变更");
+        policyEvaluator.bumpStationVersion();
         redisTemplate.convertAndSend(CHANNEL_STATION_CHANGE, "ALL");
     }
 
@@ -75,11 +78,15 @@ public class PolicyCacheManager implements MessageListener {
 
         try {
             if (CHANNEL_POLICY_CHANGE.equals(channel)) {
-                // 单角色策略变更
+                // 单角色策略变更：刷新策略缓存后，仅增量重算包含该角色的物化组合
                 policyEvaluator.refreshCache(body);
+                int rebuilt = policyEvaluator.rebuildAffectedScopes(body);
+                log.info("策略变更增量重算完成: roleId={}, scopes={}", body, rebuilt);
             } else if (CHANNEL_STATION_CHANGE.equals(channel)) {
-                // 站点属性变更，刷新全部
+                // 站点属性变更：刷新缓存后重算全部已登记组合
                 policyEvaluator.refreshAllCache();
+                int rebuilt = policyEvaluator.rebuildAffectedScopes(null);
+                log.info("站点变更增量重算完成: scopes={}", rebuilt);
             }
         } catch (Exception e) {
             log.error("处理缓存刷新通知失败", e);

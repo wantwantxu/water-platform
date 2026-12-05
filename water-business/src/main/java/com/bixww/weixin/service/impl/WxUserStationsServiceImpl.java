@@ -12,8 +12,12 @@ import com.bixww.weixin.service.WxUserStationsService;
 import com.bixww.xcommon.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Service
 public class WxUserStationsServiceImpl implements WxUserStationsService {
@@ -46,58 +50,51 @@ public class WxUserStationsServiceImpl implements WxUserStationsService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int insert(String userId, String[] stcds) {
-        if (userId == null || stcds == null) return 0;
-        int count = 0;
-        for (String stcd : stcds) {
-            WxUserStationsQuery q = new WxUserStationsQuery();
-            q.setUserId(userId);
-            q.setStcd(stcd);
-            if (!usersStationsMapper.list(q).isEmpty()) continue;
-
-            WxUserStations station = new WxUserStations();
-            station.setUserId(userId);
-            station.setStcd(stcd);
-            station.setStatus(WxUserStationStatus.NOT_APPROVE.getStatus());
-            station.setTm(new Date());
-            usersStationsMapper.insert(station);
-            count++;
+        Set<String> normalized = normalize(stcds);
+        if (StringUtils.isBlank(userId) || normalized.isEmpty()) {
+            return 0;
         }
-        return count;
+        return usersStationsDao.insertBatch(userId, normalized, WxUserStationStatus.NOT_APPROVE.getStatus());
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int delete(String userId, String[] stcds) {
-        if (StringUtils.isBlank(userId) || stcds == null) return 0;
-        int result = 0;
-        for (String stcd : stcds) {
-            WxUserStationsQuery query = new WxUserStationsQuery();
-            query.setUserId(userId);
-            query.setStcd(stcd);
-            result += usersStationsMapper.delete(query);
+        Set<String> normalized = normalize(stcds);
+        if (StringUtils.isBlank(userId) || normalized.isEmpty()) {
+            return 0;
         }
-        return result;
+        return usersStationsDao.deleteByStcds(userId, normalized);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int approve(String... stcds) {
-        if (null == stcds) return 0;
-        int result = 0;
-        for (String stcd : stcds) {
-            WxUserStationsQuery query = new WxUserStationsQuery();
-            query.setStcd(stcd);
-            List<WxUserStations> list = usersStationsMapper.list(query);
-            for (WxUserStations station : list) {
-                station.setStatus(WxUserStationStatus.APPROVED.getStatus());
-                usersStationsMapper.updateById(station);
-                result++;
+        Set<String> normalized = normalize(stcds);
+        if (normalized.isEmpty()) {
+            return 0;
+        }
+        return usersStationsDao.approveByStcds(normalized, WxUserStationStatus.APPROVED.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int batchApprove(String... stcds) {
+        return approve(stcds);
+    }
+
+    private Set<String> normalize(String[] stcds) {
+        if (stcds == null) {
+            return new LinkedHashSet<>();
+        }
+        Set<String> result = new LinkedHashSet<>();
+        for (String stcd : Arrays.asList(stcds)) {
+            if (StringUtils.isNotBlank(stcd)) {
+                result.add(stcd.trim());
             }
         }
         return result;
-    }
-
-    @Override
-    public int batchApprove(String... stcds) {
-        return approve(stcds);
     }
 }

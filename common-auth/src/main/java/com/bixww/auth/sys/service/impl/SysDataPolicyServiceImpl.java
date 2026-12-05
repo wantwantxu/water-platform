@@ -3,6 +3,7 @@ package com.bixww.auth.sys.service.impl;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.bixww.auth.abac.cache.PolicyCacheManager;
 import com.bixww.auth.abac.engine.PolicyEvaluator;
+import com.bixww.auth.abac.engine.PolicyExpressionValidator;
 import com.bixww.auth.sys.dao.SysDataPolicyDao;
 import com.bixww.auth.sys.dto.PolicyPreviewResult;
 import com.bixww.auth.sys.dto.SysDataPolicyDto;
@@ -34,6 +35,9 @@ public class SysDataPolicyServiceImpl implements SysDataPolicyService {
     @Autowired(required = false)
     private PolicyCacheManager policyCacheManager;
 
+    @Autowired(required = false)
+    private PolicyExpressionValidator policyExpressionValidator;
+
     @Override
     public List<SysDataPolicyDto> list(SysDataPolicyQuery query) {
         return sysDataPolicyDao.getList(query);
@@ -59,6 +63,7 @@ public class SysDataPolicyServiceImpl implements SysDataPolicyService {
 
     @Override
     public int insert(SysDataPolicyDto dto) {
+        validateExpression(dto.getExpression());
         SysDataPolicy policy = new SysDataPolicy();
         policy.setId(UUID.randomUUID().toString().replace("-", ""));
         policy.setName(dto.getName());
@@ -86,7 +91,10 @@ public class SysDataPolicyServiceImpl implements SysDataPolicyService {
         String oldRoleId = policy.getRoleId();
         if (dto.getName() != null) policy.setName(dto.getName());
         if (dto.getDescription() != null) policy.setDescription(dto.getDescription());
-        if (dto.getExpression() != null) policy.setExpression(dto.getExpression());
+        if (dto.getExpression() != null) {
+            validateExpression(dto.getExpression());
+            policy.setExpression(dto.getExpression());
+        }
         if (dto.getPriority() != null) policy.setPriority(dto.getPriority());
         if (dto.getEffect() != null) policy.setEffect(dto.getEffect());
 
@@ -205,6 +213,15 @@ public class SysDataPolicyServiceImpl implements SysDataPolicyService {
     }
 
     // ---- 内部方法 ----
+
+    /**
+     * 保存前校验表达式，避免非法策略进入数据库并在求值时被 fail-closed。
+     */
+    private void validateExpression(String expression) {
+        if (policyExpressionValidator != null) {
+            policyExpressionValidator.validate(expression);
+        }
+    }
 
     /**
      * 通知缓存刷新

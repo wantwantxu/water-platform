@@ -66,6 +66,58 @@ class DataScopeInterceptorTest {
                 .hasMessageContaining("不支持");
     }
 
+    @Test
+    void shouldBindStationsAsSingleArrayParameter() throws Exception {
+        Object rewrite = rewrite("SELECT * FROM st_river_r WHERE a = ? ORDER BY tm", true, false, false);
+
+        assertThat(sqlOf(rewrite)).contains("WHERE a = ? AND stcd = ANY(?) ORDER BY tm");
+        assertThat(parameterIndexesOf(rewrite)).containsExactly(1);
+    }
+
+    @Test
+    void shouldUseScopeTableSemiJoinForLargeScope() throws Exception {
+        Object rewrite = rewrite("SELECT * FROM st_river_r WHERE a = ?", false, false, true);
+
+        assertThat(sqlOf(rewrite)).contains("EXISTS (SELECT 1 FROM ss_sys_abac_scope abac_scope");
+        assertThat(parameterIndexesOf(rewrite)).containsExactly(1);
+    }
+
+    @Test
+    void shouldInjectFalseInsteadOfReturningEmptyList() throws Exception {
+        Object rewrite = rewrite("SELECT COUNT(*) FROM st_river_r", false, true, false);
+
+        assertThat(sqlOf(rewrite)).contains("WHERE 1 = 0");
+        assertThat(parameterIndexesOf(rewrite)).isEmpty();
+    }
+
+    private Object rewrite(String sql, boolean bindArray, boolean denyAll, boolean tableMode)
+            throws Exception {
+        Method method = DataScopeInterceptor.class.getDeclaredMethod("buildRewrite",
+                String.class, String.class, Set.class, boolean.class, boolean.class, boolean.class);
+        method.setAccessible(true);
+        try {
+            return method.invoke(interceptor, sql, "stcd", stations, bindArray, denyAll, tableMode);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof Exception) {
+                throw (Exception) e.getCause();
+            }
+            throw e;
+        }
+    }
+
+    private String sqlOf(Object rewrite) throws Exception {
+        java.lang.reflect.Field field = rewrite.getClass().getDeclaredField("sql");
+        field.setAccessible(true);
+        return ((String) field.get(rewrite)).replaceAll("\\s+", " ").trim();
+    }
+
+    @SuppressWarnings("unchecked")
+    private java.util.List<Integer> parameterIndexesOf(Object rewrite) throws Exception {
+        java.lang.reflect.Field field = rewrite.getClass().getDeclaredField("parameterIndexes");
+        field.setAccessible(true);
+        return (java.util.List<Integer>) field.get(rewrite);
+    }
+
     private String scope(String sql) throws Exception {
         Method method = DataScopeInterceptor.class.getDeclaredMethod(
                 "buildDataScopeSql", String.class, String.class, Set.class);

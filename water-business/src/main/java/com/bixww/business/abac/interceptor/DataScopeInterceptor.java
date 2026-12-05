@@ -1,39 +1,46 @@
 package com.bixww.business.abac.interceptor;
 
-import com.bixww.business.abac.annotation.DataScope;
 import com.bixww.auth.core.context.DataScopeContext;
+import com.bixww.business.abac.annotation.DataScope;
+import com.bixww.business.abac.engine.AbacMetrics;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.apache.ibatis.executor.Executor;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.MappedStatement;
+import org.apache.ibatis.mapping.ParameterMapping;
 import org.apache.ibatis.mapping.SqlCommandType;
+import org.apache.ibatis.mapping.SqlSource;
 import org.apache.ibatis.plugin.*;
+import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.session.RowBounds;
+import org.apache.ibatis.type.BaseTypeHandler;
+import org.apache.ibatis.type.JdbcType;
+import org.apache.ibatis.type.StringTypeHandler;
+import org.apache.ibatis.type.TypeHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.sql.Array;
+import java.sql.CallableStatement;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
- * 数据范围 MyBatis 拦截器
+ * MyBatis 数据范围拦截器。
  *
- * 自动为标注了 @DataScope 的 Mapper 方法追加站点过滤条件。
- *
- * 工作原理：
- * 1. 拦截 MyBatis 的 query 方法
- * 2. 检查对应的 Mapper 方法是否有 @DataScope 注解
- * 3. 从 DataScopeContext 获取当前用户允许访问的站点集合
- * 4. 动态修改 SQL，追加 WHERE stcd IN (...) 条件
- */
-/**
- * MyBatis 数据范围拦截器
- * <p>
- * 拦截标注了 @DataScope 注解的 Mapper 方法，自动在 SQL 中追加 stcd IN (...) 条件。
- * 当允许的站点数 > 500 时，使用临时表 JOIN 代替 IN 子句以提升性能。
- * <p>
- * 注意：此类不标注 @Component，由 DataScopeAutoConfiguration 统一注册为 MyBatis 插件。
+ * 拦截标注了 @DataScope 的 SELECT，按当前数据范围追加站点过滤条件：
+ * - 有站点权限：统一用标准 SQL 的 EXISTS semi-join 查询 ss_sys_abac_scope 物化表，
+ *   SQL 长度恒定、可复用执行计划，不依赖数组/RLS 等数据库专有语法；
+ * - 无站点权限或完全没有上下文：注入 AND 1 = 0，保证标量查询也能正确返回 0/null，且 fail-closed；
+ * - 按「MappedStatement + 授权版本 + SQL 结构」缓存改写后的 Statement，避免每次请求重新 clone。
  */
 @Intercepts({
         @Signature(type = Executor.class, method = "query",
@@ -43,63 +50,72 @@ public class DataScopeInterceptor implements Interceptor {
 
     private static final Logger log = LoggerFactory.getLogger(DataScopeInterceptor.class);
 
-    /** Mapper方法 -> DataScope注解 缓存 */
-    private final Map<String, DataScope> dataScopeCache = new ConcurrentHashMap<>();
+    private static final String SCOPE_PARAM = "__abacScopeStcds";
 
-    /** IN 子句每批最大数量 */
-    private static final int BATCH_SIZE = 500;
+    private final Map<String, DataScope> dataScopeCache = new ConcurrentHashMap<>();
+    private final Cache<String, MappedStatement> statementCache = Caffeine.newBuilder()
+            .maximumSize(256)
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .build();
 
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
-        // 1. 获取 MappedStatement
         Object[] args = invocation.getArgs();
         MappedStatement ms = (MappedStatement) args[0];
-
-        // 只拦截 SELECT
         if (ms.getSqlCommandType() != SqlCommandType.SELECT) {
             return invocation.proceed();
         }
 
-        // 2. 检查是否有 @DataScope 注解
         DataScope dataScope = getDataScopeAnnotation(ms);
-        log.debug("DataScopeInterceptor: msId={}, hasAnnotation={}", ms.getId(), dataScope != null);
         if (dataScope == null) {
             return invocation.proceed();
         }
 
-        log.debug("DataScopeInterceptor: msId={}, dataScope found, superAdmin={}, allowedStcds={}",
-                ms.getId(), DataScopeContext.isSuperAdmin(),
-                DataScopeContext.getAllowedStcds() != null ? DataScopeContext.getAllowedStcds().size() : "null");
-
-        // 3. 检查是否超级管理员
-        if (DataScopeContext.isSuperAdmin()) {
+        DataScopeContext.ScopeSnapshot snapshot = DataScopeContext.getSnapshot();
+        if (snapshot == null) {
+            // 后台线程/消息消费者没有上下文：不再放行，统一按无权限处理。
+            log.warn("数据范围上下文缺失，按无权限处理: msId={}", ms.getId());
+            args[0] = buildScopedStatement(ms, ms.getBoundSql(args[1]).getSql(),
+                    buildStationField(dataScope), null, false, true, false);
+            AbacMetrics.recordSqlInjection(0);
+            return invocation.proceed();
+        }
+        if (snapshot.isSuperAdmin()) {
             return invocation.proceed();
         }
 
-        // 4. 获取允许的站点编码集合
-        Set<String> allowedStcds = DataScopeContext.getAllowedStcds();
-        if (allowedStcds == null) {
-            if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes() != null) {
-                log.warn("Web 请求缺少数据范围上下文，返回空结果: msId={}", ms.getId());
-                return Collections.emptyList();
-            }
+        Set<String> allowedStcds = snapshot.getAllowedStcds();
+        if (allowedStcds == null || allowedStcds.isEmpty()) {
+            log.debug("用户无任何站点权限: msId={}", ms.getId());
+            args[0] = buildScopedStatement(ms, ms.getBoundSql(args[1]).getSql(),
+                    buildStationField(dataScope), null, false, true, false);
+            AbacMetrics.recordSqlInjection(0);
             return invocation.proceed();
         }
-        if (allowedStcds.isEmpty()) {
-            // 空集合表示没有任何站点权限，返回空结果
-            log.debug("用户无任何站点权限，返回空结果: msId={}", ms.getId());
-            return Collections.emptyList();
-        }
 
-        // 5. 使用替换后的 MappedStatement，确保普通四参数查询也应用数据范围
-        BoundSql boundSql = ms.getBoundSql(args[1]);
-        String originalSql = boundSql.getSql();
+        String originalSql = ms.getBoundSql(args[1]).getSql();
         String stationField = buildStationField(dataScope);
-        String dataScopeSql = buildDataScopeSql(originalSql, stationField, allowedStcds);
-        args[0] = cloneMappedStatementWithSql(ms, args[1], dataScopeSql);
-        log.info("DataScope SQL 注入: msId={}, BEFORE={} chars, AFTER={} chars, contains IN={}",
-                ms.getId(), originalSql.length(), dataScopeSql.length(), dataScopeSql.contains(" IN ("));
-
+        String version = snapshot.getVersion();
+        int tableMarker = version == null ? -1 : version.indexOf("|table:");
+        if (tableMarker >= 0) {
+            String tableKey = version.substring(tableMarker + 1);
+            String key = ms.getId() + "|" + version + "|" + Integer.toHexString(originalSql.hashCode())
+                    + "|" + stationField;
+            args[0] = statementCache.get(key, ignored ->
+                    buildScopedStatement(ms, originalSql, stationField, tableKey, false, false, true));
+        } else if (version != null) {
+            String key = ms.getId() + "|" + version + "|" + Integer.toHexString(originalSql.hashCode())
+                    + "|" + stationField;
+            MappedStatement scoped = statementCache.get(key, ignored ->
+                    buildScopedStatement(ms, originalSql, stationField,
+                            allowedStcds.toArray(new String[0]), true, false, false));
+            args[0] = scoped;
+        } else {
+            // 未由引擎设置版本的调用方（兼容旧代码）退化为字面量 IN，不缓存。
+            args[0] = buildScopedStatement(ms, originalSql, stationField,
+                    allowedStcds.toArray(new String[0]), false, false, false);
+        }
+        AbacMetrics.recordSqlInjection(allowedStcds.size());
         return invocation.proceed();
     }
 
@@ -108,15 +124,13 @@ public class DataScopeInterceptor implements Interceptor {
         return Plugin.wrap(target, this);
     }
 
-    public Map<String, Object> getProperties() {
-        return new HashMap<>();
+    @Override
+    public void setProperties(Properties properties) {
+        // 暂无可配置属性
     }
 
     // ---- 内部方法 ----
 
-    /**
-     * 获取 Mapper 方法上的 @DataScope 注解
-     */
     private DataScope getDataScopeAnnotation(MappedStatement ms) {
         String msId = ms.getId();
         return dataScopeCache.computeIfAbsent(msId, id -> {
@@ -124,7 +138,6 @@ public class DataScopeInterceptor implements Interceptor {
                 String className = id.substring(0, id.lastIndexOf("."));
                 String methodName = id.substring(id.lastIndexOf(".") + 1);
                 Class<?> mapperClass = Class.forName(className);
-
                 for (Method method : mapperClass.getMethods()) {
                     if (method.getName().equals(methodName)) {
                         DataScope annotation = method.getAnnotation(DataScope.class);
@@ -140,9 +153,6 @@ public class DataScopeInterceptor implements Interceptor {
         });
     }
 
-    /**
-     * 构建站点字段名（含表别名）
-     */
     private String buildStationField(DataScope dataScope) {
         String field = dataScope.stationField();
         String alias = dataScope.tableAlias();
@@ -153,10 +163,14 @@ public class DataScopeInterceptor implements Interceptor {
     }
 
     /**
-     * 构建带数据范围过滤的 SQL。
-     * 在 WHERE 子句末尾、ORDER BY / GROUP BY / LIMIT 等之前插入 AND stcd IN (...)。
+     * 构建带数据范围过滤的 SQL（字面量模式，供测试与兼容路径使用）。
      */
     private String buildDataScopeSql(String originalSql, String stationField, Set<String> allowedStcds) {
+        return buildRewrite(originalSql, stationField, allowedStcds, false, false, false).sql;
+    }
+
+    private Rewrite buildRewrite(String originalSql, String stationField, Set<String> allowedStcds,
+                                 boolean bindArray, boolean denyAll, boolean tableMode) {
         List<SqlToken> tokens = tokenize(originalSql);
         List<Insertion> insertions = new ArrayList<>();
         Segment segment = null;
@@ -198,12 +212,12 @@ public class DataScopeInterceptor implements Interceptor {
                 continue;
             }
             if (";".equals(text) || isSetOperator(tokens, i)) {
-                finishSegment(segment, token.start, insertions, stationField, allowedStcds);
+                finishSegment(segment, token.start, insertions, stationField, allowedStcds, bindArray, denyAll, tableMode);
                 segment = null;
                 continue;
             }
             if (segment.fromSeen && isBoundary(tokens, i)) {
-                finishSegment(segment, token.start, insertions, stationField, allowedStcds);
+                finishSegment(segment, token.start, insertions, stationField, allowedStcds, bindArray, denyAll, tableMode);
                 segment = null;
             }
         }
@@ -211,27 +225,106 @@ public class DataScopeInterceptor implements Interceptor {
             throw new IllegalStateException("数据范围查询括号不匹配");
         }
         if (segment != null) {
-            finishSegment(segment, originalSql.length(), insertions, stationField, allowedStcds);
+            finishSegment(segment, originalSql.length(), insertions, stationField, allowedStcds,
+                    bindArray, denyAll, tableMode);
         }
         if (insertions.isEmpty()) {
             throw new IllegalStateException("无法定位数据范围查询的外层 FROM 子句");
         }
+
+        // 参数和占位符都按从左到右的插入顺序编号：左侧每插入一个 ?，后续占位符索引就右移一位。
+        List<Integer> parameterIndexes = new ArrayList<>();
+        for (int i = 0; i < insertions.size(); i++) {
+            Insertion insertion = insertions.get(i);
+            if (insertion.bindParameter) {
+                parameterIndexes.add(countPlaceholdersBefore(originalSql, insertion.position) + i);
+            }
+        }
+        // 字符串按从右到左插入，避免前面的插入改变后面的位置。
         StringBuilder scopedSql = new StringBuilder(originalSql);
         for (int i = insertions.size() - 1; i >= 0; i--) {
-            Insertion insertion = insertions.get(i);
-            scopedSql.insert(insertion.position, insertion.sql);
+            scopedSql.insert(insertions.get(i).position, insertions.get(i).sql);
         }
-        return scopedSql.toString();
+        return new Rewrite(scopedSql.toString(), parameterIndexes);
     }
 
     private void finishSegment(Segment segment, int position, List<Insertion> insertions,
-                               String stationField, Set<String> allowedStcds) {
+                               String stationField, Set<String> allowedStcds,
+                               boolean bindArray, boolean denyAll, boolean tableMode) {
         if (!segment.fromSeen) {
             throw new IllegalStateException("不支持的数据范围查询结构");
         }
         String conjunction = segment.whereSeen ? "\nAND " : "\nWHERE ";
-        insertions.add(new Insertion(position, conjunction + stationField + " IN ("
-                + buildInClause(allowedStcds) + ") "));
+        String condition;
+        boolean bindParameter = false;
+        if (denyAll) {
+            condition = "1 = 0";
+        } else if (tableMode) {
+            condition = "EXISTS (SELECT 1 FROM ss_sys_abac_scope abac_scope "
+                    + "WHERE abac_scope.scope_key = ? AND abac_scope.stcd = " + stationField + ")";
+            bindParameter = true;
+        } else if (bindArray) {
+            condition = stationField + " = ANY(?)";
+            bindParameter = true;
+        } else {
+            condition = stationField + " IN (" + buildInClause(allowedStcds) + ")";
+        }
+        insertions.add(new Insertion(position, conjunction + condition + " ", bindParameter));
+    }
+
+    private int countPlaceholdersBefore(String sql, int position) {
+        int count = 0;
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
+        boolean lineComment = false;
+        boolean blockComment = false;
+        for (int i = 0; i < Math.min(position, sql.length()); i++) {
+            char c = sql.charAt(i);
+            char next = i + 1 < sql.length() ? sql.charAt(i + 1) : 0;
+            if (lineComment) {
+                if (c == '\n' || c == '\r') {
+                    lineComment = false;
+                }
+                continue;
+            }
+            if (blockComment) {
+                if (c == '*' && next == '/') {
+                    blockComment = false;
+                    i++;
+                }
+                continue;
+            }
+            if (inSingleQuote) {
+                if (c == '\'' && next == '\'') {
+                    i++;
+                } else if (c == '\'') {
+                    inSingleQuote = false;
+                }
+                continue;
+            }
+            if (inDoubleQuote) {
+                if (c == '"' && next == '"') {
+                    i++;
+                } else if (c == '"') {
+                    inDoubleQuote = false;
+                }
+                continue;
+            }
+            if (c == '-' && next == '-') {
+                lineComment = true;
+                i++;
+            } else if (c == '/' && next == '*') {
+                blockComment = true;
+                i++;
+            } else if (c == '\'') {
+                inSingleQuote = true;
+            } else if (c == '"') {
+                inDoubleQuote = true;
+            } else if (c == '?') {
+                count++;
+            }
+        }
+        return count;
     }
 
     private boolean isSetOperator(List<SqlToken> tokens, int index) {
@@ -341,69 +434,66 @@ public class DataScopeInterceptor implements Interceptor {
         throw new IllegalStateException("数据范围查询引号未闭合");
     }
 
-    private static final class Segment {
-        private boolean fromSeen;
-        private boolean whereSeen;
-    }
-
-    private static final class Insertion {
-        private final int position;
-        private final String sql;
-
-        private Insertion(int position, String sql) {
-            this.position = position;
-            this.sql = sql;
-        }
-    }
-
-    private static final class SqlToken {
-        private final String text;
-        private final int start;
-
-        private SqlToken(String text, int start) {
-            this.text = text;
-            this.start = start;
-        }
-    }
-
-    /**
-     * 构建 IN 子句的值部分
-     */
     private String buildInClause(Set<String> stcds) {
+        if (stcds == null || stcds.isEmpty()) {
+            return "1 = 0";
+        }
         StringBuilder sb = new StringBuilder();
         boolean first = true;
         for (String stcd : stcds) {
-            if (!first) sb.append(",");
+            if (!first) {
+                sb.append(",");
+            }
             sb.append("'").append(stcd.replace("'", "''")).append("'");
             first = false;
         }
         return sb.toString();
     }
 
-    /**
-     * 克隆 MappedStatement 并替换其 SQL（标准 MyBatis 拦截器做法，参考 PageHelper）。
-     * 直接修改 BoundSql.sql 无效，因为 MappedStatement.getBoundSql() 每次返回新对象。
-     */
+    private MappedStatement buildScopedStatement(MappedStatement ms, String originalSql, String stationField,
+                                                 Object scopeValue, boolean bindArray,
+                                                 boolean denyAll, boolean tableMode) {
+        Set<String> stcds = scopeValue instanceof String[]
+                ? new LinkedHashSet<>(Arrays.asList((String[]) scopeValue)) : Collections.emptySet();
+        Rewrite rewrite = buildRewrite(originalSql, stationField, stcds, bindArray, denyAll, tableMode);
+        Configuration config = ms.getConfiguration();
+        boolean arrayParam = scopeValue instanceof String[];
+        Class<?> paramType = arrayParam ? String[].class : String.class;
+        TypeHandler<?> typeHandler = arrayParam ? new StationArrayTypeHandler() : new StringTypeHandler();
+        SqlSource scopedSource = parameterObject -> {
+            BoundSql base = ms.getBoundSql(parameterObject);
+            List<ParameterMapping> mappings = new ArrayList<>(base.getParameterMappings());
+            for (int index : rewrite.parameterIndexes) {
+                mappings.add(Math.min(index, mappings.size()), new ParameterMapping.Builder(
+                        config, SCOPE_PARAM, paramType).typeHandler(typeHandler).build());
+            }
+            BoundSql scoped = new BoundSql(config, rewrite.sql, mappings, base.getParameterObject());
+            copyAdditionalParameters(base, scoped);
+            if (scopeValue != null) {
+                scoped.setAdditionalParameter(SCOPE_PARAM, scopeValue);
+            }
+            return scoped;
+        };
+        return buildMappedStatement(ms, scopedSource);
+    }
+
     @SuppressWarnings("unchecked")
-    private MappedStatement cloneMappedStatementWithSql(MappedStatement ms, Object parameterObject, String newSql) {
-        final BoundSql boundSql = ms.getBoundSql(parameterObject);
-        final org.apache.ibatis.session.Configuration config = ms.getConfiguration();
-        // 用新的 SqlSource 返回修改后的 SQL（SqlSource.getBoundSql 接收 Object parameterObject）
-        org.apache.ibatis.mapping.BoundSql scopedSql = new org.apache.ibatis.mapping.BoundSql(
-                config, newSql, boundSql.getParameterMappings(), boundSql.getParameterObject());
+    private void copyAdditionalParameters(BoundSql source, BoundSql target) {
         try {
-            java.lang.reflect.Field field = BoundSql.class.getDeclaredField("additionalParameters");
+            Field field = BoundSql.class.getDeclaredField("additionalParameters");
             field.setAccessible(true);
-            Map<String, Object> additional = (Map<String, Object>) field.get(boundSql);
+            Map<String, Object> additional = (Map<String, Object>) field.get(source);
             if (additional != null) {
-                additional.forEach(scopedSql::setAdditionalParameter);
+                additional.forEach(target::setAdditionalParameter);
             }
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("复制数据范围查询参数失败: " + ms.getId(), e);
+            throw new IllegalStateException("复制数据范围查询参数失败", e);
         }
-        org.apache.ibatis.mapping.SqlSource newSqlSource = param -> scopedSql;
+    }
+
+    private MappedStatement buildMappedStatement(MappedStatement ms, SqlSource sqlSource) {
         MappedStatement.Builder builder = new MappedStatement.Builder(
-                ms.getConfiguration(), ms.getId(), newSqlSource, ms.getSqlCommandType());
+                ms.getConfiguration(), ms.getId(), sqlSource, ms.getSqlCommandType());
         builder.resource(ms.getResource());
         builder.fetchSize(ms.getFetchSize());
         builder.timeout(ms.getTimeout());
@@ -423,9 +513,75 @@ public class DataScopeInterceptor implements Interceptor {
         return builder.build();
     }
 
+    private static final class Segment {
+        private boolean fromSeen;
+        private boolean whereSeen;
+    }
+
+    private static final class Insertion {
+        private final int position;
+        private final String sql;
+        private final boolean bindParameter;
+
+        private Insertion(int position, String sql, boolean bindParameter) {
+            this.position = position;
+            this.sql = sql;
+            this.bindParameter = bindParameter;
+        }
+    }
+
+    private static final class SqlToken {
+        private final String text;
+        private final int start;
+
+        private SqlToken(String text, int start) {
+            this.text = text;
+            this.start = start;
+        }
+    }
+
+    private static final class Rewrite {
+        private final String sql;
+        private final List<Integer> parameterIndexes;
+
+        private Rewrite(String sql, List<Integer> parameterIndexes) {
+            this.sql = sql;
+            this.parameterIndexes = parameterIndexes;
+        }
+    }
+
     /**
-     * 构建 IN 子句的值部分。
-     * 注意：原 buildTempTableSql（>500 站走 MySQL 临时表）已移除——
-     * PostgreSQL 原生支持大 IN 子句，无需临时表，也不依赖 allowMultiQueries。
+     * PostgreSQL varchar 数组绑定。驱动不支持 createArrayOf 时退化为对象绑定。
      */
+    private static final class StationArrayTypeHandler extends BaseTypeHandler<String[]> {
+        @Override
+        public void setNonNullParameter(PreparedStatement ps, int i, String[] parameter, JdbcType jdbcType)
+                throws SQLException {
+            try {
+                Array array = ps.getConnection().createArrayOf("varchar", parameter);
+                ps.setArray(i, array);
+            } catch (SQLException e) {
+                ps.setObject(i, parameter);
+            }
+        }
+
+        @Override
+        public String[] getNullableResult(ResultSet rs, String columnName) throws SQLException {
+            return toStringArray(rs.getArray(columnName));
+        }
+
+        @Override
+        public String[] getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
+            return toStringArray(rs.getArray(columnIndex));
+        }
+
+        @Override
+        public String[] getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
+            return toStringArray(cs.getArray(columnIndex));
+        }
+
+        private String[] toStringArray(Array array) throws SQLException {
+            return array == null ? null : (String[]) array.getArray();
+        }
+    }
 }

@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -366,11 +365,7 @@ public class StZqrlBServiceImpl implements StZqrlBService {
             return;
         }
         Set<String> allowedStcds = DataScopeContext.getAllowedStcds();
-        if (allowedStcds == null) {
-            if (RequestContextHolder.getRequestAttributes() == null) {
-                return;
-            }
-        } else if (StringUtils.isNotBlank(stcd) && allowedStcds.contains(stcd.trim())) {
+        if (allowedStcds != null && StringUtils.isNotBlank(stcd) && allowedStcds.contains(stcd.trim())) {
             return;
         }
         throw new IllegalArgumentException("无权访问该测站");

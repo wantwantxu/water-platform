@@ -30,4 +30,33 @@
         </if>
         order by station.stcd
     </select>
+
+    <insert id="insertBatch">
+        INSERT INTO SS_USERS_STATIONS (user_id, stcd, tm, status)
+        SELECT #{userId}, s.stcd, CURRENT_TIMESTAMP, #{status}
+        FROM (VALUES
+        <foreach collection="stcds" item="stcd" separator=",">
+            (#{stcd})
+        </foreach>
+        ) AS s(stcd)
+        ON CONFLICT (user_id, stcd) DO NOTHING
+    </insert>
+
+    <delete id="deleteByStcds">
+        DELETE FROM SS_USERS_STATIONS
+        WHERE user_id = #{userId}
+        AND stcd IN
+        <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+            #{stcd}
+        </foreach>
+    </delete>
+
+    <update id="approveByStcds">
+        UPDATE SS_USERS_STATIONS
+        SET status = #{status}, tm = CURRENT_TIMESTAMP
+        WHERE stcd IN
+        <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+            #{stcd}
+        </foreach>
+    </update>
 </mapper>

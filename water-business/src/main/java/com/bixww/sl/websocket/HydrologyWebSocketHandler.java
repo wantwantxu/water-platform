@@ -23,11 +23,14 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -60,6 +63,8 @@ public class HydrologyWebSocketHandler extends TextWebSocketHandler {
     private final StRsvrRService reservoirService;
     private final ObjectMapper objectMapper;
     private final Map<WebSocketSession, ScheduledFuture<?>> tasks = new ConcurrentHashMap<>();
+    /** 每个连接缓存最终作用域，只在角色或策略版本变化时重新求值。 */
+    private final Map<WebSocketSession, ScopeState> scopes = new ConcurrentHashMap<>();
 
     public HydrologyWebSocketHandler(JwtTokenUtil jwtTokenUtil,
                                      LoginTokenRedisService loginTokenRedisService,
@@ -125,6 +130,7 @@ public class HydrologyWebSocketHandler extends TextWebSocketHandler {
         if (task != null) {
             task.cancel(false);
         }
+        scopes.remove(session);
     }
 
     @Override
@@ -150,19 +156,22 @@ public class HydrologyWebSocketHandler extends TextWebSocketHandler {
             }
             boolean superAdmin = user instanceof OauthUser
                     && "ALL".equalsIgnoreCase(((OauthUser) user).getDataScope());
-            if (!superAdmin) {
-                List<String> roleIds = user.getAuthorities().stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .filter(authority -> authority.startsWith("ROLE_"))
-                        .map(authority -> authority.substring("ROLE_".length()))
-                        .collect(Collectors.toList());
-                Set<String> allowedStcds = policyEvaluator.evaluate(roleIds);
-                superAdmin = allowedStcds == null;
-                if (!superAdmin) {
-                    DataScopeContext.setAllowedStcds(allowedStcds);
-                }
+            List<String> roleIds = superAdmin ? Collections.emptyList() : user.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .filter(authority -> authority != null && authority.startsWith("ROLE_"))
+                    .map(authority -> authority.substring("ROLE_".length()))
+                    .collect(Collectors.toList());
+            String version = superAdmin ? "superadmin" : policyEvaluator.scopeVersion(roleIds);
+            ScopeState state = scopes.get(session);
+            if (state == null || !state.matches(superAdmin, roleIds, version)) {
+                Set<String> allowedStcds = superAdmin ? null : policyEvaluator.evaluate(roleIds);
+                String tableKey = superAdmin || allowedStcds == null
+                        ? null : policyEvaluator.ensureScope(roleIds, version, allowedStcds);
+                state = new ScopeState(superAdmin || allowedStcds == null, roleIds,
+                        tableKey == null ? version : version + "|" + tableKey, allowedStcds);
+                scopes.put(session, state);
             }
-            DataScopeContext.setSuperAdmin(superAdmin);
+            DataScopeContext.setSnapshot(state.snapshot());
             send(session, message("rbjointrain", rainService.getLatestRain(new StationTimeSeriesQuery())));
             send(session, message("water", waterService.listLatest(new WaterQuery())));
             send(session, message("reservoir", reservoirService.getLatestByStation(new RsvrQueryParam())));
@@ -220,10 +229,37 @@ public class HydrologyWebSocketHandler extends TextWebSocketHandler {
         if (task != null) {
             task.cancel(false);
         }
+        scopes.remove(session);
         try {
             session.close(status);
         } catch (Exception e) {
             LOGGER.debug("关闭 WebSocket 失败: {}", e.getClass().getSimpleName());
+        }
+    }
+
+    private static final class ScopeState {
+        private final boolean superAdmin;
+        private final List<String> roleIds;
+        private final String version;
+        private final Set<String> allowedStcds;
+
+        private ScopeState(boolean superAdmin, List<String> roleIds, String version, Set<String> allowedStcds) {
+            this.superAdmin = superAdmin;
+            this.roleIds = roleIds == null ? Collections.emptyList() : new ArrayList<>(roleIds);
+            this.version = version;
+            this.allowedStcds = allowedStcds == null ? null : new HashSet<>(allowedStcds);
+        }
+
+        private boolean matches(boolean candidateSuperAdmin, List<String> candidateRoleIds, String candidateVersion) {
+            return superAdmin == candidateSuperAdmin
+                    && roleIds.equals(candidateRoleIds)
+                    && Objects.equals(version, candidateVersion);
+        }
+
+        private DataScopeContext.ScopeSnapshot snapshot() {
+            return superAdmin
+                    ? DataScopeContext.ScopeSnapshot.all(version)
+                    : DataScopeContext.ScopeSnapshot.of(allowedStcds, version);
         }
     }
 }

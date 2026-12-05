@@ -174,3 +174,5 @@ CREATE TABLE IF NOT EXISTS SS_USERS_STATIONS (
     status  varchar(16)
 );
 COMMENT ON TABLE SS_USERS_STATIONS IS '微信用户-测站关联';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ss_users_stations_user_stcd ON SS_USERS_STATIONS(user_id, stcd);
+CREATE INDEX IF NOT EXISTS idx_ss_users_stations_stcd ON SS_USERS_STATIONS(stcd);
