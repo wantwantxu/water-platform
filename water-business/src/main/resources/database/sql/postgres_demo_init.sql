@@ -423,3 +423,51 @@ CREATE TABLE IF NOT EXISTS ss_sys_abac_scope_binding (
     update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ss_sys_abac_scope_binding_role ON ss_sys_abac_scope_binding(role_ids);
+-- 修复雨情服务：补齐初始化脚本遗漏的三张表（行政区划 / 流域 / 流域站点权重）
+CREATE TABLE IF NOT EXISTS st_addvcd_d (
+    addvcd   VARCHAR(32) PRIMARY KEY,
+    addvnm   VARCHAR(100),
+    parentcd VARCHAR(32),
+    level    SMALLINT
+);
+INSERT INTO st_addvcd_d (addvcd, addvnm, parentcd, level) VALUES
+    ('420000', '湖北省',   NULL,     1),
+    ('420100', '武汉市',   '420000', 2),
+    ('420200', '黄石市',   '420000', 2)
+ON CONFLICT (addvcd) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS ss_basin (
+    id           VARCHAR(64) PRIMARY KEY,
+    basin_code   VARCHAR(64),
+    basin_name   VARCHAR(100),
+    parent_id    VARCHAR(64),
+    basin_level  INTEGER,
+    area_code    VARCHAR(32),
+    basin_area   NUMERIC(18,4),
+    river_name   VARCHAR(100),
+    remark       VARCHAR(500),
+    create_time  TIMESTAMP,
+    update_time  TIMESTAMP
+);
+INSERT INTO ss_basin (id, basin_code, basin_name, parent_id, basin_level, area_code, basin_area, river_name, remark, create_time, update_time) VALUES
+    ('basin_demo_1', 'BASIN-DEMO-1', '演示流域', NULL, 1, '420000', 1000.0000, '演示河', '雨情面雨量演示', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS ss_basin_rain_station_weight (
+    id           VARCHAR(64) PRIMARY KEY,
+    basin_id     VARCHAR(64),
+    stcd         VARCHAR(32),
+    weight_value NUMERIC(18,6),
+    polygon_area NUMERIC(18,4),
+    weight_type  VARCHAR(32),
+    remark       VARCHAR(500),
+    create_time  TIMESTAMP,
+    update_time  TIMESTAMP
+);
+INSERT INTO ss_basin_rain_station_weight (id, basin_id, stcd, weight_value, polygon_area, weight_type, remark, create_time, update_time) VALUES
+    ('bw_demo_a', 'basin_demo_1', 'A', 0.600000, 600.0000, 'AREA', '演示A站权重', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('bw_demo_c', 'basin_demo_1', 'C', 0.400000, 400.0000, 'AREA', '演示C站权重', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE INDEX IF NOT EXISTS idx_ss_basin_rs_weight_basin ON ss_basin_rain_station_weight(basin_id);
+CREATE INDEX IF NOT EXISTS idx_ss_basin_rs_weight_stcd ON ss_basin_rain_station_weight(stcd);

@@ -1,2 +1,0 @@
-AUDIT_ 公众号文章附件功能测试数据
-仅用于 /wxadmin/articleFiles/upload 上传测试。
