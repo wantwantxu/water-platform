@@ -6,12 +6,15 @@ target/
 *.war
 *.ear
 
+# AI / 本地工具产物（不纳入版本管理）
+.workbuddy/
+vibe_images/
+test-reports/
 scripts/*
 !scripts/benchmark/
 scripts/benchmark/.build/
-test-reports/
-.workbuddy/
-vibe_images/
+__pycache__/
+*.pyc
 
 # Logs & runtime
 logs/
