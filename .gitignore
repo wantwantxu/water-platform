@@ -10,11 +10,10 @@ target/
 .workbuddy/
 vibe_images/
 test-reports/
-scripts/*
-!scripts/benchmark/
-scripts/benchmark/.build/
+scripts/
 __pycache__/
 *.pyc
+SECURITY.md
 
 # Logs & runtime
 logs/
