@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -39,7 +39,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -101,7 +101,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
                     }
                     LocalDateTime windowStart = periodTm.minusMinutes(30);
                     LocalDateTime windowEnd = periodTm.plusMinutes(30);
-                    List<Map<String, Object>> missingStations = warnDetectMapper.findPeriodicMissingStations(
+                    List<Map<String, Object>> missingStations = warnDetectDao.findPeriodicMissingStations(
                             stcds, periodTm, windowStart, windowEnd);
                     for (Map<String, Object> row : missingStations) {
                         SsWarnLog warn = new SsWarnLog();
@@ -143,7 +143,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
             List<SsWarnLog> warnings = new ArrayList<>();
 
             // 1小时连续缺报次数
-            List<Map<String, Object>> hourlyGaps = warnDetectMapper.countHourlyContinuousGaps(
+            List<Map<String, Object>> hourlyGaps = warnDetectDao.countHourlyContinuousGaps(
                     stcds, sinceHour, now, DEFAULT_GAP_MINUTES);
             for (Map<String, Object> row : hourlyGaps) {
                 String stcd = (String) row.get("stcd");
@@ -201,7 +201,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
                     .map(SsConfigWarn::getStcd)
                     .collect(Collectors.toList());
             if (!fallbackStcds.isEmpty()) {
-                List<Map<String, Object>> gaps = warnDetectMapper.findContinuousMissingStations(
+                List<Map<String, Object>> gaps = warnDetectDao.findContinuousMissingStations(
                         fallbackStcds, todayStart, now, DEFAULT_GAP_MINUTES);
                 for (Map<String, Object> row : gaps) {
                     SsWarnLog warn = new SsWarnLog();
@@ -237,7 +237,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
         for (int i = 0; i < Math.max(maxCheck, 1) + 2; i++) {
             LocalDateTime windowStart = cursor.minusMinutes(30);
             LocalDateTime windowEnd = cursor.plusMinutes(30);
-            List<Map<String, Object>> missing = warnDetectMapper.findPeriodicMissingStations(
+            List<Map<String, Object>> missing = warnDetectDao.findPeriodicMissingStations(
                     Collections.singletonList(stcd), cursor, windowStart, windowEnd);
             boolean miss = missing.stream().anyMatch(row -> stcd.equals(row.get("stcd")));
             if (!miss) {
@@ -275,7 +275,7 @@ public class MissingWarnServiceImpl extends WarnBaseService {
                         continue;
                     }
                     LocalDateTime windowEnd = windowEndOriginal;
-                    List<String> missingStations = warnDetectMapper.findRainHeartbeatMissingStations(
+                    List<String> missingStations = warnDetectDao.findRainHeartbeatMissingStations(
                             stcds, windowStart, windowEnd);
                     for (String stcd : missingStations) {
                         SsWarnLog warn = new SsWarnLog();

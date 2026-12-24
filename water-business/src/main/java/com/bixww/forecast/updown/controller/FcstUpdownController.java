@@ -20,7 +20,7 @@ import java.util.Map;
 
 @RestController
 @Tag(name = "上下游关系法计算", description = "基于上下游关系法的洪水预报计算接口")
-@RequestMapping(value = "/fcst/updown")
+@RequestMapping(value = "/forecast/updown")
 public class FcstUpdownController {
     @Autowired
     private FcstUpdownCalculatorService fcstUpdownCalculatorService;

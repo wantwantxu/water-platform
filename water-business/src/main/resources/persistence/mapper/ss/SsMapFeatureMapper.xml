@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.ss.mapper.SsMapFeatureMapper">
+
+    <select id="listScoped" resultType="java.util.Map">
+        SELECT id, layer_code, feature_type, name, subtype, addvcd, addvnm, lgtd, lttd,
+               address, contact_user, contact_number, population, density, children, elderly, area, extra_json, status, remark
+        FROM ss_map_feature f
+        WHERE COALESCE(status, 1) = 1
+        <if test="layerCode != null">
+            AND layer_code = #{layerCode}
+        </if>
+        <if test="name != null and name != ''">
+            AND name ILIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="addvcd != null and addvcd != ''">
+            AND addvcd = #{addvcd}
+        </if>
+        <if test="addvnm != null and addvnm != ''">
+            AND addvnm = #{addvnm}
+        </if>
+        <if test="addvcds != null">
+            AND addvcd IN
+            <foreach collection="addvcds" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        ORDER BY layer_code, addvcd, name
+    </select>
+
+    <select id="listAddvcdByStcds" resultType="java.lang.String">
+        SELECT DISTINCT addvcd
+        FROM st_stbprp_b
+        WHERE addvcd IS NOT NULL
+        AND stcd IN
+        <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+            #{stcd}
+        </foreach>
+    </select>
+
+    <select id="listParentAddvcds" resultType="java.lang.String">
+        SELECT DISTINCT parentcd
+        FROM st_addvcd_d
+        WHERE parentcd IS NOT NULL
+        AND addvcd IN
+        <foreach collection="addvcds" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+</mapper>

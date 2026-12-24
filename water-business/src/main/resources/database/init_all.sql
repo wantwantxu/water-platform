@@ -18,7 +18,13 @@
 \echo '6/7 sys_portal_config.sql'
 \ir sql/sys_portal_config.sql
 
-\echo '7/7 fcst_workflow_init.sql'
+\echo '7/8 fcst_workflow_init.sql'
 \ir sql/fcst_workflow_init.sql
+
+\echo '8/9 hydrolink_portal_full_seed.sql'
+\ir sql/hydrolink_portal_full_seed.sql
+
+\echo '9/9 hydrolink_integration.sql'
+\ir sql/hydrolink_integration.sql
 
 \echo 'Core initialization completed.'

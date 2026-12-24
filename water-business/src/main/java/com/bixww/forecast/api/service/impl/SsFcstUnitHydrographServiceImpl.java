@@ -1,7 +1,6 @@
 package com.bixww.forecast.api.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.bixww.forecast.api.dao.SsFcstUnitHydrographDao;
 import com.bixww.forecast.api.mapper.SsFcstUnitHydrographMapper;
 import com.bixww.forecast.api.model.SsFcstUnitHydrograph;
 import com.bixww.forecast.api.service.SsFcstUnitHydrographService;
@@ -18,15 +17,13 @@ import java.util.List;
 @Service
 public class SsFcstUnitHydrographServiceImpl implements SsFcstUnitHydrographService {
     @Autowired
-    private SsFcstUnitHydrographDao dao;
-    @Autowired
     private SsFcstUnitHydrographMapper mapper;
 
     @Override
     @Transactional
     public int saveBatch(String objectsId, List<SsFcstUnitHydrograph> list) {
         mapper.delete(new QueryWrapper<SsFcstUnitHydrograph>().eq("objects_id", objectsId));
-        int result = dao.insertBatch(objectsId, list);
+        int result = mapper.insertBatch(objectsId, list);
         return result;
     }
 

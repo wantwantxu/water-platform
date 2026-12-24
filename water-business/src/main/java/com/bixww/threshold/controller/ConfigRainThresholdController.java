@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/rainThreshold")
+@RequestMapping("/threshold/rain")
 public class ConfigRainThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigRainThresholdController.class);

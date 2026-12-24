@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.hydrolink.dao.HydrolinkMapLayerDao">
+
+    <select id="listDangerAreas" resultType="java.util.Map">
+        SELECT COALESCE(id, stcd) AS id,
+               name,
+               addvcd,
+               addvnm,
+               village,
+               lgtd,
+               lttd,
+               risk_level,
+               ditch_name,
+               stcd
+        FROM ss_dangerarea_info
+        ORDER BY name
+    </select>
+
+    <select id="listIslands" resultType="java.util.Map">
+        SELECT *
+        FROM ss_hexinzhouisland_info
+        ORDER BY name
+    </select>
+
+    <select id="listBasins" resultType="java.util.Map">
+        SELECT id,
+               id AS "basinId",
+               basin_code AS "basinCode",
+               basin_name AS "basinName",
+               basin_name,
+               parent_id AS "parentId",
+               basin_level AS "basinLevel",
+               area_code AS "areaCode",
+               basin_area AS "basinArea",
+               river_name AS "riverName"
+        FROM ss_basin
+        ORDER BY basin_name
+    </select>
+
+    <select id="listWarnInfo" resultType="java.util.Map">
+        SELECT w.id,
+               w.stcd,
+               w.stnm,
+               w.warn_type AS type,
+               w.warn_type,
+               w.warn_level,
+               w.rt_value,
+               w.threshold_value,
+               w.handle_status,
+               TO_CHAR(w.trigger_time, 'YYYY-MM-DD HH24:MI:SS') AS tm,
+               w.trigger_time,
+               w.lgtd,
+               w.lttd
+        FROM ss_warn_log w
+        <where>
+            <if test="stcds != null">
+                AND w.stcd IN
+                <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+                    #{stcd}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY w.trigger_time DESC
+        LIMIT 100
+    </select>
+
+    <select id="listRainStations" resultType="java.util.Map">
+        SELECT s.stcd,
+               s.stnm,
+               s.sttp,
+               s.addvcd,
+               s.lgtd,
+               s.lttd,
+               COALESCE(a.addvnm, s.addvcd) AS addvnm,
+               COALESCE(p.drp, 0) AS drp
+        FROM st_stbprp_b s
+        LEFT JOIN st_addvcd_d a ON a.addvcd = s.addvcd
+        LEFT JOIN (
+            SELECT stcd, SUM(drp) AS drp
+            FROM st_pptn_r
+            WHERE tm &gt;= NOW() - INTERVAL '24 hour'
+            GROUP BY stcd
+        ) p ON p.stcd = s.stcd
+        WHERE s.sttp IN ('PP', 'ZQ', 'ZZ', 'ZP', 'RR')
+        <if test="stcds != null">
+            AND s.stcd IN
+            <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+                #{stcd}
+            </foreach>
+        </if>
+        ORDER BY s.stcd
+    </select>
+
+    <select id="listWaterStations" resultType="java.util.Map">
+        SELECT s.stcd,
+               s.stnm,
+               s.sttp,
+               s.lgtd,
+               s.lttd,
+               COALESCE(v.rz, r.rz) AS rz,
+               COALESCE(v.inq, r.inq) AS inq,
+               r.xsavv AS xsavv,
+               COALESCE(r.wptn, '4') AS wptn,
+               '0' AS status,
+               COALESCE(v.tm, r.tm) AS tm
+        FROM st_stbprp_b s
+        LEFT JOIN LATERAL (
+            SELECT z AS rz, q AS inq, wptn, xsavv, tm
+            FROM st_river_r rv
+            WHERE rv.stcd = s.stcd
+            ORDER BY tm DESC
+            LIMIT 1
+        ) r ON s.sttp &lt;&gt; 'RR'
+        LEFT JOIN LATERAL (
+            SELECT rz, inq, tm
+            FROM st_rsvr_r vr
+            WHERE vr.stcd = s.stcd
+            ORDER BY tm DESC
+            LIMIT 1
+        ) v ON s.sttp = 'RR'
+        WHERE s.sttp &lt;&gt; 'PP'
+        <if test="stcds != null">
+            AND s.stcd IN
+            <foreach collection="stcds" item="stcd" open="(" separator="," close=")">
+                #{stcd}
+            </foreach>
+        </if>
+        ORDER BY s.stcd
+    </select>
+
+</mapper>

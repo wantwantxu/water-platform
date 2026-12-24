@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -30,7 +30,7 @@ public class BasinRainfallWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -47,7 +47,7 @@ public class BasinRainfallWarnServiceImpl extends WarnBaseService {
             logger.info("获取到 {} 条流域雨量报警配置", configList.size());
 
             // 1. 读取流域雨量站点权重配置
-            List<Map<String, Object>> weights = warnDetectMapper.findBasinRainWeights();
+            List<Map<String, Object>> weights = warnDetectDao.findBasinRainWeights();
             if (weights.isEmpty()) {
                 logger.warn("未找到流域雨量站点权重配置，终止执行");
                 return Collections.emptyList();
@@ -100,7 +100,7 @@ public class BasinRainfallWarnServiceImpl extends WarnBaseService {
                 // 3. 计算权重站点累计降雨量
                 LocalDateTime since = LocalDateTime.now().minusHours(durationHour);
                 List<Map<String, Object>> stationRainData =
-                        warnDetectMapper.calcStationRainfallForBasin(since, stcdList);
+                        warnDetectDao.calcStationRainfallForBasin(since, stcdList);
                 Map<String, BigDecimal> stationRainMap = new HashMap<>();
                 LocalDateTime maxTm = null;
                 for (Map<String, Object> row : stationRainData) {

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @Tag(name = "方案结果查询", description = "查询方案运行结果数据")
 @RestController
-@RequestMapping(value = "/ss/pa/planResult")
+@RequestMapping(value = "/forecast/pa/planResult")
 public class SsPaPlanResultController {
 
     @Autowired

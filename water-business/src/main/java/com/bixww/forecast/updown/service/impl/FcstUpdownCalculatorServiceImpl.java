@@ -1,7 +1,6 @@
 package com.bixww.forecast.updown.service.impl;
 
 import com.bixww.forecast.objects.config.ForecastModelType;
-import com.bixww.forecast.updown.dao.SsFcstUpdownRelationDao;
 import com.bixww.forecast.updown.dto.FcstResultDto;
 import com.bixww.forecast.updown.mapper.SsFcstUpdownRelationMapper;
 import com.bixww.forecast.updown.model.SsFcstUpdownRelation;
@@ -29,8 +28,6 @@ public class FcstUpdownCalculatorServiceImpl implements FcstUpdownCalculatorServ
     private StRiverRMapper riverRMapper;
     @Autowired
     private SsFcstUpdownRelationMapper updownRelationMapper;
-    @Autowired
-    private SsFcstUpdownRelationDao updownRelationDao;
     private static final int STEP_MIN = 5; // 滞时步长
 
     @Override

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @Tag(name = "测站信息")
 @RestController
-@RequestMapping(value = "/ss/pa/stationParams")
+@RequestMapping(value = "/forecast/pa/stationParams")
 public class SsPaStationParamsController {
 
     @Autowired

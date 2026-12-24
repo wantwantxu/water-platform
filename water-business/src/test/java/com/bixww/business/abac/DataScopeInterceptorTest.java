@@ -78,7 +78,7 @@ class DataScopeInterceptorTest {
     void shouldUseScopeTableSemiJoinForLargeScope() throws Exception {
         Object rewrite = rewrite("SELECT * FROM st_river_r WHERE a = ?", false, false, true);
 
-        assertThat(sqlOf(rewrite)).contains("EXISTS (SELECT 1 FROM ss_sys_abac_scope abac_scope");
+        assertThat(sqlOf(rewrite)).contains("IN (SELECT abac_scope.stcd FROM ss_sys_abac_scope abac_scope");
         assertThat(parameterIndexesOf(rewrite)).containsExactly(1);
     }
 

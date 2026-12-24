@@ -4,7 +4,7 @@ import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.ThresholdFields;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -29,7 +29,7 @@ public class VotageWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -94,7 +94,7 @@ public class VotageWarnServiceImpl extends WarnBaseService {
             // 2. 只查已配置站点最近1小时电池电压（避免全表扫描超时）
             LocalDateTime since = LocalDateTime.now().minusHours(1);
             List<Map<String, Object>> voltageData =
-                    warnDetectMapper.findRecentVoltageData(new ArrayList<>(configMap.keySet()), since);
+                    warnDetectDao.findRecentVoltageData(new ArrayList<>(configMap.keySet()), since);
             if (voltageData.isEmpty()) {
                 logger.info("无电压数据，跳过检测");
                 return Collections.emptyList();

@@ -1,10 +1,11 @@
 package com.bixww.forecast.singleforecast.service;
 
 import com.bixww.forecast.singleforecast.dto.CalibrationRequest;
+import com.bixww.forecast.singleforecast.mapper.FcstCalibrationConfigMapper;
+import com.bixww.forecast.singleforecast.mapper.FcstCalibrationDetailMapper;
+import com.bixww.forecast.singleforecast.mapper.FcstForecastRunMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -25,11 +26,12 @@ class ForecastCalibrationServiceTest {
     void calibratesMuskingumOnOscillatingFlow() {
         ForecastHistoryService.Series upstream = series();
         ForecastHistoryService.Series downstream = series();
-        JdbcTemplate jdbc = mock(JdbcTemplate.class);
-        ForecastHistoryService routing = spy(new ForecastHistoryService(mock(JdbcTemplate.class)));
+        ForecastHistoryService routing = spy(new ForecastHistoryService(null, null, null));
         doReturn(upstream).when(routing).loadFlow(eq("UP"), any(LocalDateTime.class), any(LocalDateTime.class));
         doReturn(downstream).when(routing).loadFlow(eq("DOWN"), any(LocalDateTime.class), any(LocalDateTime.class));
-        ForecastCalibrationService service = new ForecastCalibrationService(jdbc, new ObjectMapper(),
+        ForecastCalibrationService service = new ForecastCalibrationService(
+                mock(FcstCalibrationConfigMapper.class), mock(FcstCalibrationDetailMapper.class),
+                mock(FcstForecastRunMapper.class), new ObjectMapper(),
                 mock(SingleStationForecastService.class), routing, mock(ForecastWorkflowService.class));
 
         Object result = ReflectionTestUtils.invokeMethod(service, "calibrateMuskingum", request(), 1L);

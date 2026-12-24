@@ -20,7 +20,7 @@ import java.util.List;
 @Slf4j
 @Tag(name = "测站管理接口,k值管理接口")
 @RestController
-@RequestMapping(value = "/ss/pa/planParams")
+@RequestMapping(value = "/forecast/pa/planParams")
 public class SsPaPlanParamsController {
 
     @Autowired

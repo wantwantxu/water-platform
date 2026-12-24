@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/fcst/single")
+@RequestMapping("/forecast/single")
 @Tag(name = "单站预报", description = "模拟雨量、历史率定、模型预报与上下游演进")
 public class SingleStationForecastController {
 

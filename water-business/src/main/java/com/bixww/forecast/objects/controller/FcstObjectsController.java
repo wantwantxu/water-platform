@@ -17,7 +17,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "流域", description = "流域")
-@RequestMapping(value = "/fcst/objects")
+@RequestMapping(value = "/forecast/objects")
 public class FcstObjectsController {
     @Autowired
     private SsFcstObjectsService ssFcstObjectsService;

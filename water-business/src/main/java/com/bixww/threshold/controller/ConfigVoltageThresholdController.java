@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/voltageThreshold")
+@RequestMapping("/threshold/voltage")
 public class ConfigVoltageThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigVoltageThresholdController.class);

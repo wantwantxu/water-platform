@@ -1,7 +1,7 @@
 package com.bixww.cms.controller;
 
-import com.bixww.cms.mapper.SsArticleFilesMapper;
 import com.bixww.cms.model.SsArticleFiles;
+import com.bixww.cms.service.ArticleService;
 import com.bixww.xcommon.util.DateUtils;
 import com.bixww.common.vo.CommonResult;
 import io.swagger.annotations.Api;
@@ -30,7 +30,7 @@ import java.util.UUID;
 public class ArticleFilesController {
 
     @Resource
-    private SsArticleFilesMapper articleFilesMapper;
+    private ArticleService articleService;
 
     @Value("${file.download.path}")
     private String downloadPath;
@@ -89,7 +89,7 @@ public class ArticleFilesController {
         entity.setType(ext);
         entity.setCreateTime(DateUtils.now());
         try {
-            if (articleFilesMapper.insert(entity) <= 0) {
+            if (articleService.saveFile(entity) <= 0) {
                 throw new IllegalStateException("附件元数据保存失败");
             }
         } catch (RuntimeException e) {
@@ -107,6 +107,6 @@ public class ArticleFilesController {
     @ApiOperation("附件详情")
     @RequestMapping("/get")
     public CommonResult<SsArticleFiles> get(@RequestParam("id") String id) {
-        return CommonResult.success(articleFilesMapper.selectById(id));
+        return CommonResult.success(articleService.getFile(id));
     }
 }

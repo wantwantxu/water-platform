@@ -2,6 +2,9 @@ package com.bixww.forecast.api.model;
 
 import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
@@ -10,9 +13,11 @@ import java.io.Serializable;
  * 洪峰滞时表;数据表的PO对象
  * @date : 2025-9-1
  */
+@TableName("ss_fcst_peak_lag_time")
 @Schema(description = "洪峰滞时表")
 public class SsFcstPeakLagTime implements Serializable,Cloneable{
     /** ID */
+    @TableId(type = IdType.AUTO)
     @ExcelIgnore
     @Schema(description ="主键ID", example = "1")
     private Integer id;

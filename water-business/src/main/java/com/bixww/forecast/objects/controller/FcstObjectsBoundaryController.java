@@ -13,7 +13,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "流域边界", description = "流域边界")
-@RequestMapping(value = "/fcst/objects/boundary")
+@RequestMapping(value = "/forecast/objects/boundary")
 public class FcstObjectsBoundaryController {
     @Autowired
     private SsFcstObjectsBoundaryService ssFcstObjectsBoundaryService;

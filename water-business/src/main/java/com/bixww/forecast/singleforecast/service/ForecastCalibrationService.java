@@ -3,15 +3,19 @@ package com.bixww.forecast.singleforecast.service;
 import com.bixww.auth.core.util.SecurityUtils;
 import com.bixww.forecast.singleforecast.dto.CalibrationRequest;
 import com.bixww.forecast.singleforecast.dto.SingleStationForecastRequest;
+import com.bixww.forecast.singleforecast.mapper.FcstCalibrationConfigMapper;
+import com.bixww.forecast.singleforecast.mapper.FcstCalibrationDetailMapper;
+import com.bixww.forecast.singleforecast.mapper.FcstForecastRunMapper;
+import com.bixww.forecast.singleforecast.model.FcstCalibrationConfig;
+import com.bixww.forecast.singleforecast.model.FcstCalibrationDetail;
+import com.bixww.forecast.singleforecast.model.FcstForecastRun;
 import com.bixww.sl.util.StationAccessGuard;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,16 +28,23 @@ import java.util.Random;
 @Service
 public class ForecastCalibrationService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final FcstCalibrationConfigMapper configMapper;
+    private final FcstCalibrationDetailMapper detailMapper;
+    private final FcstForecastRunMapper runMapper;
     private final ObjectMapper objectMapper;
     private final SingleStationForecastService calculator;
     private final ForecastHistoryService history;
     private final ForecastWorkflowService workflow;
 
-    public ForecastCalibrationService(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper,
+    public ForecastCalibrationService(FcstCalibrationConfigMapper configMapper,
+                                      FcstCalibrationDetailMapper detailMapper,
+                                      FcstForecastRunMapper runMapper,
+                                      ObjectMapper objectMapper,
                                       SingleStationForecastService calculator,
                                       ForecastHistoryService history, ForecastWorkflowService workflow) {
-        this.jdbcTemplate = jdbcTemplate;
+        this.configMapper = configMapper;
+        this.detailMapper = detailMapper;
+        this.runMapper = runMapper;
         this.objectMapper = objectMapper;
         this.calculator = calculator;
         this.history = history;
@@ -168,8 +179,7 @@ public class ForecastCalibrationService {
         ForecastHistoryService.Series validationDownstream = history.loadFlow(request.getStcd(), validationStart, validationEnd);
         String dataSource = consistentSource(relation.source, calibrationUpstream.source, calibrationDownstream.source,
                 validationUpstream.source, validationDownstream.source);
-        jdbcTemplate.update("UPDATE ss_fcst_params_calibration_config SET lag_hours = ?, coefficient_a = ?, coefficient_b = ? WHERE id = ?",
-                relation.lagHours, relation.a, relation.b, id);
+        configMapper.updateUpdownCoefficients(id, relation.lagHours, relation.a, relation.b);
         Map<String, Double> params = new LinkedHashMap<>();
         params.put("lagHours", (double) relation.lagHours);
         params.put("a", relation.a);
@@ -322,53 +332,82 @@ public class ForecastCalibrationService {
     private long insertConfig(CalibrationRequest request, String status, String score, String dataSource,
                               Map<String, Object> metrics, List<Map<String, Object>> convergence) {
         String now = LocalDateTime.now().toString();
-        Number id = jdbcTemplate.queryForObject(
-                "INSERT INTO ss_fcst_params_calibration_config(scheme_name, model_key, stcd, upstream_stcd, result_score, "
-                        + "status, calibration_start, calibration_end, validation_start, validation_end, metrics_json, convergence_json, "
-                        + "data_source, create_time, update_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?, ?) RETURNING id",
-                Long.class, request.getModelKey() + " 自动率定 " + request.getStcd(), request.getModelKey(), request.getStcd(),
-                request.getUpstreamStcd(), score, status,
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getCalibrationStart(), "calibrationStart")),
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getCalibrationEnd(), "calibrationEnd")),
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getValidationStart(), "validationStart")),
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getValidationEnd(), "validationEnd")),
-                metrics == null ? null : json(metrics), convergence == null ? null : json(convergence), dataSource, now, now);
-        return id.longValue();
+        FcstCalibrationConfig config = new FcstCalibrationConfig();
+        config.setSchemeName(request.getModelKey() + " 自动率定 " + request.getStcd());
+        config.setModelKey(request.getModelKey());
+        config.setStcd(request.getStcd());
+        config.setUpstreamStcd(request.getUpstreamStcd());
+        config.setResultScore(score);
+        config.setStatus(status);
+        config.setCalibrationStart(SingleStationTimeParser.required(request.getCalibrationStart(), "calibrationStart"));
+        config.setCalibrationEnd(SingleStationTimeParser.required(request.getCalibrationEnd(), "calibrationEnd"));
+        config.setValidationStart(SingleStationTimeParser.required(request.getValidationStart(), "validationStart"));
+        config.setValidationEnd(SingleStationTimeParser.required(request.getValidationEnd(), "validationEnd"));
+        config.setMetricsJson(metrics == null ? null : json(metrics));
+        config.setConvergenceJson(convergence == null ? null : json(convergence));
+        config.setDataSource(dataSource);
+        config.setCreateTime(now);
+        config.setUpdateTime(now);
+        configMapper.insert(config);
+        return config.getId();
     }
 
     private void updateSuccess(long id, Map<String, Object> result) {
-        jdbcTemplate.update("UPDATE ss_fcst_params_calibration_config SET status = 'SUCCESS', result_score = ?, "
-                        + "data_source = ?, metrics_json = ?::jsonb, convergence_json = ?::jsonb, update_time = ? WHERE id = ?",
-                String.valueOf(result.get("resultScore")), result.get("dataSource"), json(result.get("metrics")),
-                json(result.get("convergence")), LocalDateTime.now().toString(), id);
+        FcstCalibrationConfig config = new FcstCalibrationConfig();
+        config.setId(id);
+        config.setResultScore(String.valueOf(result.get("resultScore")));
+        config.setDataSource(result.get("dataSource") == null ? null : String.valueOf(result.get("dataSource")));
+        config.setMetricsJson(json(result.get("metrics")));
+        config.setConvergenceJson(json(result.get("convergence")));
+        config.setUpdateTime(LocalDateTime.now().toString());
+        configMapper.updateSuccess(config);
     }
 
     private void updateFailure(long id, String message) {
-        jdbcTemplate.update("UPDATE ss_fcst_params_calibration_config SET status = 'FAILED', error_message = ?, update_time = ? WHERE id = ?",
-                message == null ? "未知错误" : message.substring(0, Math.min(message.length(), 2000)), LocalDateTime.now().toString(), id);
+        configMapper.updateFailure(id,
+                message == null ? "未知错误" : message.substring(0, Math.min(message.length(), 2000)),
+                LocalDateTime.now().toString());
     }
 
     private void saveDetails(long id, String[] names, Map<String, Double> params, double[][] bounds) {
         String now = LocalDateTime.now().toString();
+        List<FcstCalibrationDetail> list = new ArrayList<>();
         for (int i = 0; i < names.length; i++) {
-            jdbcTemplate.update("INSERT INTO ss_fcst_params_calibration_detail(calibration_id, param_name, param_value, value_min, "
-                            + "value_max, is_fixed, sort, create_time, update_time) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)",
-                    id, names[i], params.get(names[i]), bounds[i][0], bounds[i][1], i + 1, now, now);
+            FcstCalibrationDetail detail = new FcstCalibrationDetail();
+            detail.setCalibrationId(id);
+            detail.setParamName(names[i]);
+            detail.setParamValue(params.get(names[i]));
+            detail.setValueMin(bounds[i][0]);
+            detail.setValueMax(bounds[i][1]);
+            detail.setSort(i + 1);
+            detail.setCreateTime(now);
+            detail.setUpdateTime(now);
+            list.add(detail);
+        }
+        if (!list.isEmpty()) {
+            detailMapper.insertBatch(list);
         }
     }
 
     private void persistValidationRun(CalibrationRequest request, long calibrationId, Map<String, Object> result) {
         Map<String, Object> series = (Map<String, Object>) result.get("validationSeries");
         Map<String, Object> summary = (Map<String, Object>) series.get("summary");
-        Number runId = jdbcTemplate.queryForObject(
-                "INSERT INTO ss_fcst_forecast_run(model_key, stcd, calibration_id, run_type, status, start_time, end_time, "
-                        + "request_json, result_json, summary_json, metrics_json, data_source, created_by) "
-                        + "VALUES (?, ?, ?, 'VALIDATION', 'SUCCESS', ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?) RETURNING id",
-                Long.class, request.getModelKey(), request.getStcd(), calibrationId,
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getValidationStart(), "validationStart")),
-                Timestamp.valueOf(SingleStationTimeParser.required(request.getValidationEnd(), "validationEnd")),
-                json(request), json(series), json(summary), json(result.get("metrics")), result.get("dataSource"), username());
-        jdbcTemplate.update("UPDATE ss_fcst_params_calibration_config SET run_id = ? WHERE id = ?", runId.longValue(), calibrationId);
+        FcstForecastRun run = new FcstForecastRun();
+        run.setModelKey(request.getModelKey());
+        run.setStcd(request.getStcd());
+        run.setCalibrationId(calibrationId);
+        run.setRunType("VALIDATION");
+        run.setStatus("SUCCESS");
+        run.setStartTime(SingleStationTimeParser.required(request.getValidationStart(), "validationStart"));
+        run.setEndTime(SingleStationTimeParser.required(request.getValidationEnd(), "validationEnd"));
+        run.setRequestJson(json(request));
+        run.setResultJson(json(series));
+        run.setSummaryJson(json(summary));
+        run.setMetricsJson(json(result.get("metrics")));
+        run.setDataSource(result.get("dataSource") == null ? null : String.valueOf(result.get("dataSource")));
+        run.setCreatedBy(username());
+        runMapper.insert(run);
+        configMapper.updateRunId(calibrationId, run.getId());
     }
 
     private void validate(CalibrationRequest request) {

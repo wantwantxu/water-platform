@@ -15,7 +15,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "河网", description = "河网")
-@RequestMapping(value = "/fcst/riverNet")
+@RequestMapping(value = "/forecast/riverNet")
 public class RiverNetController {
     @Autowired
     private RiverNetService riverNetService;

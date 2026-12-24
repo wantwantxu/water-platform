@@ -1,7 +1,6 @@
 package com.bixww.forecast.updown.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.bixww.forecast.updown.dao.SsFcstUpdownRelationDao;
 import com.bixww.forecast.updown.mapper.SsFcstUpdownRelationMapper;
 import com.bixww.forecast.updown.model.SsFcstUpdownRelation;
 import com.bixww.forecast.updown.service.SsFcstUpdownRelationService;
@@ -15,8 +14,6 @@ import java.util.List;
 public class SsFcstUpdownRelationServiceImpl implements SsFcstUpdownRelationService {
     @Autowired
     private SsFcstUpdownRelationMapper mapper;
-    @Autowired
-    private SsFcstUpdownRelationDao dao;
 
 
     @Override
@@ -31,6 +28,6 @@ public class SsFcstUpdownRelationServiceImpl implements SsFcstUpdownRelationServ
 
     @Override
     public List<SsFcstUpdownRelation> listLatestByDownStcd(String downStcd) {
-        return dao.listLatestByDownStcd(downStcd);
+        return mapper.listLatestByDownStcd(downStcd);
     }
 }

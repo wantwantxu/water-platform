@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/dryThreshold")
+@RequestMapping("/threshold/dry")
 public class ConfigDryThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigDryThresholdController.class);

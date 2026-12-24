@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/colorThreshold")
+@RequestMapping("/threshold/color")
 public class ConfigColorThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigColorThresholdController.class);

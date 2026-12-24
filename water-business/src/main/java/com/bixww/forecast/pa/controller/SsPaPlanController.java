@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @Tag(name = "方案管理接口")
 @RestController
-@RequestMapping(value = "/ss/pa/plan")
+@RequestMapping(value = "/forecast/pa/plan")
 public class SsPaPlanController {
 
     @Autowired

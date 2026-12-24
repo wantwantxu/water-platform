@@ -17,7 +17,7 @@ import java.util.Map;
 
 @RestController
 @Tag(name = "新安江预报模型", description = "新安江预报模型")
-@RequestMapping(value = "/fcst/xaj")
+@RequestMapping(value = "/forecast/xaj")
 public class FcstXajModelController {
 
     @Autowired

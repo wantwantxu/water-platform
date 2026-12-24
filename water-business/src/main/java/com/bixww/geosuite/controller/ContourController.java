@@ -34,7 +34,7 @@ import java.util.List;
 
 @Controller
 @Api(tags = "contour", description = "等值面")
-@RequestMapping(value = "/contour")
+@RequestMapping(value = {"/contour", "/crontab/contour"})
 public class ContourController {
     private static final Logger logger = LoggerFactory.getLogger(ContourController.class);
     @Autowired
@@ -118,7 +118,8 @@ public class ContourController {
             logger.info("开始根据经纬度计算雨量, 查询参数: {}", query);
             List<TiffRainDto> list = TiffUtil.listXyRain(ncProperties.getTiffDir(), query);
             return CommonResult.success(list);
-        }catch (Exception e){
+        } catch (Exception e) {
+            logger.warn("TIFF 雨量读取失败: {}", e.getMessage());
             return CommonResult.failed();
         }
     }
@@ -127,41 +128,40 @@ public class ContourController {
     @ResponseBody
     public CommonResult<List<TiffRainDto>> listFeatureXyRainMinute(@RequestBody TiffQuery query) {
         try {
-        String tm = query.getTm();
-        if(StringUtils.isBlank(tm)){
-            query.setTm(DateUtils.now());
-        }
-//        分钟级只能查现在到未来3小时
-        query.setHour(3);
+            String tm = query.getTm();
+            if (StringUtils.isBlank(tm)) {
+                query.setTm(DateUtils.now());
+            }
+            // 分钟级只能查现在到未来3小时
+            query.setHour(3);
 
             logger.info("开始根据经纬度计算雨量, 查询参数: {}", query);
             List<TiffRainDto> list = TiffUtil.listXyRain(ncProperties.getMinuteTif(), query);
             return CommonResult.success(list);
-        }catch (Exception e){
+        } catch (Exception e) {
+            logger.warn("分钟 TIFF 雨量读取失败: {}", e.getMessage());
             return CommonResult.failed();
         }
-
-
     }
 
 
 
-    @RequestMapping(value = "/get")
+    @RequestMapping(value = "/get", produces = "image/png")
     @ResponseBody
     public byte[] get(@RequestParam(name = "hour") Integer hour) throws IOException {
         try {
-        Date date = DateUtils.addDate(new Date(), Calendar.HOUR_OF_DAY, hour);
-        String fileName = DateUtils.format(date, "yyyyMMdd");
+            Date date = DateUtils.addDate(new Date(), Calendar.HOUR_OF_DAY, hour);
+            String fileName = DateUtils.format(date, "yyyyMMdd");
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        File file = new File(ncProperties.getPngDir() + fileName + ".png");
-        if(!file.exists()) {
-            file = new File(ncProperties.getNullPng());
-        }
-        Long lastModified = file.lastModified();
-        BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
-        ImageIO.write(bufferedImage, "png", out);
+            File file = new File(ncProperties.getPngDir() + fileName + ".png");
+            if (!file.exists()) {
+                file = new File(ncProperties.getNullPng());
+            }
+            Long lastModified = file.lastModified();
+            BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
+            ImageIO.write(bufferedImage, "png", out);
 
             ContourFileDto contourFileDto = new ContourFileDto();
             contourFileDto.setImg(out.toByteArray());
@@ -184,7 +184,11 @@ public class ContourController {
             String fileName = DateUtils.format(date, "yyyyMMdd");
             File file = new File(ncProperties.getPngDir() + fileName + ".png");
             if (!file.exists() || file.lastModified() <= 0) {
-                return CommonResult.success(null);
+                File nullPng = new File(ncProperties.getNullPng());
+                if (!nullPng.exists() || nullPng.lastModified() <= 0) {
+                    return CommonResult.success(null);
+                }
+                return CommonResult.success(DateUtils.format(new Date(nullPng.lastModified()), "yyyy-MM-dd HH:mm:ss"));
             }
             String time = DateUtils.format(new Date(file.lastModified()), "yyyy-MM-dd HH:mm:ss");
             return CommonResult.success(time);
@@ -194,114 +198,49 @@ public class ContourController {
         }
     }
 
-    @RequestMapping(value = "/getMinute")
-
+    @RequestMapping(value = "/getMinute", produces = "image/png")
     @ResponseBody
     public byte[] getMinute(@RequestParam(name = "tm") String tm) throws IOException {
-        try {
-        Date date = DateUtils.parse(tm, "yyyy-MM-dd HH:mm:00");
-        String fileName  = DateUtils.format(DateUtils.offsetHour(date, 0), "yyyyMMddHHmm00");
-        String outPath;
-            outPath  = ncProperties.getMinutePng();
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-        String p = outPath+ File.separator+fileName + ".png";
-        File file = new File(p);
-        if(!file.exists()) {
-            file = new File(ncProperties.getNullPng());
-        }
-            Long lastModified = file.lastModified();
-            BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
-            ImageIO.write(bufferedImage, "png", out);
-
-                ContourFileDto contourFileDto = new ContourFileDto();
-                contourFileDto.setImg(out.toByteArray());
-                contourFileDto.setLastModified(lastModified);
-                return out.toByteArray();
-            } catch (Exception e) {
-                return null;
-            }
+        return readPng(ncProperties.getMinutePng(), tm, "yyyy-MM-dd HH:mm:00", "yyyyMMddHHmm00");
     }
-    @RequestMapping(value = "/getHourPng")
+
+    @RequestMapping(value = "/getHourPng", produces = "image/png")
     @ResponseBody
     public byte[] getHourPng(@RequestParam(name = "tm") String tm) throws IOException {
-        try {
-        Date date = DateUtils.parse(tm, "yyyy-MM-dd HH:00:00");
-        String fileName  = DateUtils.format(DateUtils.offsetHour(date, 0), "yyyyMMddHH");
-        String outPath;
-        outPath  = ncProperties.getHourPng();
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-        String p = outPath+ File.separator+fileName + ".png";
-        File file = new File(p);
-        if(!file.exists()) {
-            file = new File(ncProperties.getNullPng());
-        }
-        Long lastModified = file.lastModified();
-        BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
-        ImageIO.write(bufferedImage, "png", out);
-
-            ContourFileDto contourFileDto = new ContourFileDto();
-            contourFileDto.setImg(out.toByteArray());
-            contourFileDto.setLastModified(lastModified);
-            return out.toByteArray();
-        } catch (Exception e) {
-            return null;
-        }
+        return readPng(ncProperties.getHourPng(), tm, "yyyy-MM-dd HH:00:00", "yyyyMMddHH");
     }
 
-    @RequestMapping(value = "/getSumHourPng")
+    @RequestMapping(value = "/getSumHourPng", produces = "image/png")
     @ResponseBody
     public byte[] getSumHourPng(@RequestParam(name = "tm") String tm) throws IOException {
-        try {
-            Date date = DateUtils.parse(tm, "yyyy-MM-dd HH:00:00");
-            String fileName  = DateUtils.format(DateUtils.offsetHour(date, 0), "yyyyMMddHH");
-            String outPath;
-            outPath  = ncProperties.getSumHourPng();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-            String p = outPath+ File.separator+fileName + ".png";
-            File file = new File(p);
-            if(!file.exists()) {
-                file = new File(ncProperties.getNullPng());
-            }
-            Long lastModified = file.lastModified();
-            BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
-            ImageIO.write(bufferedImage, "png", out);
-
-            ContourFileDto contourFileDto = new ContourFileDto();
-            contourFileDto.setImg(out.toByteArray());
-            contourFileDto.setLastModified(lastModified);
-            return out.toByteArray();
-        } catch (Exception e) {
-            return null;
-        }
+        return readPng(ncProperties.getSumHourPng(), tm, "yyyy-MM-dd HH:00:00", "yyyyMMddHH");
     }
 
 
-    @RequestMapping(value = "/getSumDay")
-
+    @RequestMapping(value = "/getSumDay", produces = "image/png")
     @ResponseBody
     public byte[] getSumDay(@RequestParam(name = "tm") String tm) throws IOException {
+        return readPng(ncProperties.getSumDayPng(), tm, "yyyy-MM-dd", "yyyyMMdd");
+    }
+
+    @RequestMapping(value = "/getSum", produces = "image/png")
+    @ResponseBody
+    public byte[] getSum(@RequestParam(name = "hour", defaultValue = "24") Integer hour) throws IOException {
+        return get(hour);
+    }
+
+    private byte[] readPng(String dir, String tm, String parsePattern, String filePattern) {
         try {
-        Date date = DateUtils.parse(tm, "yyyy-MM-dd");
-        String fileName  = DateUtils.format(DateUtils.offsetHour(date, 0), "yyyyMMdd");
-        String outPath;
-        outPath  = ncProperties.getSumDayPng();
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
+            Date date = DateUtils.parse(tm, parsePattern);
+            String fileName = DateUtils.format(DateUtils.offsetHour(date, 0), filePattern);
 
-        String p = outPath+ File.separator+fileName + ".png";
-        File file = new File(p);
-        if(!file.exists()) {
-            file = new File(ncProperties.getNullPng());
-        }
-        Long lastModified = file.lastModified();
-        BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
-        ImageIO.write(bufferedImage, "png", out);
-
-            ContourFileDto contourFileDto = new ContourFileDto();
-            contourFileDto.setImg(out.toByteArray());
-            contourFileDto.setLastModified(lastModified);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            File file = new File(dir + File.separator + fileName + ".png");
+            if (!file.exists()) {
+                file = new File(ncProperties.getNullPng());
+            }
+            BufferedImage bufferedImage = ImageIO.read(new FileInputStream(file));
+            ImageIO.write(bufferedImage, "png", out);
             return out.toByteArray();
         } catch (Exception e) {
             return null;

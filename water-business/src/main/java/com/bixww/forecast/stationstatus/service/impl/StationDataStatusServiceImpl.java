@@ -1,7 +1,7 @@
 package com.bixww.forecast.stationstatus.service.impl;
 
 import com.bixww.forecast.stationstatus.dto.StationDataStatusDTO;
-import com.bixww.forecast.stationstatus.mapper.StationStatusMapper;
+import com.bixww.forecast.stationstatus.dao.StationStatusDao;
 import com.bixww.forecast.stationstatus.query.StationDataStatusQuery;
 import com.bixww.forecast.stationstatus.service.StationDataStatusService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ public class StationDataStatusServiceImpl implements StationDataStatusService {
     private static final double DEFAULT_LOW_FLOW_THRESHOLD = 10D;
 
     @Autowired
-    private StationStatusMapper stationStatusMapper;
+    private StationStatusDao stationStatusDao;
 
     /**
      * 查询电站近时段内是否存在实测数据。
@@ -50,7 +50,7 @@ public class StationDataStatusServiceImpl implements StationDataStatusService {
         LocalDateTime endTime = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
         LocalDateTime startTime = endTime.minusHours(recentHours);
 
-        List<StationDataStatusDTO> resultList = stationStatusMapper.selectLatestStationStatus(stcd, sttpList, startTime, endTime);
+        List<StationDataStatusDTO> resultList = stationStatusDao.selectLatestStationStatus(stcd, sttpList, startTime, endTime);
         for (StationDataStatusDTO result : resultList) {
             boolean dataExists = result.getLatestDataTime() != null && !result.getLatestDataTime().trim().isEmpty();
             boolean lowFlowAlarm = result.getLatestFlow() != null && result.getLatestFlow() < DEFAULT_LOW_FLOW_THRESHOLD;

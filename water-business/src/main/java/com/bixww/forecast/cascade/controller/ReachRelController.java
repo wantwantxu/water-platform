@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @Tag(name = "梯级河段关系", description = "梯级预报河段拓扑配置")
-@RequestMapping("/fcst/reachRel")
+@RequestMapping("/forecast/reachRel")
 public class ReachRelController {
 
     @Autowired

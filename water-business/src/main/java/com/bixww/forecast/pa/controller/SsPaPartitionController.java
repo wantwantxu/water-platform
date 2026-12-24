@@ -16,7 +16,7 @@ import java.util.List;
 @Slf4j
 @Tag(name = "分区接口")
 @RestController
-@RequestMapping(value = "/ss/pa/partition")
+@RequestMapping(value = "/forecast/pa/partition")
 public class SsPaPartitionController {
 
     @Autowired

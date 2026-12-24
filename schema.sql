@@ -1544,3 +1544,29 @@ CREATE TABLE IF NOT EXISTS sys_users_roles (
     user_id VARCHAR(255),
     PRIMARY KEY (id)
 );
+
+-- hydrolink 通用图层 / 预报模拟 / 值班交接
+CREATE TABLE IF NOT EXISTS ss_map_feature (
+    id VARCHAR(64) PRIMARY KEY,
+    layer_code INTEGER NOT NULL,
+    feature_type VARCHAR(50),
+    name VARCHAR(200) NOT NULL,
+    subtype VARCHAR(100),
+    addvcd VARCHAR(64),
+    addvnm VARCHAR(255),
+    lgtd NUMERIC(18,6),
+    lttd NUMERIC(18,6),
+    address VARCHAR(500),
+    contact_user VARCHAR(100),
+    contact_number VARCHAR(50),
+    population BIGINT,
+    density NUMERIC(18,4),
+    children BIGINT,
+    elderly BIGINT,
+    area NUMERIC(18,4),
+    extra_json TEXT,
+    status INTEGER DEFAULT 1,
+    remark VARCHAR(500),
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP
+);

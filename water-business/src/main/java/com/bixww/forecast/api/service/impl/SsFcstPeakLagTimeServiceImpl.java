@@ -1,7 +1,6 @@
 package com.bixww.forecast.api.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.bixww.forecast.api.dao.SsFcstPeakLagTimeDao;
 import com.bixww.forecast.api.mapper.SsFcstPeakLagTimeMapper;
 import com.bixww.forecast.api.model.SsFcstPeakLagTime;
 import com.bixww.forecast.api.service.SsFcstPeakLagTimeService;
@@ -19,13 +18,11 @@ import java.util.List;
 public class SsFcstPeakLagTimeServiceImpl implements SsFcstPeakLagTimeService {
     @Autowired
     private SsFcstPeakLagTimeMapper mapper;
-    @Autowired
-    private SsFcstPeakLagTimeDao dao;
 
 
     @Override
     public int saveBatch(String objectsId, List<SsFcstPeakLagTime> list) {
-        return dao.insertBatch(objectsId, list);
+        return mapper.insertBatch(objectsId, list);
     }
 
     @Override

@@ -17,7 +17,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "地貌单位线预报", description = "地貌单位线预报")
-@RequestMapping(value = "/fcst/pointParam")
+@RequestMapping(value = "/forecast/landformUnitLine")
 public class LandformUnitLineController {
     @Autowired
     private LandformUnitLineService landformUnitLineService;

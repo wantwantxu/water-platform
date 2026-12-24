@@ -22,7 +22,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "流域测站关联信息", description = "流域测站关联信息")
-@RequestMapping(value = "/fcst/planRelStation")
+@RequestMapping(value = "/forecast/planRelStation")
 public class FcstPlanRelStationController {
     @Autowired
     private SsFcstPlanRelStationService ssFcstPlanRelStationService;

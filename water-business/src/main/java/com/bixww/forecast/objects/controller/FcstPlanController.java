@@ -14,7 +14,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "方案信息", description = "方案信息")
-@RequestMapping(value = "/fcst/plan")
+@RequestMapping(value = "/forecast/plan")
 public class FcstPlanController {
     @Autowired
     private SsFcstPlanService ssFcstPlanService;

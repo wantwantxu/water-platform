@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -28,7 +28,7 @@ public class RainfallWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -83,7 +83,7 @@ public class RainfallWarnServiceImpl extends WarnBaseService {
 
             // 仅查配置站点累计降雨量，避免全站时间窗聚合超时
             LocalDateTime since = LocalDateTime.now().minusSeconds(windowSeconds);
-            List<Map<String, Object>> rainfallData = warnDetectMapper.calcWindowRainfall(since, stcds);
+            List<Map<String, Object>> rainfallData = warnDetectDao.calcWindowRainfall(since, stcds);
             if (rainfallData.isEmpty()) {
                 return Collections.emptyList();
             }

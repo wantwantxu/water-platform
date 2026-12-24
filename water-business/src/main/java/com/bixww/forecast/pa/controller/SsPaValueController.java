@@ -20,7 +20,7 @@ import java.util.List;
  */
 @Tag(name = "计算后的前期影响雨量结果控制层接口")
 @RestController
-@RequestMapping("/ss/pa/value")
+@RequestMapping("/forecast/pa/value")
 public class SsPaValueController{
     @Autowired
     private SsPaValueService ssPaValueService;

@@ -13,7 +13,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "方案参数", description = "方案参数")
-@RequestMapping(value = "/fcst/planParams")
+@RequestMapping(value = "/forecast/planParams")
 public class FcstPlanParamsController {
     @Autowired
     private SsFcstPlanParamsService ssFcstPlanParamsService;

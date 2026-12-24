@@ -1,6 +1,5 @@
 package com.bixww.forecast.objects.service.impl;
 
-import com.bixww.forecast.objects.dao.SsFcstPlanDao;
 import com.bixww.forecast.objects.dto.*;
 import com.bixww.forecast.objects.mapper.SsFcstPlanMapper;
 import com.bixww.forecast.objects.model.SsFcstPlan;
@@ -26,8 +25,6 @@ public class SsFcstPlanServiceImpl implements SsFcstPlanService {
     private static final Logger log = LoggerFactory.getLogger(SsFcstPlanServiceImpl.class);
     @Autowired
     private SsFcstPlanMapper mapper;
-    @Autowired
-    private SsFcstPlanDao dao;
     @Autowired
     private SsFcstPlanRelStationService relStationService;
     @Autowired

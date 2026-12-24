@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ForecastHistoryServiceTest {
 
-    private final ForecastHistoryService service = new ForecastHistoryService(null);
+    private final ForecastHistoryService service = new ForecastHistoryService(null, null, null);
 
     @Test
     void computesNseAndCenteredKge() {

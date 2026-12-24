@@ -2,6 +2,7 @@ package com.bixww.forecast.api.model;
 
 import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,7 +18,7 @@ import java.io.Serializable;
 @Schema(description = "单位线表")
 public class SsFcstUnitHydrograph implements Serializable,Cloneable{
     /** ; */
-    @TableId
+    @TableId(type = IdType.AUTO)
     @ExcelIgnore
     @Schema(description ="主键ID", example = "1")
     private int id;

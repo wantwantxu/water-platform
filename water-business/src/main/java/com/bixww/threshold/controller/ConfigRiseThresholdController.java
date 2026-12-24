@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/riseThreshold")
+@RequestMapping("/threshold/rise")
 public class ConfigRiseThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigRiseThresholdController.class);

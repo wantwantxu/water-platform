@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -28,7 +28,7 @@ public class RiseWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -76,7 +76,7 @@ public class RiseWarnServiceImpl extends WarnBaseService {
 
                 // 计算该窗口内各站点涨幅
                 LocalDateTime since = LocalDateTime.now().minusSeconds(seconds);
-                List<Map<String, Object>> riseData = warnDetectMapper.calcRiseValues(field, since);
+                List<Map<String, Object>> riseData = warnDetectDao.calcRiseValues(field, since);
                 if (riseData.isEmpty()) {
                     continue;
                 }

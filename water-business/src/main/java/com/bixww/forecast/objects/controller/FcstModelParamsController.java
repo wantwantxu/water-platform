@@ -19,7 +19,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "模型参数", description = "模型参数")
-@RequestMapping(value = "/fcst/model/params")
+@RequestMapping(value = "/forecast/model/params")
 public class FcstModelParamsController {
     @Autowired
     private SsFcstModelParamsService ssFcstModelParamsService;

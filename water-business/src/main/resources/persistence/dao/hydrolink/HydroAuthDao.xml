@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.hydrolink.dao.HydroAuthDao">
+
+    <select id="countUserPermission" resultType="int">
+        SELECT COUNT(1)
+        FROM ss_sys_users_roles ur
+        JOIN ss_sys_roles_menus rm ON rm.role_id = ur.role_id
+        JOIN ss_sys_menu m ON m.id = rm.menu_id
+        WHERE ur.user_id = #{userId} AND m.permission = #{permission}
+    </select>
+
+</mapper>

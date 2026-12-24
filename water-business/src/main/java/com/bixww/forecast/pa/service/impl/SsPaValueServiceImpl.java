@@ -4,14 +4,12 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.bixww.forecast.pa.dao.SsPaValueDao;
 import com.bixww.forecast.pa.dto.SsPaValueDTO;
 import com.bixww.forecast.pa.mapper.SsPaValueMapper;
 import com.bixww.forecast.pa.model.SsPaValue;
 import com.bixww.forecast.pa.query.SsPaValueQuery;
 import com.bixww.forecast.pa.service.SsPaPlanParamsService;
 import com.bixww.forecast.pa.service.SsPaValueService;
-import com.bixww.xcommon.vo.IPage;
 import com.bixww.xcommon.vo.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,8 +28,6 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
     private static final int BATCH_SIZE = 500;
     @Autowired
     private SsPaValueMapper mapper;
-    @Autowired
-    private SsPaValueDao ssPaValueDao;
     @Autowired
     private SsPaPlanParamsService ssPaPlanParamsService;
 
@@ -58,7 +54,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
             int toIndex = Math.min(i + BATCH_SIZE, allDates.size());
             List<LocalDate> batch = allDates.subList(i, toIndex);
 
-            List<LocalDate> batchExist = ssPaValueDao.selectExistCalcDates(batch);
+            List<LocalDate> batchExist = mapper.selectExistCalcDates(batch);
             existSet.addAll(batchExist);
         }
 
@@ -286,7 +282,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
                 .eq(SsPaValue::getCalcTime, startDate)
                 .orderByAsc(SsPaValue::getCreateTime);
 
-        List<SsPaValue> list = ssPaValueDao.selectList(wrapper);
+        List<SsPaValue> list = mapper.selectList(wrapper);
         return BeanUtil.copyToList(list, SsPaValueDTO.class);
     }
 
@@ -313,7 +309,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
                 .orderByDesc(SsPaValue::getCreateTime)
                 .last("LIMIT 1"); // 取最新一条
 
-        SsPaValue po = ssPaValueDao.selectOne(query);
+        SsPaValue po = mapper.selectOne(query);
         if (po != null) {
             return BeanUtil.copyProperties(po, SsPaValueDTO.class);
         }
@@ -328,7 +324,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
      * @return 实例对象
      */
     public SsPaValueDTO getById(Integer id) {
-         SsPaValue poRow = ssPaValueDao.selectById(id);
+         SsPaValue poRow = mapper.selectById(id);
          SsPaValueDTO dtoRow = BeanUtil.copyProperties(poRow,SsPaValueDTO.class);
          BeanUtil.copyProperties(poRow,dtoRow,true);
          return dtoRow;
@@ -349,7 +345,9 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
      * @return 分页查询结果
      */
      public Page<SsPaValueDTO> listPage(SsPaValueDTO ssPaValue, long current, long size) {
-         IPage<SsPaValue> page = ssPaValueDao.selectByPage(new Page<>(current, size), new LambdaQueryWrapper<SsPaValue>());
+         com.baomidou.mybatisplus.core.metadata.IPage<SsPaValue> page = mapper.selectPage(
+                 new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(current, size),
+                 new LambdaQueryWrapper<SsPaValue>());
          Page<SsPaValueDTO> pagin = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
          pagin.setRecords(BeanUtil.copyToList(page.getRecords(), SsPaValueDTO.class));
          return pagin;
@@ -362,7 +360,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
     public SsPaValueDTO insert(SsPaValueDTO dto) {
         SsPaValue entity = BeanUtil.copyProperties(dto, SsPaValue.class);
         entity.setId(null);
-        ssPaValueDao.insert(entity);
+        mapper.insert(entity);
         return BeanUtil.copyProperties(entity, SsPaValueDTO.class);
     }
     
@@ -374,7 +372,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
      */
     public SsPaValueDTO update(SsPaValueDTO ssPaValue){
         SsPaValue poRow = BeanUtil.copyProperties(ssPaValue,SsPaValue.class);
-        ssPaValueDao.updateById(poRow);
+        mapper.updateById(poRow);
         SsPaValueDTO dtoRow = BeanUtil.copyProperties(ssPaValue,SsPaValueDTO.class);
         return dtoRow;
     }
@@ -386,7 +384,7 @@ public class SsPaValueServiceImpl extends ServiceImpl<SsPaValueMapper, SsPaValue
      * @return 是否成功
      */
     public Integer deleteById(Integer id){
-        int total = ssPaValueDao.deleteById(id);
+        int total = mapper.deleteById(id);
         return total ;
     }
 

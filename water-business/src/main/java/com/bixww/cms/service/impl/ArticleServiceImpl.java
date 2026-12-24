@@ -136,4 +136,14 @@ public class ArticleServiceImpl implements ArticleService {
         }
         return articleType;
     }
+
+    @Override
+    public int saveFile(SsArticleFiles file) {
+        return articleFilesMapper.insert(file);
+    }
+
+    @Override
+    public SsArticleFiles getFile(String id) {
+        return articleFilesMapper.selectById(id);
+    }
 }

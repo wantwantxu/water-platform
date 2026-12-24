@@ -4,7 +4,7 @@ import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.GpDataSourceConfig;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -40,7 +40,7 @@ public class PowerStationWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     /**
      * 流量变幅去重缓存：key = stcd|warnType，value = 最近一次命中告警的毫秒时间戳。
@@ -102,12 +102,12 @@ public class PowerStationWarnServiceImpl extends WarnBaseService {
 
     /**
      * 从GP数据源读取水电站数据。
-     * <p>数据源切换通过 {@link WarnDetectMapper#findPowerStationRecentData} 上的 @DS("gp") 实现，
+     * <p>数据源切换通过 {@link WarnDetectDao#findPowerStationRecentData} 上的 @DS("gp") 实现，
      * 不在此处标注——private 方法上的 @DS 会因 AOP 不拦截而失效，导致查询落到 master 库。</p>
      */
     private List<Map<String, Object>> readStationData(List<String> stationIds) {
         LocalDateTime since = LocalDateTime.now().minusMinutes(RECENT_DATA_LOOKBACK_MINUTES);
-        return warnDetectMapper.findPowerStationRecentData(stationIds, since);
+        return warnDetectDao.findPowerStationRecentData(stationIds, since);
     }
 
     /**

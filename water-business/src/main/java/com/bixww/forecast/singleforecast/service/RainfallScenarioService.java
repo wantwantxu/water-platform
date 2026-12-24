@@ -1,17 +1,18 @@
 package com.bixww.forecast.singleforecast.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.bixww.auth.core.util.SecurityUtils;
-import com.bixww.sl.util.StationAccessGuard;
 import com.bixww.forecast.singleforecast.dto.RainfallScenarioRequest;
+import com.bixww.forecast.singleforecast.mapper.FcstRainfallDetailMapper;
+import com.bixww.forecast.singleforecast.mapper.FcstRainfallScenarioMapper;
+import com.bixww.forecast.singleforecast.model.FcstRainfallDetail;
+import com.bixww.forecast.singleforecast.model.FcstRainfallScenario;
+import com.bixww.sl.util.StationAccessGuard;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,10 +24,13 @@ import java.util.Random;
 @Service
 public class RainfallScenarioService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final FcstRainfallScenarioMapper scenarioMapper;
+    private final FcstRainfallDetailMapper detailMapper;
 
-    public RainfallScenarioService(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public RainfallScenarioService(FcstRainfallScenarioMapper scenarioMapper,
+                                   FcstRainfallDetailMapper detailMapper) {
+        this.scenarioMapper = scenarioMapper;
+        this.detailMapper = detailMapper;
     }
 
     @Transactional
@@ -70,29 +74,52 @@ public class RainfallScenarioService {
             }
         }
         LocalDateTime start = SingleStationTimeParser.parse(request.getStartTime());
-        Number id = jdbcTemplate.queryForObject(
-                "INSERT INTO ss_fcst_rainfall_scenario(stcd, scenario_name, start_time, hours, seed, created_by) "
-                        + "VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
-                Long.class, stcd, defaultName(request.getScenarioName(), start, seed), Timestamp.valueOf(start), hours, seed, username());
-        long scenarioId = id.longValue();
+        LocalDateTime now = LocalDateTime.now();
+
+        FcstRainfallScenario scenario = new FcstRainfallScenario();
+        scenario.setStcd(stcd);
+        scenario.setScenarioName(defaultName(request.getScenarioName(), start, seed));
+        scenario.setSource("SIMULATED");
+        scenario.setStartTime(start);
+        scenario.setHours(hours);
+        scenario.setSeed(seed);
+        scenario.setStatus("READY");
+        scenario.setCreatedBy(username());
+        scenario.setCreateTime(now);
+        scenarioMapper.insert(scenario);
+        long scenarioId = scenario.getId();
+
+        List<FcstRainfallDetail> details = new ArrayList<>(hours);
         for (int i = 0; i < hours; i++) {
-            jdbcTemplate.update("INSERT INTO ss_fcst_rainfall_detail(scenario_id, step, tm, rainfall) VALUES (?, ?, ?, ?)",
-                    scenarioId, i + 1, Timestamp.valueOf(start.plusHours(i)), rain[i]);
+            FcstRainfallDetail detail = new FcstRainfallDetail();
+            detail.setScenarioId(scenarioId);
+            detail.setStep(i + 1);
+            detail.setTm(start.plusHours(i));
+            detail.setRainfall(rain[i]);
+            details.add(detail);
+        }
+        for (FcstRainfallDetail detail : details) {
+            detailMapper.insert(detail);
         }
         return get(scenarioId);
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> get(long id) {
-        List<Map<String, Object>> rows = jdbcTemplate.query(
-                "SELECT * FROM ss_fcst_rainfall_scenario WHERE id = ?", (rs, rowNum) -> scenario(rs), id);
-        if (rows.isEmpty()) {
+        FcstRainfallScenario entity = scenarioMapper.selectById(id);
+        if (entity == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "雨量情景不存在");
         }
-        Map<String, Object> result = rows.get(0);
-        StationAccessGuard.checkStations(Collections.singletonList((String) result.get("stcd")));
-        result.put("rainfall", jdbcTemplate.queryForList(
-                "SELECT rainfall FROM ss_fcst_rainfall_detail WHERE scenario_id = ? ORDER BY step", Double.class, id));
+        StationAccessGuard.checkStations(Collections.singletonList(entity.getStcd()));
+        Map<String, Object> result = toScenarioMap(entity);
+        List<FcstRainfallDetail> details = detailMapper.selectList(new LambdaQueryWrapper<FcstRainfallDetail>()
+                .eq(FcstRainfallDetail::getScenarioId, id)
+                .orderByAsc(FcstRainfallDetail::getStep));
+        List<Double> rainfall = new ArrayList<>(details.size());
+        for (FcstRainfallDetail detail : details) {
+            rainfall.add(detail.getRainfall());
+        }
+        result.put("rainfall", rainfall);
         return result;
     }
 
@@ -102,22 +129,29 @@ public class RainfallScenarioService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "stcd 不能为空");
         }
         StationAccessGuard.checkStations(Collections.singletonList(stcd));
-        return jdbcTemplate.query("SELECT * FROM ss_fcst_rainfall_scenario WHERE stcd = ? ORDER BY create_time DESC LIMIT ?",
-                (rs, rowNum) -> scenario(rs), stcd, boundedLimit(limit));
+        List<FcstRainfallScenario> list = scenarioMapper.selectList(new LambdaQueryWrapper<FcstRainfallScenario>()
+                .eq(FcstRainfallScenario::getStcd, stcd)
+                .orderByDesc(FcstRainfallScenario::getCreateTime)
+                .last("LIMIT " + boundedLimit(limit)));
+        List<Map<String, Object>> out = new ArrayList<>(list.size());
+        for (FcstRainfallScenario item : list) {
+            out.add(toScenarioMap(item));
+        }
+        return out;
     }
 
-    private Map<String, Object> scenario(ResultSet rs) throws SQLException {
+    private Map<String, Object> toScenarioMap(FcstRainfallScenario entity) {
         Map<String, Object> row = new LinkedHashMap<>();
-        row.put("id", rs.getLong("id"));
-        row.put("stcd", rs.getString("stcd"));
-        row.put("scenarioName", rs.getString("scenario_name"));
-        row.put("source", rs.getString("source"));
-        row.put("startTime", rs.getTimestamp("start_time").toLocalDateTime().toString());
-        row.put("hours", rs.getInt("hours"));
-        row.put("seed", rs.getLong("seed"));
-        row.put("status", rs.getString("status"));
-        row.put("createTime", rs.getTimestamp("create_time").toLocalDateTime().toString());
-        row.put("createdBy", rs.getString("created_by"));
+        row.put("id", entity.getId());
+        row.put("stcd", entity.getStcd());
+        row.put("scenarioName", entity.getScenarioName());
+        row.put("source", entity.getSource());
+        row.put("startTime", entity.getStartTime() == null ? null : entity.getStartTime().toString());
+        row.put("hours", entity.getHours());
+        row.put("seed", entity.getSeed());
+        row.put("status", entity.getStatus());
+        row.put("createTime", entity.getCreateTime() == null ? null : entity.getCreateTime().toString());
+        row.put("createdBy", entity.getCreatedBy());
         return row;
     }
 

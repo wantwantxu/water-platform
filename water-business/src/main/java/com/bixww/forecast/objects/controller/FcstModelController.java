@@ -15,7 +15,7 @@ import java.util.List;
 
 @Controller
 @Tag(name = "预报模型", description = "预报模型")
-@RequestMapping(value = "/fcst/model")
+@RequestMapping(value = "/forecast/model")
 public class FcstModelController {
     @Autowired
     private SsFcstModelService ssFcstModelService;

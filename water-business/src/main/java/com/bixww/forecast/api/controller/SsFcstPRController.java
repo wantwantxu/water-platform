@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  */
 @Tag(name = "单位线表对象功能接口")
 @RestController
-@RequestMapping("/fcst/pr")
+@RequestMapping("/forecast/pr")
 public class SsFcstPRController {
     @Autowired
     private SsFcstPRService ssFcstPRService;

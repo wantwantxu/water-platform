@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  * 电站报警阈值配置：涨幅 / 降幅 / 水位超限 / 流量超限 分路径独立管理。
  */
 @RestController
-@RequestMapping("/ss/duty/config/powerStationThreshold")
+@RequestMapping("/threshold/powerStation")
 public class ConfigPowerStationThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigPowerStationThresholdController.class);

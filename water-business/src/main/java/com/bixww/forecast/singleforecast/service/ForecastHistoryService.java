@@ -1,10 +1,13 @@
 package com.bixww.forecast.singleforecast.service;
 
+import com.bixww.forecast.singleforecast.dao.SingleForecastWorkflowDao;
+import com.bixww.forecast.singleforecast.mapper.FcstHistorySampleMapper;
+import com.bixww.sl.mapper.StRiverRMapper;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -14,27 +17,20 @@ import java.util.Map;
 @Service
 public class ForecastHistoryService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final SingleForecastWorkflowDao workflowDao;
+    private final FcstHistorySampleMapper historySampleMapper;
+    private final StRiverRMapper riverRMapper;
 
-    public ForecastHistoryService(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public ForecastHistoryService(SingleForecastWorkflowDao workflowDao,
+                                  FcstHistorySampleMapper historySampleMapper,
+                                  StRiverRMapper riverRMapper) {
+        this.workflowDao = workflowDao;
+        this.historySampleMapper = historySampleMapper;
+        this.riverRMapper = riverRMapper;
     }
 
     public Series load(String stcd, LocalDateTime start, LocalDateTime end) {
-        List<Map<String, Object>> rows = jdbcTemplate.query(
-                "SELECT p.tm, p.drp AS rainfall, r.q, r.z FROM st_pptn_r p "
-                        + "JOIN st_river_r r ON r.stcd = p.stcd AND r.tm = p.tm "
-                        + "WHERE p.stcd = ? AND p.intv = 1 AND p.tm >= ? AND p.tm < ? "
-                        + "AND p.drp IS NOT NULL AND r.q IS NOT NULL ORDER BY p.tm",
-                (rs, rowNum) -> {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("tm", rs.getTimestamp("tm").toLocalDateTime());
-                    row.put("rainfall", rs.getBigDecimal("rainfall").doubleValue());
-                    row.put("q", rs.getBigDecimal("q").doubleValue());
-                    java.math.BigDecimal z = rs.getBigDecimal("z");
-                    row.put("z", z == null ? null : z.doubleValue());
-                    return row;
-                }, stcd, start, end);
+        List<Map<String, Object>> rows = normalizeRainFlow(workflowDao.listObservedRainFlow(stcd, start, end));
         if (rows.size() >= 48) {
             return toSeries(rows, "OBSERVED");
         }
@@ -42,18 +38,7 @@ public class ForecastHistoryService {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "实测小时雨量与流量对齐数据不足 48 条，且该站没有可用的演示历史样本");
         }
-        rows = jdbcTemplate.query(
-                "SELECT tm, rainfall, q, z FROM ss_fcst_history_sample WHERE stcd = ? AND tm >= ? AND tm < ? "
-                        + "AND rainfall IS NOT NULL AND q IS NOT NULL ORDER BY tm",
-                (rs, rowNum) -> {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("tm", rs.getTimestamp("tm").toLocalDateTime());
-                    row.put("rainfall", rs.getBigDecimal("rainfall").doubleValue());
-                    row.put("q", rs.getBigDecimal("q").doubleValue());
-                    java.math.BigDecimal z = rs.getBigDecimal("z");
-                    row.put("z", z == null ? null : z.doubleValue());
-                    return row;
-                }, stcd, start, end);
+        rows = normalizeRainFlow(historySampleMapper.listSampleRainFlow(stcd, start, end));
         if (rows.size() < 48) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "历史样本不足 48 条");
         }
@@ -61,32 +46,55 @@ public class ForecastHistoryService {
     }
 
     public Series loadFlow(String stcd, LocalDateTime start, LocalDateTime end) {
-        List<Map<String, Object>> rows = jdbcTemplate.query(
-                "SELECT tm, q FROM st_river_r WHERE stcd = ? AND tm >= ? AND tm < ? AND q IS NOT NULL ORDER BY tm",
-                (rs, rowNum) -> {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("tm", rs.getTimestamp("tm").toLocalDateTime());
-                    row.put("q", rs.getBigDecimal("q").doubleValue());
-                    return row;
-                }, stcd, start, end);
+        List<Map<String, Object>> rows = normalizeFlow(riverRMapper.listObservedFlow(stcd, start, end));
         if (rows.size() >= 48) {
             return toSeries(rows, "OBSERVED");
         }
         if (!stcd.endsWith("_DEMO")) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "实测上下游流量对齐数据不足 48 条");
         }
-        rows = jdbcTemplate.query(
-                "SELECT tm, q FROM ss_fcst_history_sample WHERE stcd = ? AND tm >= ? AND tm < ? AND q IS NOT NULL ORDER BY tm",
-                (rs, rowNum) -> {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("tm", rs.getTimestamp("tm").toLocalDateTime());
-                    row.put("q", rs.getBigDecimal("q").doubleValue());
-                    return row;
-                }, stcd, start, end);
+        rows = normalizeFlow(historySampleMapper.listSampleFlow(stcd, start, end));
         if (rows.size() < 48) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "上下游历史样本不足 48 条");
         }
         return toSeries(rows, "SYNTHETIC_DEMO");
+    }
+
+    private List<Map<String, Object>> normalizeRainFlow(List<Map<String, Object>> rawRows) {
+        List<Map<String, Object>> rows = new ArrayList<>(rawRows.size());
+        for (Map<String, Object> raw : rawRows) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("tm", toLocalDateTime(raw.get("tm")));
+            row.put("rainfall", raw.get("rainfall"));
+            row.put("q", raw.get("q"));
+            row.put("z", raw.get("z"));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private List<Map<String, Object>> normalizeFlow(List<Map<String, Object>> rawRows) {
+        List<Map<String, Object>> rows = new ArrayList<>(rawRows.size());
+        for (Map<String, Object> raw : rawRows) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("tm", toLocalDateTime(raw.get("tm")));
+            row.put("q", raw.get("q"));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private LocalDateTime toLocalDateTime(Object value) {
+        if (value instanceof LocalDateTime) {
+            return (LocalDateTime) value;
+        }
+        if (value instanceof Timestamp) {
+            return ((Timestamp) value).toLocalDateTime();
+        }
+        if (value instanceof java.util.Date) {
+            return new Timestamp(((java.util.Date) value).getTime()).toLocalDateTime();
+        }
+        return LocalDateTime.parse(String.valueOf(value));
     }
 
     public Series[] commonFlows(Series upstream, Series downstream) {
@@ -303,7 +311,7 @@ public class ForecastHistoryService {
         series.source = source;
         for (int i = 0; i < rows.size(); i++) {
             Map<String, Object> row = rows.get(i);
-            LocalDateTime time = (LocalDateTime) row.get("tm");
+            LocalDateTime time = toLocalDateTime(row.get("tm"));
             double flow = ((Number) row.get("q")).doubleValue();
             if (i > 0 && !series.times.get(i - 1).plusHours(1).equals(time)) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,

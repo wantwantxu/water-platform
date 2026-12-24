@@ -15,7 +15,7 @@ import java.util.List;
  * 电站数据存在状态控制器。
  */
 @RestController
-@RequestMapping("/fcst/stationData")
+@RequestMapping("/forecast/stationData")
 public class StationDataStatusController {
     @Autowired
     private StationDataStatusService stationDataStatusService;

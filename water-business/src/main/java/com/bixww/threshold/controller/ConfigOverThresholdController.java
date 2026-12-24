@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/overThreshold")
+@RequestMapping("/threshold/over")
 public class ConfigOverThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigOverThresholdController.class);

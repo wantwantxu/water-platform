@@ -20,7 +20,7 @@ import java.util.List;
  * 水情水位超阈值配置（闸门闸前/闸后 + 渠道旁单水位）
  */
 @RestController
-@RequestMapping("/ss/duty/config/gateWaterLevelThreshold")
+@RequestMapping("/threshold/gateWaterLevel")
 public class ConfigGateWaterLevelThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigGateWaterLevelThresholdController.class);

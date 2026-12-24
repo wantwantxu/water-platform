@@ -5,11 +5,11 @@ spring:
     dynamic:
       datasource:
         master:
-          url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
+          url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}?options=-c%20TimeZone=Asia/Shanghai
           username: ${POSTGRES_USER:water}
           password: ${POSTGRES_PASSWORD:water_demo_local}
           driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}
+    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:water_demo}?options=-c%20TimeZone=Asia/Shanghai
     username: ${POSTGRES_USER:water}
     password: ${POSTGRES_PASSWORD:water_demo_local}
     type: com.alibaba.druid.pool.DruidDataSource

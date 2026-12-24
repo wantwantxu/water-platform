@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/basinThreshold")
+@RequestMapping("/threshold/basin")
 public class ConfigBasinThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigBasinThresholdController.class);

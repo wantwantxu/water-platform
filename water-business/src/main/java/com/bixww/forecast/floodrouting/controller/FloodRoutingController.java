@@ -16,7 +16,7 @@ import java.util.List;
  * 多电站河道洪水传播控制器。
  */
 @RestController
-@RequestMapping("/fcst/floodRouting")
+@RequestMapping("/forecast/floodRouting")
 public class FloodRoutingController {
 
     @Autowired

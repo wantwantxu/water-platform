@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.util.StringUtils;
@@ -28,7 +28,7 @@ public class ColorWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -54,7 +54,7 @@ public class ColorWarnServiceImpl extends WarnBaseService {
 
             // 3. 读取实时数据（最近1小时）
             LocalDateTime since = LocalDateTime.now().minusHours(1);
-            List<Map<String, Object>> realtimeData = warnDetectMapper.findRecentRiverData(since);
+            List<Map<String, Object>> realtimeData = warnDetectDao.findRecentRiverData(since);
             if (realtimeData.isEmpty()) {
                 logger.warn("未获取到实时数据");
                 return Collections.emptyList();

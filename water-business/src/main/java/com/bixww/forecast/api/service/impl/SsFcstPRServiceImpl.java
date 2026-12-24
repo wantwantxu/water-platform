@@ -2,7 +2,6 @@ package com.bixww.forecast.api.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.bixww.forecast.api.dao.SsFcstPRDao;
 import com.bixww.forecast.api.dto.PRMatrixDTO;
 import com.bixww.forecast.api.dto.SsFcstPRDTO;
 import com.bixww.forecast.api.mapper.SsFcstPRMapper;
@@ -23,14 +22,12 @@ import java.util.stream.Collectors;
 public class SsFcstPRServiceImpl implements SsFcstPRService {
     @Autowired
     private SsFcstPRMapper mapper;
-    @Autowired
-    private SsFcstPRDao dao;
 
     @Override
     @Transactional
     public int insertBatch(String objectsId, List<SsFcstPR> list) {
         mapper.delete(new QueryWrapper<SsFcstPR>().eq("objects_id", objectsId));
-        int result =dao.insertBatch(list);
+        int result =mapper.insertBatch(list);
         return result;
     }
 

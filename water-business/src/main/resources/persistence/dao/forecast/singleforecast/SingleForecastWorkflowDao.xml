@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bixww.forecast.singleforecast.dao.SingleForecastWorkflowDao">
+
+    <select id="listObservedRainFlow" resultType="java.util.Map">
+        SELECT p.tm AS "tm", p.drp AS "rainfall", r.q AS "q", r.z AS "z"
+        FROM st_pptn_r p
+        JOIN st_river_r r ON r.stcd = p.stcd AND r.tm = p.tm
+        WHERE p.stcd = #{stcd} AND p.intv = 1
+          AND p.tm &gt;= #{start} AND p.tm &lt; #{end}
+          AND p.drp IS NOT NULL AND r.q IS NOT NULL
+        ORDER BY p.tm
+    </select>
+
+</mapper>

@@ -20,7 +20,7 @@ import java.util.List;
  * 闸站工况阈值配置（电压/电流/开度，支持 ＞ / ＜ / 区间外）
  */
 @RestController
-@RequestMapping("/ss/duty/config/gateStationConditionThreshold")
+@RequestMapping("/threshold/gateStationCondition")
 public class ConfigGateStationConditionThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigGateStationConditionThresholdController.class);

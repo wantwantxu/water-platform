@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/externalTransferConfig")
+@RequestMapping("/threshold/externalTransfer")
 public class SsConfigExternalTransferController {
 
     private static final Logger log = LoggerFactory.getLogger(SsConfigExternalTransferController.class);

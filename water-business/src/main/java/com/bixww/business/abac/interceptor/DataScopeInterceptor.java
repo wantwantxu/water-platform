@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit;
  * MyBatis 数据范围拦截器。
  *
  * 拦截标注了 @DataScope 的 SELECT，按当前数据范围追加站点过滤条件：
- * - 有站点权限：统一用标准 SQL 的 EXISTS semi-join 查询 ss_sys_abac_scope 物化表，
+ * - 有站点权限：统一用标准 SQL 的 IN 子查询过滤 ss_sys_abac_scope 物化表，
  *   SQL 长度恒定、可复用执行计划，不依赖数组/RLS 等数据库专有语法；
  * - 无站点权限或完全没有上下文：注入 AND 1 = 0，保证标量查询也能正确返回 0/null，且 fail-closed；
  * - 按「MappedStatement + 授权版本 + SQL 结构」缓存改写后的 Statement，避免每次请求重新 clone。
@@ -98,7 +98,7 @@ public class DataScopeInterceptor implements Interceptor {
         String version = snapshot.getVersion();
         int tableMarker = version == null ? -1 : version.indexOf("|table:");
         if (tableMarker >= 0) {
-            String tableKey = version.substring(tableMarker + 1);
+            String tableKey = version.substring(tableMarker + "|table:".length());
             String key = ms.getId() + "|" + version + "|" + Integer.toHexString(originalSql.hashCode())
                     + "|" + stationField;
             args[0] = statementCache.get(key, ignored ->
@@ -260,8 +260,8 @@ public class DataScopeInterceptor implements Interceptor {
         if (denyAll) {
             condition = "1 = 0";
         } else if (tableMode) {
-            condition = "EXISTS (SELECT 1 FROM ss_sys_abac_scope abac_scope "
-                    + "WHERE abac_scope.scope_key = ? AND abac_scope.stcd = " + stationField + ")";
+            condition = stationField + " IN (SELECT abac_scope.stcd FROM ss_sys_abac_scope abac_scope "
+                    + "WHERE abac_scope.scope_key = ?)";
             bindParameter = true;
         } else if (bindArray) {
             condition = stationField + " = ANY(?)";

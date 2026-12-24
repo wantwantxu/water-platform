@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.List;
 
 @RestController
-@RequestMapping("/ss/duty/config/missing")
+@RequestMapping("/threshold/missing")
 public class ConfigMissingThresholdController {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigMissingThresholdController.class);

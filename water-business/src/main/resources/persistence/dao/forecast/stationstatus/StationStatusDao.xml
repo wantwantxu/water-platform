@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bixww.forecast.stationstatus.dao.StationStatusDao">
+    <select id="selectLatestStationStatus" resultType="com.bixww.forecast.stationstatus.dto.StationDataStatusDTO">
+        SELECT b.stcd AS stcd,
+               RTRIM(b.stnm) AS stnm,
+               CASE
+                   WHEN b.sttp IN ('ZZ', 'ZQ') THEN TO_CHAR(river.tm, 'YYYY-MM-DD HH24:MI:SS')
+                   WHEN b.sttp = 'PP' THEN TO_CHAR(pptn.tm, 'YYYY-MM-DD HH24:MI:SS')
+                   WHEN b.sttp = 'RR' THEN TO_CHAR(rsvr.tm, 'YYYY-MM-DD HH24:MI:SS')
+                   ELSE NULL
+               END AS latestDataTime,
+               CASE
+                   WHEN b.sttp IN ('ZZ', 'ZQ') THEN river.q
+                   WHEN b.sttp = 'PP' THEN pptn.drp
+                   WHEN b.sttp = 'RR' THEN rsvr.otq
+                   ELSE NULL
+               END AS latestFlow
+        FROM ST_STBPRP_B b
+        LEFT JOIN (
+            SELECT a.stcd,
+                   a.tm,
+                   a.q
+            FROM st_river_r a,
+                 (
+                     SELECT stcd,
+                            MAX(tm) AS tm
+                     FROM st_river_r
+                     WHERE tm <![CDATA[>=]]> #{startTime}
+                       AND tm <![CDATA[<=]]> #{endTime}
+                     GROUP BY stcd
+                 ) latest
+            WHERE a.stcd = latest.stcd
+              AND a.tm = latest.tm
+        ) river ON b.stcd = river.stcd
+        LEFT JOIN (
+            SELECT a.stcd,
+                   a.tm,
+                   a.drp
+            FROM st_pptn_r a,
+                 (
+                     SELECT stcd,
+                            MAX(tm) AS tm
+                     FROM st_pptn_r
+                     WHERE tm <![CDATA[>=]]> #{startTime}
+                       AND tm <![CDATA[<=]]> #{endTime}
+                     GROUP BY stcd
+                 ) latest
+            WHERE a.stcd = latest.stcd
+              AND a.tm = latest.tm
+        ) pptn ON b.stcd = pptn.stcd
+        LEFT JOIN (
+            SELECT a.stcd,
+                   a.tm,
+                   a.otq
+            FROM st_rsvr_r a,
+                 (
+                SELECT stcd,
+                       MAX(tm) AS tm
+                FROM st_rsvr_r
+                WHERE tm <![CDATA[>=]]> #{startTime}
+                  AND tm <![CDATA[<=]]> #{endTime}
+                GROUP BY stcd
+            ) latest
+            WHERE a.stcd = latest.stcd
+              AND a.tm = latest.tm
+        ) rsvr ON b.stcd = rsvr.stcd
+        <where>
+            <if test="stcd != null and stcd != ''">
+                b.stcd = #{stcd}
+            </if>
+            <if test="sttpList != null and sttpList.size() > 0">
+                AND b.sttp IN
+                <foreach collection="sttpList" item="sttp" open="(" separator="," close=")">
+                    #{sttp}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY b.stcd
+    </select>
+</mapper>

@@ -23,7 +23,7 @@ import java.util.Map;
  */
 @RestController
 @Tag(name = "马斯京根洪水演进", description = "马斯京根河道演算与多站洪水传播")
-@RequestMapping("/fcst/muskingum")
+@RequestMapping("/forecast/muskingum")
 public class MuskingumController {
 
     @Autowired

@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Tag(name = "单位线表对象功能接口")
 @RestController
-@RequestMapping("/fcst/unitHydrograph")
+@RequestMapping("/forecast/unitHydrograph")
 public class SsFcstUnitHydrographController{
     @Autowired
     private SsFcstUnitHydrographService ssFcstUnitHydrographService;

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/fcst/paramsCalibrationConfig")
+@RequestMapping("/forecast/paramsCalibrationConfig")
 @RequiredArgsConstructor
 public class ParamsCalibrationConfigController {
 

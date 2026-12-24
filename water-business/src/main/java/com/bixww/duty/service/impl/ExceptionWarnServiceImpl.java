@@ -3,7 +3,7 @@ package com.bixww.duty.service.impl;
 import com.bixww.threshold.model.SsConfigWarn;
 import com.bixww.threshold.service.SsConfigWarnService;
 import com.bixww.duty.config.WarnType;
-import com.bixww.duty.mapper.WarnDetectMapper;
+import com.bixww.duty.dao.WarnDetectDao;
 import com.bixww.duty.model.SsWarnLog;
 import com.bixww.duty.service.WarnBaseService;
 import com.bixww.xcommon.constants.HandleStatusEnum;
@@ -28,7 +28,7 @@ public class ExceptionWarnServiceImpl extends WarnBaseService {
     @Autowired
     private SsConfigWarnService ssConfigWarnService;
     @Autowired
-    private WarnDetectMapper warnDetectMapper;
+    private WarnDetectDao warnDetectDao;
 
     @Override
     protected List<SsWarnLog> detect() {
@@ -78,12 +78,12 @@ public class ExceptionWarnServiceImpl extends WarnBaseService {
 
     /**
      * 从GP数据源读取水电站数据。
-     * <p>数据源切换通过 {@link WarnDetectMapper#findExceptionStationData} 上的 @DS("gp") 实现，
+     * <p>数据源切换通过 {@link WarnDetectDao#findExceptionStationData} 上的 @DS("gp") 实现，
      * 不在此处标注——private 方法上的 @DS 会因 AOP 不拦截而失效。</p>
      */
     private List<Map<String, Object>> readStationData(List<String> stationIds) {
         LocalDateTime since = LocalDateTime.now().minusHours(1);
-        return warnDetectMapper.findExceptionStationData(stationIds, since);
+        return warnDetectDao.findExceptionStationData(stationIds, since);
     }
 
     /**

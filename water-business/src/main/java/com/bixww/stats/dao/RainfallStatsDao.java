@@ -47,15 +47,15 @@ public interface RainfallStatsDao {
     List<List<StationRainDto>> listRainByStationAndIntervals(TopRainStationQuery query);
 
     /** 按行政区平均面雨量 */
-    @DataScope
+    @DataScope(tableAlias = "sr")
     List<AreaRainfallDto> listAreaRainByAddvcd(AreaRainfallQuery query);
 
     /** 按河流平均面雨量 */
-    @DataScope
+    @DataScope(tableAlias = "sr")
     List<AreaRainfallDto> listAreaRainByRvnm(AreaRainfallQuery query);
 
     /** 按流域权重面雨量 */
-    @DataScope
+    @DataScope(tableAlias = "sr")
     List<AreaRainfallDto> listAreaRainByBasin(AreaRainfallQuery query);
 
 }

@@ -22,7 +22,7 @@ import java.util.List;
  */
 @Tag(name = "洪峰滞时表对象功能接口")
 @RestController
-@RequestMapping("/fcst/peakLagTime")
+@RequestMapping("/forecast/peakLagTime")
 public class SsFcstPeakLagTimeController{
     @Autowired
     private SsFcstPeakLagTimeService service;

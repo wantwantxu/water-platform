@@ -20,7 +20,7 @@ import java.util.Map;
 
 @RestController
 @Tag(name = "梯级预报", description = "梯级河道洪水演算")
-@RequestMapping("/fcst/cascade")
+@RequestMapping("/forecast/cascade")
 public class CascadeController {
     @Autowired
     private CascadeService cascadeService;

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @Tag(name = "点位参数配置", description = "点位参数配置")
-@RequestMapping(value = "/fcst/pointParam")
+@RequestMapping(value = "/forecast/pointParam")
 public class PointParamController {
     @Autowired
     private PointParamService pointParamService;

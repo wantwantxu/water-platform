@@ -12,4 +12,12 @@ import java.util.List;
  */
 @Mapper
 public interface SsFcstPRMapper extends BaseMapper<SsFcstPR> {
+
+    default int insertBatch(List<SsFcstPR> list) {
+        int count = 0;
+        for (SsFcstPR item : list) {
+            count += insert(item);
+        }
+        return count;
+    }
 }
