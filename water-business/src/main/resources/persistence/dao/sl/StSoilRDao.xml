@@ -5,8 +5,8 @@
         select c.stcd,n.tm,n.slm10,n.slm20,n.slm30,n.slm40,n.slm60,n.slm80,ltrim(rtrim(c.stnm)) as stnm,c.sttp,c.lgtd,c.lttd from st_stbprp_b c left
         join(
         select a.stcd,a.slm10,a.slm20,a.slm30,a.slm40,a.slm60,a.slm80,a.tm from st_soil_r a,(
-        select stcd,max(tm) as tm from st_soil_r where tm &gt;= #{queryParam.startDate} and tm &lt;= #{queryParam.endDate} group by stcd) as b
-        where a.stcd = b.stcd and a.tm = b.tm and a.tm &gt;= #{queryParam.startDate} and a.tm &lt;= #{queryParam.endDate}
+        select stcd,max(tm) as tm from st_soil_r where tm &gt;= CAST(#{queryParam.startDate} AS timestamp) and tm &lt;= CAST(#{queryParam.endDate} AS timestamp) group by stcd) as b
+        where a.stcd = b.stcd and a.tm = b.tm and a.tm &gt;= CAST(#{queryParam.startDate} AS timestamp) and a.tm &lt;= CAST(#{queryParam.endDate} AS timestamp)
         )n on c.stcd = n.stcd
         where c.sttp = 'SS'
         <if test="queryParam.stnm != null and queryParam.stnm !=''">
@@ -37,7 +37,7 @@
     <select id="list" resultType="com.bixww.sl.dto.StSoilRDto">
         SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
         st_stbprp_b stbprp on soil.stcd = stbprp.stcd
-        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        WHERE stbprp.stnm is not null and soil.tm &gt;= CAST(#{queryParam.startDate} AS timestamp) and soil.tm &lt;= CAST(#{queryParam.endDate} AS timestamp)
         <choose>
             <when test="queryParam.stnm != null and queryParam.stnm !=''">
                 and stbprp.stnm like concat('%',#{queryParam.stnm},'%')
@@ -75,7 +75,7 @@
 
     <select id="count" resultType="java.lang.Integer">
         select count(1)  from st_soil_r sr  left join st_stbprp_b sb on sr.stcd = sb.stcd where
-         sr.tm between #{queryParam.startDate} and #{queryParam.endDate} and sb.sttp = 'SS'
+         sr.tm between CAST(#{queryParam.startDate} AS timestamp) and CAST(#{queryParam.endDate} AS timestamp) and sb.sttp = 'SS'
     </select>
 
 
@@ -83,7 +83,7 @@
     <select id="getStSoilRMinValue" resultType="com.bixww.sl.dto.StSoilRDto">
         SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
         st_stbprp_b stbprp on soil.stcd = stbprp.stcd
-        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        WHERE stbprp.stnm is not null and soil.tm &gt;= CAST(#{queryParam.startDate} AS timestamp) and soil.tm &lt;= CAST(#{queryParam.endDate} AS timestamp)
         <if test="queryParam.stcd != null and queryParam.stcd != ''">
             and stbprp.stcd = #{queryParam.stcd}
         </if>
@@ -94,7 +94,7 @@
     <select id="getStSoilRMaxValue" resultType="com.bixww.sl.dto.StSoilRDto">
         SELECT stbprp.stcd,ltrim(rtrim(stbprp.stnm)) as stnm,soil.slm10,soil.slm20,soil.slm30,soil.slm40,soil.slm60,soil.slm80,soil.tm FROM st_soil_r soil left join
         st_stbprp_b stbprp on soil.stcd = stbprp.stcd
-        WHERE stbprp.stnm is not null and soil.tm &gt;= #{queryParam.startDate} and soil.tm &lt;= #{queryParam.endDate}
+        WHERE stbprp.stnm is not null and soil.tm &gt;= CAST(#{queryParam.startDate} AS timestamp) and soil.tm &lt;= CAST(#{queryParam.endDate} AS timestamp)
         <if test="queryParam.stcd != null and queryParam.stcd != ''">
             and stbprp.stcd = #{queryParam.stcd}
         </if>
