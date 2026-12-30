@@ -1341,11 +1341,11 @@ CREATE TABLE IF NOT EXISTS ss_sys_roles_depts (
     PRIMARY KEY (id)
 );
 
--- ss_sys_roles_stations  [PK: role_id]
+-- ss_sys_roles_stations  [PK: role_id, stcd]
 CREATE TABLE IF NOT EXISTS ss_sys_roles_stations (
     role_id VARCHAR(64),
     stcd VARCHAR(64),
-    PRIMARY KEY (role_id)
+    PRIMARY KEY (role_id, stcd)
 );
 
 -- ss_sys_users_stations  [PK: user_id]
